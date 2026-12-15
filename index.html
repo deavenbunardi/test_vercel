@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Game Ular (Snake) Modern</title>
+    <!-- Menggunakan Google Fonts: Outfit untuk tampilan modern dan bersih -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variabel Desain (Tema Gelap Modern) */
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-board: #0b1120;
+            --border-color: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-emerald: #10b981;
+            --accent-emerald-glow: rgba(16, 185, 129, 0.4);
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --btn-bg: #334155;
+            --btn-hover: #475569;
+        }
+
+        /* Reset Dasar */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at top center, #1e293b 0%, #0f172a 70%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Kontainer Utama */
+        .game-wrapper {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Header & Papan Skor */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title-group h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #34d399, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+
+        .title-group p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .score-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .score-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 14px;
+            text-align: center;
+            min-width: 80px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            display: block;
+        }
+
+        .score-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .score-box.high-score .score-value {
+            color: var(--accent-amber);
+        }
+
+        /* Tombol Suara */
+        .icon-btn {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background-color: var(--btn-bg);
+            transform: translateY(-1px);
+        }
+
+        .icon-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Area Papan Permainan (Canvas) */
+        .board-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-color: var(--bg-board);
+            border-radius: 18px;
+            border: 2px solid var(--border-color);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 0 20px rgba(16, 185, 129, 0.08);
+            overflow: hidden;
+            touch-action: none; /* Mencegah scroll saat swipe di kanvas */
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Overlay (Mulai, Jeda, Game Over) */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 10;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .overlay-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+            animation: float 2.5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .overlay h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .overlay p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            max-width: 280px;
+            line-height: 1.4;
+        }
+
+        /* Tombol Utama (Mulai / Main Lagi) */
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 32px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px -4px var(--accent-emerald-glow);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -4px var(--accent-emerald-glow);
+            filter: brightness(1.08);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        /* Panel Kontrol Bawah */
+        .controls-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* Baris Tombol Aksi (Jeda & Ulangi) */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--btn-bg);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.97);
+        }
+
+        /* D-Pad (Tombol Arah Sentuh) */
+        .dpad-container {
+            display: grid;
+            grid-template-columns: repeat(3, 62px);
+            grid-template-rows: repeat(2, 56px);
+            gap: 10px;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        .dpad-btn {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            border: 1px solid #475569;
+            border-radius: 14px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0f172a, 0 6px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.1s ease;
+            touch-action: manipulation;
+        }
+
+        .dpad-btn:active, .dpad-btn.active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0f172a;
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            border-color: #34d399;
+        }
+
+        .dpad-up { grid-column: 2; grid-row: 1; }
+        .dpad-left { grid-column: 1; grid-row: 2; }
+        .dpad-down { grid-column: 2; grid-row: 2; }
+        .dpad-right { grid-column: 3; grid-row: 2; }
+
+        .hint-text {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* Penyesuaian Layar Kecil */
+        @media (max-width: 400px) {
+            .title-group h1 { font-size: 1.45rem; }
+            .score-box { padding: 6px 10px; min-width: 68px; }
+            .score-value { font-size: 1.1rem; }
+            .dpad-container {
+                grid-template-columns: repeat(3, 56px);
+                grid-template-rows: repeat(2, 52px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <!-- Header: Judul & Skor -->
+        <header class="header">
+            <div class="title-group">
+                <h1>ULAR</h1>
+                <p>Klasik Modern</p>
+            </div>
+
+            <div class="score-container">
+                <div class="score-box">
+                    <span class="score-label">Skor</span>
+                    <span class="score-value" id="currentScore">0</span>
+                </div>
+                <div class="score-box high-score">
+                    <span class="score-label">Tertinggi</span>
+                    <span class="score-value" id="highScore">0</span>
+                </div>
+                <button class="icon-btn" id="soundToggle" title="Aktifkan/Matikan Suara" aria-label="Suara">
+                    <!-- Ikon Suara Aktif (SVG) -->
+                    <svg id="soundOnIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <!-- Ikon Suara Mati (SVG) -->
+                    <svg id="soundOffIcon" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Papan Permainan -->
+        <main class="board-container" id="boardContainer">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Overlay Status Permainan -->
+            <div class="overlay" id="gameOverlay">
+                <div class="overlay-icon" id="overlayIcon">🐍</div>
+                <h2 id="overlayTitle">Siap Bermain?</h2>
+                <p id="overlayMessage">Makan apel merah untuk tumbuh panjang dan raih skor tertinggi!</p>
+                <button class="btn-primary" id="startBtn">
+                    <span>▶</span>
+                    <span id="startBtnText">Mulai Main</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- Kontrol Permainan -->
+        <section class="controls-section">
+            <!-- Tombol Jeda & Ulangi -->
+            <div class="action-bar">
+                <button class="btn-secondary" id="pauseBtn">
+                    <span id="pauseIcon">⏸</span>
+                    <span id="pauseText">Jeda</span>
+                </button>
+                <button class="btn-secondary" id="restartBtn">
+                    <span>↻</span>
+                    <span>Ulangi</span>
+                </button>
+            </div>
+
+            <!-- Tombol Arah Layar (Untuk Perangkat Sentuh / Klik) -->
+            <div class="dpad-container" aria-label="Kontrol Arah">
+                <button class="dpad-btn dpad-up" id="btnUp" aria-label="Atas">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                </button>
+                <button class="dpad-btn dpad-left" id="btnLeft" aria-label="Kiri">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button class="dpad-btn dpad-down" id="btnDown" aria-label="Bawah">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <button class="dpad-btn dpad-right" id="btnRight" aria-label="Kanan">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+
+            <p class="hint-text">Gunakan tombol Panah / WASD di keyboard, atau geser layar & tombol arah.</p>
+        </section>
+    </div>
+
+    <script>
+        /**
+         * Game Ular (Snake) Modern
+         * Menggunakan HTML5 Canvas, Web Audio API, dan dukungan penuh Keyboard & Layar Sentuh.
+         */
+
+        // --- Elemen DOM ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const boardContainer = document.getElementById('boardContainer');
+        const currentScoreEl = document.getElementById('currentScore');
+        const highScoreEl = document.getElementById('highScore');
+        const gameOverlay = document.getElementById('gameOverlay');
+        const overlayIcon = document.getElementById('overlayIcon');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlayMessage = document.getElementById('overlayMessage');
+        const startBtn = document.getElementById('startBtn');
+        const startBtnText = document.getElementById('startBtnText');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const pauseText = document.getElementById('pauseText');
+        const restartBtn = document.getElementById('restartBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+
+        // --- Konfigurasi Permainan ---
+        const GRID_SIZE = 20; // Papan 20x20 kotak
+        const BASE_SPEED = 135; // Kecepatan awal (ms per langkah)
+        const MIN_SPEED = 65;   // Kecepatan maksimal
+        const SPEED_STEP = 2.5; // Pengurangan ms setiap kali makan
+
+        // --- Status Permainan ---
+        let snake = [];
+        let food = { x: 10, y: 10 };
+        let direction = { x: 1, y: 0 };
+        let nextDirection = { x: 1, y: 0 };
+        let inputQueue = []; // Antrean input agar pergantian arah cepat tidak menabrak diri sendiri
+        let score = 0;
+        let highScore = 0;
+        let gameState = 'IDLE'; // 'IDLE', 'PLAYING', 'PAUSED', 'GAMEOVER'
+        let lastTickTime = 0;
+        let currentSpeed = BASE_SPEED;
+        let animationFrameId = null;
+        let cellSize = 20;
+        let soundEnabled = true;
+
+        // --- Efek Suara Sederhana (Web Audio API) ---
+        let audioCtx = null;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {
+                console.warn('Audio tidak didukung:', e);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'eat') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'gameover') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(90, now + 0.3);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir audio
+            }
+        }
+
+        // --- Penyimpanan Skor Tertinggi ---
+        function loadHighScore() {
+            try {
+                const saved = localStorage.getItem('snake_high_score_id');
+                highScore = saved ? parseInt(saved, 10) || 0 : 0;
+            } catch (e) {
+                highScore = 0;
+            }
+            highScoreEl.textContent = highScore;
+        }
+
+        function saveHighScore(newScore) {
+            if (newScore > highScore) {
+                highScore = newScore;
+                highScoreEl.textContent = highScore;
+                try {
+                    localStorage.setItem('snake_high_score_id', highScore.toString());
+                } catch (e) {
+                    // Abaikan jika localStorage tidak tersedia
+                }
+            }
+        }
+
+        // --- Pengaturan Ukuran Canvas Responsif ---
+        function resizeCanvas() {
+            const rect = boardContainer.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const size = Math.floor(rect.width);
+
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            cellSize = size / GRID_SIZE;
+            draw();
+        }
+
+        // --- Logika Permainan ---
+        function resetGame() {
+            // Posisi awal ular di tengah papan
+            snake = [
+                { x: 10, y: 10 },
+                { x: 9, y: 10 },
+                { x: 8, y: 10 }
+            ];
+            direction = { x: 1, y: 0 };
+            nextDirection = { x: 1, y: 0 };
+            inputQueue = [];
+            score = 0;
+            currentSpeed = BASE_SPEED;
+            currentScoreEl.textContent = score;
+            spawnFood();
+        }
+
+        function spawnFood() {
+            let validPosition = false;
+            let newFood = { x: 0, y: 0 };
+
+            // Pastikan makanan tidak muncul di tubuh ular
+            while (!validPosition) {
+                newFood.x = Math.floor(Math.random() * GRID_SIZE);
+                newFood.y = Math.floor(Math.random() * GRID_SIZE);
+                validPosition = !snake.some(segment => segment.x === newFood.x && segment.y === newFood.y);
+            }
+            food = newFood;
+        }
+
+        function startGame() {
+            initAudio();
+            if (gameState === 'IDLE' || gameState === 'GAMEOVER') {
+                resetGame();
+            }
+            gameState = 'PLAYING';
+            hideOverlay();
+            updatePauseButton();
+            lastTickTime = performance.now();
+        }
+
+        function togglePause() {
+            if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                showOverlay('⏸️', 'Permainan Dijeda', 'Tekan tombol di bawah atau Spasi untuk melanjutkan.', 'Lanjutkan');
+                updatePauseButton();
+            } else if (gameState === 'PAUSED') {
+                gameState = 'PLAYING';
+                hideOverlay();
+                updatePauseButton();
+                lastTickTime = performance.now();
+            }
+        }
+
+        function gameOver() {
+            gameState = 'GAMEOVER';
+            playSound('gameover');
+            saveHighScore(score);
+            const msg = score >= highScore && score > 0
+                ? `Luar biasa! Rekor baru: ${score} poin!`
+                : `Skor akhir kamu: ${score} poin. Coba lagi!`;
+            showOverlay('💥', 'Permainan Selesai!', msg, 'Main Lagi');
+            updatePauseButton();
+        }
+
+        function showOverlay(icon, title, message, btnText) {
+            overlayIcon.textContent = icon;
+            overlayTitle.textContent = title;
+            overlayMessage.textContent = message;
+            startBtnText.textContent = btnText;
+            gameOverlay.classList.remove('hidden');
+        }
+
+        function hideOverlay() {
+            gameOverlay.classList.add('hidden');
+        }
+
+        function updatePauseButton() {
+            if (gameState === 'PAUSED') {
+                pauseIcon.textContent = '▶';
+                pauseText.textContent = 'Lanjut';
+            } else {
+                pauseIcon.textContent = '⏸';
+                pauseText.textContent = 'Jeda';
+            }
+        }
+
+        // Mengubah arah dengan validasi agar tidak berbalik 180 derajat
+        function queueDirection(dx, dy) {
+            if (gameState !== 'PLAYING') return;
+
+            const lastDir = inputQueue.length > 0 ? inputQueue[inputQueue.length - 1] : direction;
+            // Cegah berbalik arah langsung atau input duplikat
+            if ((dx === -lastDir.x && dy === -lastDir.y) || (dx === lastDir.x && dy === lastDir.y)) {
+                return;
+            }
+            if (inputQueue.length < 2) {
+                inputQueue.push({ x: dx, y: dy });
+            }
+        }
+
+        function update() {
+            if (inputQueue.length > 0) {
+                direction = inputQueue.shift();
+            }
+
+            const head = {
+                x: snake[0].x + direction.x,
+                y: snake[0].y + direction.y
+            };
+
+            // Cek tabrakan dengan dinding
+            if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
+                gameOver();
+                return;
+            }
+
+            // Cek tabrakan dengan tubuh sendiri
+            if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
+                gameOver();
+                return;
+            }
+
+            // Tambahkan kepala baru
+            snake.unshift(head);
+
+            // Cek apakah memakan makanan
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                currentScoreEl.textContent = score;
+                saveHighScore(score);
+                playSound('eat');
+
+                // Tingkatkan kecepatan secara bertahap
+                currentSpeed = Math.max(MIN_SPEED, BASE_SPEED - Math.floor(score / 10) * SPEED_STEP);
+                spawnFood();
+            } else {
+                // Hapus ekor jika tidak makan
+                snake.pop();
+            }
+        }
+
+        // --- Rendering (Menggambar di Canvas) ---
+        function drawRoundedRect(x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function draw() {
+            const boardSize = cellSize * GRID_SIZE;
+
+            // 1. Bersihkan Latar Belakang
+            ctx.fillStyle = '#0b1120';
+            ctx.fillRect(0, 0, boardSize, boardSize);
+
+            // 2. Gambar Pola Grid Halus
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i < GRID_SIZE; i++) {
+                const pos = i * cellSize;
+                ctx.beginPath();
+                ctx.moveTo(pos, 0);
+                ctx.lineTo(pos, boardSize);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, pos);
+                ctx.lineTo(boardSize, pos);
+                ctx.stroke();
+            }
+
+            // 3. Gambar Makanan (Apel dengan efek cahaya)
+            const foodX = food.x * cellSize + cellSize / 2;
+            const foodY = food.y * cellSize + cellSize / 2;
+            const foodRadius = cellSize * 0.38;
+
+            ctx.save();
+            ctx.shadowColor = '#f43f5e';
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(foodX, foodY, foodRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kilauan kecil pada apel
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fda4af';
+            ctx.beginPath();
+            ctx.arc(foodX - foodRadius * 0.3, foodY - foodRadius * 0.3, foodRadius * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 4. Gambar Ular
+            snake.forEach((segment, index) => {
+                const pad = cellSize * 0.08;
+                const x = segment.x * cellSize + pad;
+                const y = segment.y * cellSize + pad;
+                const size = cellSize - pad * 2;
+                const radius = index === 0 ? size * 0.35 : size * 0.25;
+
+                if (index === 0) {
+                    // Kepala Ular
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(16, 185, 129, 0.5)';
+                    ctx.shadowBlur = 10;
+                    ctx.fillStyle = '#34d399';
+                    drawRoundedRect(x, y, size, size, radius);
+                    ctx.restore();
+
+                    // Mata Ular mengikuti arah gerak
+                    ctx.fillStyle = '#0f172a';
+                    const eyeSize = Math.max(2, cellSize * 0.11);
+                    let eye1X, eye1Y, eye2X, eye2Y;
+
+                    if (direction.x === 1) { // Kanan
+                        eye1X = x + size * 0.72; eye1Y = y + size * 0.28;
+                        eye2X = x + size * 0.72; eye2Y = y + size * 0.72;
+                    } else if (direction.x === -1) { // Kiri
+                        eye1X = x + size * 0.28; eye1Y = y + size * 0.28;
+                        eye2X = x + size * 0.28; eye2Y = y + size * 0.72;
+                    } else if (direction.y === -1) { // Atas
+                        eye1X = x + size * 0.28; eye1Y = y + size * 0.28;
+                        eye2X = x + size * 0.72; eye2Y = y + size * 0.28;
+                    } else { // Bawah
+                        eye1X = x + size * 0.28; eye1Y = y + size * 0.72;
+                        eye2X = x + size * 0.72; eye2Y = y + size * 0.72;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(eye1X, eye1Y, eyeSize, 0, Math.PI * 2);
+                    ctx.arc(eye2X, eye2Y, eyeSize, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Tubuh Ular (Gradasi warna makin gelap ke ekor)
+                    const ratio = 1 - (index / (snake.length + 6));
+                    ctx.fillStyle = `rgba(16, 185, 129, ${Math.max(0.45, ratio)})`;
+                    drawRoundedRect(x, y, size, size, radius);
+                }
+            });
+        }
+
+        // --- Loop Animasi Utama ---
+        function gameLoop(timestamp) {
+            if (gameState === 'PLAYING') {
+                if (timestamp - lastTickTime >= currentSpeed) {
+                    update();
+                    lastTickTime = timestamp;
+                }
+            }
+            draw();
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        // --- Event Listener Keyboard ---
+        window.addEventListener('keydown', (e) => {
+            const key = e.key;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) {
+                e.preventDefault(); // Mencegah halaman ikut ter-scroll
+            }
+
+            if (key === ' ' || key === 'Escape') {
+                if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+                    togglePause();
+                } else if (gameState === 'IDLE' || gameState === 'GAMEOVER') {
+                    startGame();
+                }
+                return;
+            }
+
+            switch (key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    queueDirection(0, -1);
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    queueDirection(0, 1);
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    queueDirection(-1, 0);
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    queueDirection(1, 0);
+                    break;
+            }
+        });
+
+        // --- Event Listener Tombol Layar (D-Pad) ---
+        function bindDpadButton(id, dx, dy) {
+            const btn = document.getElementById(id);
+            const trigger = (e) => {
+                e.preventDefault();
+                if (gameState === 'IDLE') startGame();
+                queueDirection(dx, dy);
+            };
+            btn.addEventListener('pointerdown', trigger);
+        }
+
+        bindDpadButton('btnUp', 0, -1);
+        bindDpadButton('btnDown', 0, 1);
+        bindDpadButton('btnLeft', -1, 0);
+        bindDpadButton('btnRight', 1, 0);
+
+        // --- Event Listener Gestur Geser (Swipe) di Canvas ---
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        boardContainer.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        boardContainer.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length === 1) {
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                const minSwipe = 25; // Jarak minimal geser (px)
+
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    if (Math.abs(dx) > minSwipe) {
+                        queueDirection(dx > 0 ? 1 : -1, 0);
+                    }
+                } else {
+                    if (Math.abs(dy) > minSwipe) {
+                        queueDirection(0, dy > 0 ? 1 : -1);
+                    }
+                }
+            }
+        }, { passive: true });
+
+        // --- Event Listener Tombol Aksi ---
+        startBtn.addEventListener('click', startGame);
+        pauseBtn.addEventListener('click', togglePause);
+        restartBtn.addEventListener('click', () => {
+            resetGame();
+            startGame();
+        });
+
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundOnIcon.style.display = soundEnabled ? 'block' : 'none';
+            soundOffIcon.style.display = soundEnabled ? 'none' : 'block';
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // --- Inisialisasi saat Halaman Dimuat ---
+        window.onload = function () {
+            loadHighScore();
+            resetGame();
+            resizeCanvas();
+            animationFrameId = requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
