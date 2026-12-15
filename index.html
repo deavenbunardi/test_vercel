@@ -3,24 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Legenda Eldoria: Mini RPG</title>
+    <title>PixelMon: Petualangan Pixel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #090d16;
-            --bg-panel: #131b2e;
-            --bg-card: #1c263f;
-            --border-gold: #c89b3c;
-            --border-subtle: #2d3b59;
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --hp-color: #ef4444;
-            --mp-color: #3b82f6;
-            --exp-color: #a855f7;
-            --gold-color: #fbbf24;
-            --emerald: #10b981;
+            --console-body: #2d3446;
+            --console-dark: #1b202c;
+            --console-accent: #e63946;
+            --bezel: #12151e;
+            --screen-bg: #0f172a;
+            --ui-bg: #f8fafc;
+            --ui-border: #1e293b;
+            --gold: #facc15;
+            --btn-a: #e63946;
+            --btn-b: #f59e0b;
         }
 
         * {
@@ -32,537 +30,498 @@
         }
 
         body {
-            font-family: 'Outfit', sans-serif;
-            background-color: var(--bg-dark);
-            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #090d16 70%);
-            color: var(--text-main);
+            background: radial-gradient(circle at 50% 10%, #1e293b 0%, #090d16 75%);
+            color: #f8fafc;
+            font-family: 'VT323', monospace;
             min-height: 100vh;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 10px;
             overflow-x: hidden;
         }
 
-        .rpg-container {
+        /* Rangka Konsol Genggam Modern-Retro */
+        .handheld {
             width: 100%;
-            max-width: 720px;
+            max-width: 680px;
+            background: linear-gradient(160deg, #3a4359 0%, #242a38 100%);
+            border: 4px solid #151922;
+            border-radius: 26px 26px 42px 26px;
+            padding: 14px;
+            box-shadow: 0 24px 50px rgba(0,0,0,0.65), inset 0 2px 2px rgba(255,255,255,0.18);
             display: flex;
             flex-direction: column;
-            gap: 10px;
-        }
-
-        /* Header & Title */
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
-            border-bottom: 2px solid var(--border-gold);
-            border-radius: 14px;
-            padding: 10px 14px;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .brand h1 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.25rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #fde68a, #d97706);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 0.5px;
-        }
-
-        .zone-badge {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .zone-badge span {
-            color: #34d399;
-            font-weight: 600;
-        }
-
-        .top-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .icon-btn {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-main);
-            border-radius: 10px;
-            padding: 7px 11px;
-            font-family: inherit;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: all 0.15s ease;
-        }
-
-        .icon-btn:hover {
-            border-color: var(--border-gold);
-            background: #253252;
-        }
-
-        .icon-btn.danger:hover {
-            border-color: var(--hp-color);
-            color: #fca5a5;
-        }
-
-        /* HUD Status */
-        .hud-panel {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
-            border-radius: 14px;
-            padding: 10px 14px;
-            display: grid;
-            grid-template-columns: 1.4fr 1fr;
             gap: 12px;
         }
 
-        .bars-col {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .stat-bar-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.78rem;
-            font-weight: 600;
-        }
-
-        .bar-label {
-            width: 34px;
-            color: var(--text-muted);
-        }
-
-        .bar-track {
-            flex: 1;
-            height: 12px;
-            background: #0b1120;
-            border-radius: 6px;
-            overflow: hidden;
-            border: 1px solid #26334d;
-            position: relative;
-        }
-
-        .bar-fill {
-            height: 100%;
-            transition: width 0.25s ease;
-            border-radius: 5px;
-        }
-
-        .bar-fill.hp { background: linear-gradient(90deg, #dc2626, #f87171); }
-        .bar-fill.mp { background: linear-gradient(90deg, #2563eb, #60a5fa); }
-        .bar-fill.exp { background: linear-gradient(90deg, #7e22ce, #c084fc); }
-
-        .bar-text {
-            width: 68px;
-            text-align: right;
-            font-size: 0.75rem;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .stats-col {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
-            align-content: center;
-        }
-
-        .mini-stat {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 8px;
-            padding: 5px 8px;
+        /* Header Konsol */
+        .console-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.78rem;
+            padding: 0 6px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
-        .mini-stat span:first-child { color: var(--text-muted); }
-        .mini-stat strong { color: var(--text-main); }
-        .mini-stat.gold strong { color: var(--gold-color); }
-        .mini-stat.lvl strong { color: #c084fc; }
-
-        /* Quest Banner */
-        .quest-bar {
-            background: rgba(200, 155, 60, 0.1);
-            border: 1px solid rgba(200, 155, 60, 0.35);
-            border-radius: 10px;
-            padding: 7px 12px;
-            font-size: 0.82rem;
+        .console-brand {
             display: flex;
             align-items: center;
             gap: 8px;
-            color: #fde68a;
         }
 
-        /* Viewport Area (Canvas + Overlays) */
-        .viewport {
+        .power-led {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        .console-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.72rem;
+            color: #fde047;
+            letter-spacing: 0.5px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .top-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mini-btn {
+            background: #1b202c;
+            color: #e2e8f0;
+            border: 2px solid #475569;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.55rem;
+            cursor: pointer;
+            transition: transform 0.1s, border-color 0.15s;
+        }
+
+        .mini-btn:hover { border-color: #fde047; color: #fde047; }
+        .mini-btn:active { transform: scale(0.95); }
+
+        /* Bezel Layar */
+        .screen-bezel {
+            background: var(--bezel);
+            border-radius: 16px;
+            padding: 10px;
+            border: 3px solid #090b10;
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.8);
+        }
+
+        .screen-viewport {
             position: relative;
             width: 100%;
             aspect-ratio: 4 / 3;
-            background: #060910;
-            border-radius: 16px;
-            border: 2px solid var(--border-subtle);
-            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+            background: #000;
+            border-radius: 8px;
             overflow: hidden;
+            border: 2px solid #262f42;
         }
 
-        canvas#worldCanvas {
+        canvas#gameCanvas {
             display: block;
             width: 100%;
             height: 100%;
             image-rendering: pixelated;
+            image-rendering: crisp-edges;
         }
 
-        /* Dialog Box (Classic RPG Style) */
-        .dialog-box {
+        /* Overlay Layar Pembuka & Pilihan Starter */
+        .screen-overlay {
             position: absolute;
-            left: 12px;
-            right: 12px;
-            bottom: 12px;
-            background: rgba(15, 23, 42, 0.95);
-            border: 2px solid var(--border-gold);
-            border-radius: 12px;
-            padding: 12px 14px;
+            inset: 0;
+            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
             z-index: 20;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
             display: none;
             flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .screen-overlay.active { display: flex; }
+
+        .pixel-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(1rem, 3.8vw, 1.55rem);
+            color: #facc15;
+            text-shadow: 3px 3px 0 #b91c1c, -2px -2px 0 #1d4ed8;
+            line-height: 1.4;
+        }
+
+        .pixel-sub {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.5rem, 1.8vw, 0.7rem);
+            color: #93c5fd;
+            letter-spacing: 1px;
+        }
+
+        .preview-row {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            align-items: center;
+            margin: 4px 0;
+        }
+
+        .preview-canvas {
+            width: 64px;
+            height: 64px;
+            image-rendering: pixelated;
+            background: rgba(255,255,255,0.06);
+            border: 2px solid #334155;
+            border-radius: 8px;
+        }
+
+        .retro-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.58rem, 2vw, 0.74rem);
+            background: #e63946;
+            color: #fff;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 0 #7f1d1d;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .retro-btn:hover { filter: brightness(1.1); }
+        .retro-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #7f1d1d; }
+        .retro-btn.blue { background: #2563eb; box-shadow: 0 4px 0 #1e3a8a; }
+        .retro-btn.green { background: #16a34a; box-shadow: 0 4px 0 #14532d; }
+
+        /* Kartu Pilihan Starter */
+        .starter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .starter-card {
+            background: #1e293b;
+            border: 3px solid #475569;
+            border-radius: 10px;
+            padding: 8px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .starter-card:hover {
+            transform: translateY(-4px);
+            border-color: #facc15;
+            background: #27354d;
+        }
+
+        .starter-card canvas {
+            width: 68px;
+            height: 68px;
+            image-rendering: pixelated;
+        }
+
+        .starter-name {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.62rem;
+            color: #fff;
+        }
+
+        .type-pill {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.48rem;
+            padding: 3px 6px;
+            border-radius: 4px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        /* Kotak Dialog Klasik di Layar */
+        .dialog-box {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            background: #f8fafc;
+            color: #0f172a;
+            border: 4px solid #1e293b;
+            outline: 2px solid #94a3b8;
+            border-radius: 8px;
+            padding: 10px 12px;
+            z-index: 25;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.6);
         }
 
         .dialog-box.active { display: flex; }
 
         .dialog-speaker {
-            font-family: 'Cinzel', serif;
-            font-weight: 800;
-            color: var(--gold-color);
-            font-size: 0.92rem;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.62rem;
+            color: #b91c1c;
         }
 
         .dialog-text {
-            font-size: 0.88rem;
-            line-height: 1.45;
-            color: var(--text-main);
+            font-size: 1.2rem;
+            line-height: 1.25;
+            font-weight: 600;
         }
 
-        .dialog-footer {
-            display: flex;
-            justify-content: flex-end;
+        .dialog-hint {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.48rem;
+            color: #475569;
+            text-align: right;
+            animation: blink 1s infinite;
         }
 
-        .btn-gold {
-            background: linear-gradient(135deg, #d97706, #b45309);
-            color: #fff;
-            border: 1px solid #fbbf24;
-            border-radius: 8px;
-            padding: 6px 14px;
-            font-family: inherit;
-            font-size: 0.82rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0.2; } }
 
-        .btn-gold:hover { filter: brightness(1.1); }
-        .btn-gold:active { transform: scale(0.96); }
-
-        /* Battle Screen Overlay */
-        .battle-screen {
+        /* UI Pertarungan (Menu Bawah di atas Canvas Pertarungan) */
+        .battle-ui {
             position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 50% 35%, #2a1b3d 0%, #0f172a 75%);
+            left: 6px;
+            right: 6px;
+            bottom: 6px;
+            z-index: 26;
+            display: none;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 6px;
+            background: #f8fafc;
+            color: #0f172a;
+            border: 4px solid #1e293b;
+            border-radius: 8px;
+            padding: 7px;
+            min-height: 31%;
+        }
+
+        .battle-ui.active { display: grid; }
+
+        .battle-msg {
+            font-size: 1.12rem;
+            line-height: 1.2;
+            padding: 4px;
+            border-right: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+        }
+
+        .battle-menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+
+        .b-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.46rem, 1.4vw, 0.58rem);
+            background: #e2e8f0;
+            color: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 6px;
+            padding: 6px 4px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            text-align: center;
+        }
+
+        .b-btn:hover:not(:disabled) { background: #fef08a; border-color: #b45309; }
+        .b-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .b-btn.red { background: #fee2e2; border-color: #dc2626; }
+        .b-btn.blue { background: #dbeafe; border-color: #2563eb; }
+        .b-btn.green { background: #dcfce7; border-color: #16a34a; }
+        .b-btn.yellow { background: #fef9c3; border-color: #ca8a04; }
+
+        /* Modal Menu (Tim, PixelDex, Tas, Toko, Simpan) */
+        .modal-panel {
+            position: absolute;
+            inset: 8px;
+            background: #0f172a;
+            border: 4px solid #facc15;
+            border-radius: 10px;
             z-index: 30;
             display: none;
             flex-direction: column;
-            justify-content: space-between;
-            padding: 12px;
+            overflow: hidden;
         }
 
-        .battle-screen.active { display: flex; }
+        .modal-panel.active { display: flex; }
 
-        .battle-screen.shake {
-            animation: screenShake 0.35s ease;
+        .modal-tabs {
+            display: flex;
+            background: #1e293b;
+            border-bottom: 2px solid #334155;
         }
 
-        @keyframes screenShake {
-            0%, 100% { transform: translate(0, 0); }
-            20% { transform: translate(-6px, 4px); }
-            40% { transform: translate(6px, -4px); }
-            60% { transform: translate(-4px, -3px); }
-            80% { transform: translate(4px, 3px); }
-        }
-
-        .battle-arena {
+        .tab-btn {
             flex: 1;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            position: relative;
-            padding: 6px 0;
-        }
-
-        .combatant {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            position: relative;
-            width: 44%;
-        }
-
-        .combatant-name {
-            font-weight: 700;
-            font-size: 0.9rem;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-        }
-
-        .combatant-hp-wrap {
-            width: 100%;
-            max-width: 150px;
-        }
-
-        .sprite-box {
-            width: 88px;
-            height: 88px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: idleBob 2s ease-in-out infinite;
-            transition: transform 0.15s ease, filter 0.15s ease;
-        }
-
-        @keyframes idleBob {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
-        }
-
-        .sprite-box.attack-right { transform: translateX(28px) scale(1.08); }
-        .sprite-box.attack-left { transform: translateX(-28px) scale(1.08); }
-        .sprite-box.hit-flash { filter: brightness(2.5) saturate(2) drop-shadow(0 0 10px #ef4444); }
-
-        .floating-dmg {
-            position: absolute;
-            top: 10px;
-            font-weight: 800;
-            font-size: 1.15rem;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.9);
-            pointer-events: none;
-            animation: floatUp 0.9s ease-out forwards;
-            z-index: 5;
-        }
-
-        @keyframes floatUp {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(-38px) scale(1.15); }
-        }
-
-        .battle-log {
-            background: rgba(9, 13, 22, 0.85);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 0.82rem;
-            min-height: 42px;
-            display: flex;
-            align-items: center;
-            color: #e2e8f0;
-            margin-bottom: 8px;
-        }
-
-        .battle-controls {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
-        }
-
-        .battle-btn {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-main);
-            border-radius: 10px;
-            padding: 9px 10px;
-            font-family: inherit;
-            font-size: 0.82rem;
-            font-weight: 700;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            padding: 9px 4px;
             cursor: pointer;
-            transition: all 0.12s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
         }
 
-        .battle-btn:hover:not(:disabled) {
-            border-color: var(--border-gold);
-            background: #263554;
+        .tab-btn.active {
+            background: #0f172a;
+            color: #facc15;
+            border-bottom: 3px solid #facc15;
         }
 
-        .battle-btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-
-        .battle-btn.atk { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
-        .battle-btn.skill { border-color: #3b82f6; background: rgba(59, 130, 246, 0.15); }
-        .battle-btn.def { border-color: #10b981; background: rgba(16, 185, 129, 0.15); }
-        .battle-btn.item { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
-
-        .sub-menu {
-            display: none;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
-        }
-
-        .sub-menu.active { display: grid; }
-
-        /* Modals (Shop, Confirm Reset, Victory/GameOver) */
-        .modal-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(9, 13, 22, 0.88);
-            backdrop-filter: blur(4px);
-            z-index: 40;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        .modal-overlay.active { display: flex; }
-
-        .modal-card {
-            background: var(--bg-panel);
-            border: 2px solid var(--border-gold);
-            border-radius: 14px;
-            padding: 16px;
-            width: 100%;
-            max-width: 380px;
-            max-height: 92%;
+        .modal-body {
+            flex: 1;
             overflow-y: auto;
+            padding: 10px;
             display: flex;
             flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal-footer {
+            background: #1e293b;
+            padding: 7px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid #334155;
+            font-size: 1rem;
+        }
+
+        .list-card {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            padding: 7px 9px;
+            display: flex;
+            align-items: center;
             gap: 10px;
         }
 
-        .modal-header {
+        .list-card canvas {
+            width: 44px;
+            height: 44px;
+            image-rendering: pixelated;
+            background: #0f172a;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            flex-shrink: 0;
+        }
+
+        .list-info { flex: 1; min-width: 0; }
+        .list-title { font-family: 'Press Start 2P', monospace; font-size: 0.6rem; color: #fff; margin-bottom: 3px; }
+        .list-sub { font-size: 1rem; color: #cbd5e1; }
+
+        .hp-bar-mini {
+            width: 100%;
+            height: 7px;
+            background: #090d16;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+
+        .hp-bar-mini div { height: 100%; background: #22c55e; }
+
+        /* HUD Status Singkat di bawah Layar */
+        .status-strip {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border-subtle);
-            padding-bottom: 8px;
-        }
-
-        .modal-header h3 {
-            font-family: 'Cinzel', serif;
-            color: var(--gold-color);
-            font-size: 1.05rem;
-        }
-
-        .shop-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .shop-item {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
+            background: #161b26;
+            border: 2px solid #090b10;
             border-radius: 10px;
-            padding: 9px 11px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
+            padding: 6px 12px;
+            font-size: 1.05rem;
+            color: #e2e8f0;
+            flex-wrap: wrap;
+            gap: 6px;
         }
 
-        .shop-item-info strong { display: block; font-size: 0.86rem; }
-        .shop-item-info small { color: var(--text-muted); font-size: 0.74rem; }
+        .status-strip strong { color: #fde047; }
 
-        /* Controls Bar (Mobile D-Pad + Action) */
-        .controls-panel {
+        /* Kontrol Konsol (D-Pad + Tombol A/B) */
+        .controls-deck {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
-            border-radius: 14px;
-            padding: 10px 16px;
-            gap: 12px;
+            padding: 6px 10px;
+            gap: 10px;
         }
 
         .dpad {
             display: grid;
             grid-template-columns: repeat(3, 46px);
-            grid-template-rows: repeat(2, 42px);
-            gap: 6px;
+            grid-template-rows: repeat(3, 42px);
+            gap: 3px;
         }
 
-        .dpad-btn {
-            background: linear-gradient(180deg, #273452, #182238);
-            border: 1px solid #3b4d75;
-            border-radius: 10px;
-            color: var(--text-main);
-            font-size: 1.1rem;
+        .d-btn {
+            background: #151922;
+            border: 2px solid #090b10;
+            color: #cbd5e1;
+            font-size: 1.15rem;
+            border-radius: 8px;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 3px 0 #090d16;
+            box-shadow: 0 3px 0 #07090d;
             touch-action: manipulation;
         }
 
-        .dpad-btn:active {
-            transform: translateY(2px);
-            box-shadow: 0 1px 0 #090d16;
-            background: #c89b3c;
-            color: #090d16;
-        }
+        .d-btn:active { transform: translateY(2px); background: #334155; color: #fde047; }
+        .d-up { grid-column: 2; grid-row: 1; }
+        .d-left { grid-column: 1; grid-row: 2; }
+        .d-center { grid-column: 2; grid-row: 2; background: #1e2433; pointer-events: none; border-radius: 4px; }
+        .d-right { grid-column: 3; grid-row: 2; }
+        .d-down { grid-column: 2; grid-row: 3; }
 
-        .dpad-up { grid-column: 2; grid-row: 1; }
-        .dpad-left { grid-column: 1; grid-row: 2; }
-        .dpad-down { grid-column: 2; grid-row: 2; }
-        .dpad-right { grid-column: 3; grid-row: 2; }
-
-        .controls-hint {
+        .center-hints {
             flex: 1;
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            line-height: 1.45;
             text-align: center;
+            font-size: 0.95rem;
+            color: #94a3b8;
+            line-height: 1.3;
         }
 
-        .action-btn-big {
-            width: 78px;
-            height: 78px;
+        .ab-cluster {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .round-btn {
+            width: 58px;
+            height: 58px;
             border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #f59e0b, #b45309);
-            border: 3px solid #fde68a;
+            border: 3px solid #090b10;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.9rem;
             color: #fff;
-            font-family: inherit;
-            font-weight: 800;
-            font-size: 0.85rem;
             cursor: pointer;
-            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.35);
+            box-shadow: 0 4px 0 #090b10, inset 0 2px 3px rgba(255,255,255,0.35);
             touch-action: manipulation;
             display: flex;
             flex-direction: column;
@@ -570,196 +529,140 @@
             justify-content: center;
         }
 
-        .action-btn-big:active {
-            transform: scale(0.94);
-        }
+        .round-btn small { font-family: 'VT323', monospace; font-size: 0.72rem; margin-top: 2px; }
+        .round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #090b10; }
+        .btn-b { background: var(--btn-b); margin-top: 18px; }
+        .btn-a { background: var(--btn-a); margin-bottom: 18px; }
 
-        @media (max-width: 560px) {
-            .hud-panel { grid-template-columns: 1fr; gap: 8px; }
-            .controls-hint { display: none; }
-            .sprite-box { width: 68px; height: 68px; }
-            .battle-btn { padding: 7px 8px; font-size: 0.78rem; }
+        @media (max-width: 520px) {
+            .handheld { padding: 10px; border-radius: 18px; }
+            .center-hints { display: none; }
+            .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 38px); }
+            .round-btn { width: 52px; height: 52px; }
+            .battle-ui { grid-template-columns: 1fr; min-height: 38%; }
+            .battle-msg { border-right: none; border-bottom: 2px solid #cbd5e1; font-size: 1rem; padding-bottom: 4px; }
         }
     </style>
 </head>
 <body>
 
-<div class="rpg-container">
-    <!-- Header -->
-    <header class="top-bar">
-        <div class="brand">
-            <h1>LEGENDA ELDORIA</h1>
-            <div class="zone-badge">Lokasi: <span id="zoneNameEl">Desa Eldoria</span></div>
+<div class="handheld">
+    <!-- Bar Atas Konsol -->
+    <div class="console-top">
+        <div class="console-brand">
+            <div class="power-led"></div>
+            <div class="console-title">PIXELMON</div>
         </div>
-        <div class="top-actions">
-            <button class="icon-btn" id="btnMute" title="Suara">🔊 Suara</button>
-            <button class="icon-btn danger" id="btnReset" title="Mulai Ulang">↻ Reset</button>
+        <div class="top-btns">
+            <button class="mini-btn" id="btnMenu">MENU</button>
+            <button class="mini-btn" id="btnSound">SUARA: ON</button>
         </div>
-    </header>
-
-    <!-- HUD Status -->
-    <section class="hud-panel">
-        <div class="bars-col">
-            <div class="stat-bar-row">
-                <span class="bar-label">HP</span>
-                <div class="bar-track"><div class="bar-fill hp" id="hpBar" style="width:100%"></div></div>
-                <span class="bar-text" id="hpText">100/100</span>
-            </div>
-            <div class="stat-bar-row">
-                <span class="bar-label">MP</span>
-                <div class="bar-track"><div class="bar-fill mp" id="mpBar" style="width:100%"></div></div>
-                <span class="bar-text" id="mpText">30/30</span>
-            </div>
-            <div class="stat-bar-row">
-                <span class="bar-label">EXP</span>
-                <div class="bar-track"><div class="bar-fill exp" id="expBar" style="width:0%"></div></div>
-                <span class="bar-text" id="expText">0/50</span>
-            </div>
-        </div>
-        <div class="stats-col">
-            <div class="mini-stat lvl"><span>Level</span><strong id="lvlText">1</strong></div>
-            <div class="mini-stat gold"><span>Emas</span><strong id="goldText">30</strong></div>
-            <div class="mini-stat"><span>ATK</span><strong id="atkText">12</strong></div>
-            <div class="mini-stat"><span>DEF</span><strong id="defText">4</strong></div>
-        </div>
-    </section>
-
-    <!-- Pelacak Misi -->
-    <div class="quest-bar">
-        <span>📜</span>
-        <span id="questText">Misi: Bicaralah dengan Tetua Desa di Desa Eldoria.</span>
     </div>
 
-    <!-- Viewport Game -->
-    <main class="viewport" id="viewport">
-        <canvas id="worldCanvas"></canvas>
+    <!-- Layar Utama -->
+    <div class="screen-bezel">
+        <div class="screen-viewport">
+            <canvas id="gameCanvas" width="256" height="192"></canvas>
 
-        <!-- Kotak Dialog RPG -->
-        <div class="dialog-box" id="dialogBox">
-            <div class="dialog-speaker" id="dialogSpeaker">Tetua Desa</div>
-            <div class="dialog-text" id="dialogText">Selamat datang, Ksatria!</div>
-            <div class="dialog-footer">
-                <button class="btn-gold" id="dialogNextBtn">Lanjut (Spasi)</button>
-            </div>
-        </div>
-
-        <!-- Layar Pertarungan Turn-Based -->
-        <div class="battle-screen" id="battleScreen">
-            <div class="battle-arena">
-                <!-- Pemain -->
-                <div class="combatant" id="heroCombatant">
-                    <div class="combatant-name">Ksatria Eldoria</div>
-                    <div class="combatant-hp-wrap">
-                        <div class="bar-track"><div class="bar-fill hp" id="bHeroHpBar" style="width:100%"></div></div>
-                    </div>
-                    <div class="sprite-box" id="heroSprite"></div>
-                </div>
-
-                <!-- Musuh -->
-                <div class="combatant" id="enemyCombatant">
-                    <div class="combatant-name" id="bEnemyName">Slime Hijau</div>
-                    <div class="combatant-hp-wrap">
-                        <div class="bar-track"><div class="bar-fill hp" id="bEnemyHpBar" style="width:100%"></div></div>
-                    </div>
-                    <div class="sprite-box" id="enemySprite"></div>
+            <!-- 1. Layar Pembuka (Title Screen) -->
+            <div class="screen-overlay active" id="titleScreen">
+                <div class="pixel-logo">PIXELMON</div>
+                <div class="pixel-sub">PETUALANGAN PIXEL</div>
+                <div class="preview-row" id="titlePreviews"></div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
+                    <button class="retro-btn" id="btnNewGame">Mulai Petualangan</button>
+                    <button class="retro-btn blue" id="btnContinue" style="display:none;">Lanjutkan</button>
                 </div>
             </div>
 
-            <div>
-                <div class="battle-log" id="battleLog">Monster menghadang jalanmu!</div>
+            <!-- 2. Layar Pilih Starter -->
+            <div class="screen-overlay" id="starterScreen">
+                <div class="pixel-sub" style="color:#fde047;">PROF. BIMA: PILIH PIXELMON PERTAMAMU!</div>
+                <div class="starter-grid" id="starterGrid"></div>
+            </div>
 
-                <!-- Menu Utama Pertarungan -->
-                <div class="battle-controls" id="battleMainMenu">
-                    <button class="battle-btn atk" id="btnAttack">⚔️ Serang</button>
-                    <button class="battle-btn skill" id="btnSkillMenu">✨ Skill</button>
-                    <button class="battle-btn def" id="btnDefend">🛡️ Bertahan</button>
-                    <button class="battle-btn item" id="btnItemMenu">🧪 Item</button>
-                    <button class="battle-btn" id="btnFlee" style="grid-column: span 2;">🏃 Kabur</button>
+            <!-- 3. Kotak Dialog Overworld -->
+            <div class="dialog-box" id="dialogBox">
+                <div class="dialog-speaker" id="dialogSpeaker">Prof. Bima</div>
+                <div class="dialog-text" id="dialogText">Halo!</div>
+                <div class="dialog-hint">Tekan A / Spasi ▼</div>
+            </div>
+
+            <!-- 4. UI Pertarungan -->
+            <div class="battle-ui" id="battleUI">
+                <div class="battle-msg" id="battleMsg">PixelMon liar muncul!</div>
+                <div class="battle-menu" id="battleMenu"></div>
+            </div>
+
+            <!-- 5. Modal Menu (Tim, PixelDex, Tas, Sistem) -->
+            <div class="modal-panel" id="mainMenuModal">
+                <div class="modal-tabs">
+                    <button class="tab-btn active" data-tab="team">TIM SAYA</button>
+                    <button class="tab-btn" data-tab="dex">PIXELDEX</button>
+                    <button class="tab-btn" data-tab="bag">TAS</button>
+                    <button class="tab-btn" data-tab="sys">SIMPAN</button>
                 </div>
-
-                <!-- Sub-Menu Skill -->
-                <div class="sub-menu" id="battleSkillMenu">
-                    <button class="battle-btn skill" id="btnSkillFire">🔥 Tebasan Api (6 MP)</button>
-                    <button class="battle-btn skill" id="btnSkillThunder">⚡ Sambaran Petir (10 MP)</button>
-                    <button class="battle-btn def" id="btnSkillHeal">💚 Doa Penyembuh (8 MP)</button>
-                    <button class="battle-btn" id="btnSkillBack">↩️ Kembali</button>
-                </div>
-
-                <!-- Sub-Menu Item -->
-                <div class="sub-menu" id="battleItemMenu">
-                    <button class="battle-btn item" id="btnUseHpPot">❤️ Ramuan HP (<span id="hpPotCount">2</span>)</button>
-                    <button class="battle-btn skill" id="btnUseMpPot">💧 Ramuan MP (<span id="mpPotCount">1</span>)</button>
-                    <button class="battle-btn" id="btnItemBack" style="grid-column: span 2;">↩️ Kembali</button>
+                <div class="modal-body" id="menuBody"></div>
+                <div class="modal-footer">
+                    <span id="menuFooterInfo">Koin: 100</span>
+                    <button class="mini-btn" id="btnCloseMenu">TUTUP (X)</button>
                 </div>
             </div>
-        </div>
 
-        <!-- Modal Toko Pedagang -->
-        <div class="modal-overlay" id="shopModal">
-            <div class="modal-card">
-                <div class="modal-header">
-                    <h3>🛒 Toko Pedagang Eldoria</h3>
-                    <button class="icon-btn" id="closeShopBtn">✕</button>
+            <!-- 6. Modal Toko -->
+            <div class="modal-panel" id="shopModal">
+                <div class="modal-tabs">
+                    <button class="tab-btn active" style="cursor:default;">TOKO PIXELMART</button>
                 </div>
-                <div style="font-size:0.84rem; color:#fbbf24; font-weight:700;">
-                    Emas Kamu: <span id="shopGoldText">0</span> G
-                </div>
-                <div class="shop-list" id="shopList"></div>
-            </div>
-        </div>
-
-        <!-- Modal Konfirmasi Reset -->
-        <div class="modal-overlay" id="resetModal">
-            <div class="modal-card" style="text-align:center;">
-                <h3 style="font-family:'Cinzel',serif; color:#f87171;">Mulai Petualangan Baru?</h3>
-                <p style="font-size:0.86rem; color:var(--text-muted);">Semua progres level, emas, dan misi yang tersimpan akan dihapus.</p>
-                <div style="display:flex; gap:10px; justify-content:center; margin-top:6px;">
-                    <button class="icon-btn" id="cancelResetBtn">Batal</button>
-                    <button class="btn-gold" id="confirmResetBtn" style="background:#dc2626; border-color:#f87171;">Ya, Reset</button>
+                <div class="modal-body" id="shopBody"></div>
+                <div class="modal-footer">
+                    <span id="shopCoins">Koin: 100</span>
+                    <button class="mini-btn" id="btnCloseShop">KELUAR</button>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Modal Kemenangan / Kekalahan -->
-        <div class="modal-overlay" id="endModal">
-            <div class="modal-card" style="text-align:center;">
-                <div id="endIcon" style="font-size:2.6rem;">🏆</div>
-                <h3 id="endTitle" style="font-family:'Cinzel',serif; color:var(--gold-color); font-size:1.3rem;">Kemenangan!</h3>
-                <p id="endDesc" style="font-size:0.88rem; color:var(--text-main); line-height:1.45;"></p>
-                <button class="btn-gold" id="endActionBtn" style="margin-top:6px;">Lanjutkan</button>
-            </div>
-        </div>
-    </main>
+    <!-- Bar Info Singkat -->
+    <div class="status-strip">
+        <span>Area: <strong id="hudArea">Desa Awal</strong></span>
+        <span>Koin: <strong id="hudCoins">100</strong></span>
+        <span>Lencana: <strong id="hudBadge">0/1</strong></span>
+    </div>
 
-    <!-- Kontrol Sentuh & Panduan -->
-    <section class="controls-panel">
+    <!-- Kontrol Virtual & Panduan -->
+    <div class="controls-deck">
         <div class="dpad">
-            <button class="dpad-btn dpad-up" data-dir="up">▲</button>
-            <button class="dpad-btn dpad-left" data-dir="left">◀</button>
-            <button class="dpad-btn dpad-down" data-dir="down">▼</button>
-            <button class="dpad-btn dpad-right" data-dir="right">▶</button>
+            <button class="d-btn d-up" data-dir="up">▲</button>
+            <button class="d-btn d-left" data-dir="left">◀</button>
+            <div class="d-center"></div>
+            <button class="d-btn d-right" data-dir="right">▶</button>
+            <button class="d-btn d-down" data-dir="down">▼</button>
         </div>
-        <div class="controls-hint">
-            <strong>Keyboard:</strong> Panah / WASD untuk bergerak<br>
-            <strong>Spasi / Enter:</strong> Bicara, Buka Peti & Interaksi
+        <div class="center-hints">
+            <strong>Keyboard:</strong> Panah / WASD<br>
+            <strong>Z / Spasi / Enter:</strong> Aksi (A)<br>
+            <strong>X / Esc:</strong> Menu / Kembali (B)
         </div>
-        <button class="action-btn-big" id="btnAction">
-            <span>AKSI</span>
-            <small style="font-size:0.65rem; opacity:0.9;">Interaksi</small>
-        </button>
-    </section>
+        <div class="ab-cluster">
+            <button class="round-btn btn-b" id="btnB">B<small>Menu</small></button>
+            <button class="round-btn btn-a" id="btnA">A<small>Aksi</small></button>
+        </div>
+    </div>
 </div>
 
 <script>
 /**
- * LEGENDA ELDORIA: MINI RPG
- * Game RPG 2D lengkap dalam satu file HTML.
+ * ============================================================================
+ * PIXELMON: PETUALANGAN PIXEL
+ * Engine Game Boy Color / GBA Pixel Art 16x16 dalam 1 file HTML5 Canvas.
+ * ============================================================================
  */
 
-// --- 1. AUDIO SYNTHESIZER (Web Audio API) ---
-const Sound = {
+// --- 1. AUDIO CHIPTUNE 8-BIT (Web Audio API) ---
+const Audio8Bit = {
     ctx: null,
-    muted: false,
+    enabled: true,
     init() {
         if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -767,1048 +670,1706 @@ const Sound = {
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
     },
-    play(type) {
-        if (this.muted) return;
+    tone(freq, dur, type = 'square', vol = 0.08, delay = 0) {
+        if (!this.enabled) return;
         try {
             this.init();
             if (!this.ctx) return;
-            const now = this.ctx.currentTime;
+            const t = this.ctx.currentTime + delay;
             const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-
-            if (type === 'step') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(160, now);
-                gain.gain.setValueAtTime(0.04, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-                osc.start(now); osc.stop(now + 0.04);
-            } else if (type === 'attack') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(280, now);
-                osc.frequency.exponentialRampToValueAtTime(80, now + 0.14);
-                gain.gain.setValueAtTime(0.14, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-                osc.start(now); osc.stop(now + 0.15);
-            } else if (type === 'magic') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(420, now);
-                osc.frequency.exponentialRampToValueAtTime(980, now + 0.25);
-                gain.gain.setValueAtTime(0.14, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-                osc.start(now); osc.stop(now + 0.28);
-            } else if (type === 'heal') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(523, now);
-                osc.frequency.setValueAtTime(659, now + 0.1);
-                osc.frequency.setValueAtTime(784, now + 0.2);
-                gain.gain.setValueAtTime(0.12, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-                osc.start(now); osc.stop(now + 0.35);
-            } else if (type === 'coin') {
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(987, now);
-                osc.frequency.setValueAtTime(1318, now + 0.08);
-                gain.gain.setValueAtTime(0.08, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-                osc.start(now); osc.stop(now + 0.22);
-            } else if (type === 'levelup') {
-                osc.type = 'triangle';
-                [523, 659, 784, 1046].forEach((f, i) => {
-                    osc.frequency.setValueAtTime(f, now + i * 0.1);
-                });
-                gain.gain.setValueAtTime(0.16, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-                osc.start(now); osc.stop(now + 0.55);
-            } else if (type === 'defeat') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(220, now);
-                osc.frequency.linearRampToValueAtTime(70, now + 0.5);
-                gain.gain.setValueAtTime(0.15, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-                osc.start(now); osc.stop(now + 0.55);
-            }
+            const g = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur);
         } catch (e) {}
+    },
+    play(sfx) {
+        if (!this.enabled) return;
+        if (sfx === 'step') this.tone(180, 0.035, 'triangle', 0.04);
+        else if (sfx === 'blip') this.tone(660, 0.06, 'square', 0.06);
+        else if (sfx === 'encounter') {
+            [440, 554, 659, 880, 659, 880].forEach((f, i) => this.tone(f, 0.08, 'square', 0.09, i * 0.07));
+        } else if (sfx === 'hit') {
+            this.tone(220, 0.08, 'sawtooth', 0.12, 0);
+            this.tone(110, 0.12, 'sawtooth', 0.12, 0.06);
+        } else if (sfx === 'super') {
+            this.tone(523, 0.07, 'square', 0.11, 0);
+            this.tone(784, 0.07, 'square', 0.11, 0.06);
+            this.tone(1046, 0.15, 'square', 0.11, 0.12);
+        } else if (sfx === 'throw') {
+            this.tone(320, 0.07, 'triangle', 0.09, 0);
+            this.tone(540, 0.1, 'triangle', 0.09, 0.06);
+        } else if (sfx === 'wobble') {
+            this.tone(260, 0.08, 'sine', 0.09, 0);
+            this.tone(340, 0.08, 'sine', 0.09, 0.09);
+        } else if (sfx === 'catch') {
+            [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.14, 'square', 0.1, i * 0.11));
+        } else if (sfx === 'heal') {
+            [440, 554, 659, 880].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.1, i * 0.1));
+        } else if (sfx === 'levelup') {
+            [523, 587, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.12, 'square', 0.1, i * 0.09));
+        }
     }
 };
 
-// --- 2. SVG SPRITES UNTUK PERTARUNGAN ---
-const SPRITES = {
-    hero: `<svg viewBox="0 0 64 64" width="100%" height="100%">
-        <circle cx="32" cy="18" r="10" fill="#fde68a"/>
-        <path d="M20 14 Q32 4 44 14 L42 20 L22 20 Z" fill="#94a3b8"/>
-        <rect x="22" y="28" width="20" height="22" rx="4" fill="#2563eb"/>
-        <rect x="26" y="30" width="12" height="16" fill="#cbd5e1"/>
-        <rect x="23" y="50" width="7" height="10" rx="2" fill="#1e293b"/>
-        <rect x="34" y="50" width="7" height="10" rx="2" fill="#1e293b"/>
-        <rect x="44" y="22" width="5" height="24" rx="2" fill="#e2e8f0" transform="rotate(15 44 34)"/>
-        <rect x="40" y="36" width="12" height="4" fill="#f59e0b" transform="rotate(15 44 34)"/>
-        <path d="M12 30 L22 30 L22 44 Q17 49 12 44 Z" fill="#b45309" stroke="#fbbf24" stroke-width="2"/>
-    </svg>`,
-    slime: `<svg viewBox="0 0 64 64" width="100%" height="100%">
-        <path d="M10 48 Q10 18 32 18 Q54 18 54 48 Q54 56 32 56 Q10 56 10 48 Z" fill="#10b981" stroke="#34d399" stroke-width="2"/>
-        <circle cx="24" cy="36" r="3.5" fill="#064e3b"/>
-        <circle cx="40" cy="36" r="3.5" fill="#064e3b"/>
-        <ellipse cx="22" cy="26" rx="6" ry="3" fill="#a7f3d0" opacity="0.6"/>
-    </svg>`,
-    goblin: `<svg viewBox="0 0 64 64" width="100%" height="100%">
-        <polygon points="14,22 24,18 22,28" fill="#65a30d"/>
-        <polygon points="50,22 40,18 42,28" fill="#65a30d"/>
-        <circle cx="32" cy="24" r="11" fill="#84cc16"/>
-        <circle cx="28" cy="23" r="2.5" fill="#dc2626"/>
-        <circle cx="36" cy="23" r="2.5" fill="#dc2626"/>
-        <rect x="22" y="35" width="20" height="18" rx="4" fill="#78350f"/>
-        <rect x="12" y="32" width="6" height="22" rx="2" fill="#a16207"/>
-    </svg>`,
-    wolf: `<svg viewBox="0 0 64 64" width="100%" height="100%">
-        <polygon points="18,12 26,22 16,24" fill="#334155"/>
-        <polygon points="46,12 38,22 48,24" fill="#334155"/>
-        <ellipse cx="32" cy="34" rx="18" ry="14" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
-        <circle cx="25" cy="30" r="3" fill="#f43f5e"/>
-        <circle cx="39" cy="30" r="3" fill="#f43f5e"/>
-        <polygon points="28,38 36,38 32,44" fill="#f8fafc"/>
-    </svg>`,
-    skeleton: `<svg viewBox="0 0 64 64" width="100%" height="100%">
-        <circle cx="32" cy="20" r="12" fill="#e2e8f0"/>
-        <circle cx="27" cy="19" r="3" fill="#0f172a"/>
-        <circle cx="37" cy="19" r="3" fill="#0f172a"/>
-        <rect x="26" y="28" width="12" height="5" fill="#cbd5e1"/>
-        <rect x="29" y="34" width="6" height="18" fill="#e2e8f0"/>
-        <line x1="20" y1="38" x2="44" y2="38" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
-        <line x1="22" y1="45" x2="42" y2="45" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
-    </svg>`,
-    dragon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
-        <path d="M6 26 L22 34 L16 14 Z" fill="#991b1b"/>
-        <path d="M58 26 L42 34 L48 14 Z" fill="#991b1b"/>
-        <ellipse cx="32" cy="38" rx="16" ry="18" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
-        <circle cx="32" cy="22" r="11" fill="#b91c1c"/>
-        <polygon points="24,12 20,4 28,10" fill="#fbbf24"/>
-        <polygon points="40,12 44,4 36,10" fill="#fbbf24"/>
-        <circle cx="28" cy="21" r="2.5" fill="#fde047"/>
-        <circle cx="36" cy="21" r="2.5" fill="#fde047"/>
-        <path d="M26 28 L32 32 L38 28" stroke="#fde047" stroke-width="2" fill="none"/>
-    </svg>`
+// --- 2. PALET WARNA & SPRITE PIXEL ART 16x16 (BUATAN TANGAN) ---
+const PAL = {
+    '.': null,
+    'k': '#14141c', // Garis luar hitam/gelap
+    'w': '#ffffff', // Putih
+    'e': '#e2e8f0', // Abu terang
+    'g': '#94a3b8', // Abu sedang
+    'd': '#475569', // Abu gelap
+    'r': '#ef4444', // Merah
+    'R': '#991b1b', // Merah tua
+    'o': '#f97316', // Oranye
+    'y': '#facc15', // Kuning
+    'Y': '#ca8a04', // Kuning tua/emas
+    'l': '#4ade80', // Hijau muda
+    'L': '#16a34a', // Hijau sedang
+    'G': '#14532d', // Hijau tua
+    'c': '#38bdf8', // Biru muda/cyan
+    'b': '#2563eb', // Biru
+    'B': '#1e3a8a', // Biru tua
+    'p': '#c084fc', // Ungu muda
+    'P': '#7e22ce', // Ungu tua
+    'v': '#3b0764', // Ungu sangat gelap
+    'n': '#a16207', // Cokelat
+    'N': '#713f12', // Cokelat tua
+    's': '#fed7aa', // Kulit terang
+    'm': '#f472b6'  // Merah muda
 };
 
-// --- 3. DATA MONSTER ---
-const MONSTER_TYPES = {
-    slime: { name: 'Slime Hijau', sprite: 'slime', hp: 35, atk: 8, def: 2, exp: 20, gold: 14, color: '#10b981' },
-    goblin: { name: 'Goblin Hutan', sprite: 'goblin', hp: 55, atk: 13, def: 4, exp: 32, gold: 24, color: '#84cc16' },
-    wolf: { name: 'Serigala Bayangan', sprite: 'wolf', hp: 85, atk: 19, def: 6, exp: 52, gold: 38, color: '#6366f1' },
-    skeleton: { name: 'Tengkorak Rawa', sprite: 'skeleton', hp: 105, atk: 23, def: 9, exp: 70, gold: 50, color: '#cbd5e1' },
-    dragon: { name: 'Raja Naga Eldoria', sprite: 'dragon', hp: 260, atk: 34, def: 13, exp: 300, gold: 500, color: '#ef4444', isBoss: true }
-};
-
-// --- 4. DEFINISI PETA (16x12 Tiles per Zona) ---
-// Kode Tile: '.'=Rumput/Lantai, '#'=Pohon/Dinding, '~'=Air/Lava, '='=Jalan, 'P'=Portal
-const COLS = 16;
-const ROWS = 12;
-
-const ZONES = [
-    {
-        id: 0,
-        name: 'Desa Eldoria',
-        theme: { floor: '#1e3a2f', wall: '#0f241c', road: '#4b3e2e', water: '#1d4ed8', accent: '#15803d' },
-        map: [
-            '################',
-            '#..............#',
-            '#..##......##..#',
-            '#..##......##..#',
-            '#..............#',
-            '#==============P',
-            '#......==......#',
-            '#..~~..==......#',
-            '#..~~..==......#',
-            '#..............#',
-            '#..............#',
-            '################'
-        ],
-        portals: [{ x: 15, y: 5, toZone: 1, toX: 1, toY: 5 }],
-        npcs: [
-            { id: 'elder', name: 'Tetua Desa', x: 7, y: 4, color: '#f59e0b', type: 'elder' },
-            { id: 'merchant', name: 'Pedagang', x: 11, y: 4, color: '#38bdf8', type: 'shop' },
-            { id: 'fountain', name: 'Mata Air Penyembuh', x: 3, y: 7, color: '#60a5fa', type: 'fountain' }
-        ],
-        chests: [{ id: 'chest_desa', x: 13, y: 9, gold: 25, hpPot: 1 }],
-        spawns: []
-    },
-    {
-        id: 1,
-        name: 'Hutan Slime & Goblin',
-        theme: { floor: '#143326', wall: '#091c14', road: '#3f3426', water: '#1e40af', accent: '#166534' },
-        map: [
-            '################',
-            '#....##........#',
-            '#..............#',
-            '#......###.....#',
-            '#..............#',
-            'P==============P',
-            '#..............#',
-            '#...###........#',
-            '#..............#',
-            '#.........##...#',
-            '#..............#',
-            '################'
-        ],
-        portals: [
-            { x: 0, y: 5, toZone: 0, toX: 14, toY: 5 },
-            { x: 15, y: 5, toZone: 2, toX: 1, toY: 5 }
-        ],
-        npcs: [],
-        chests: [{ id: 'chest_hutan', x: 8, y: 2, gold: 45, mpPot: 1 }],
-        spawns: [
-            { type: 'slime', x: 5, y: 3 },
-            { type: 'slime', x: 6, y: 8 },
-            { type: 'goblin', x: 11, y: 3 },
-            { type: 'goblin', x: 12, y: 8 }
-        ]
-    },
-    {
-        id: 2,
-        name: 'Rawa Gelap',
-        theme: { floor: '#1f1b2e', wall: '#110e1c', road: '#362d47', water: '#4c1d95', accent: '#581c87' },
-        map: [
-            '#######P########',
-            '#......=.......#',
-            '#..~~..=..~~...#',
-            '#..~~..=.......#',
-            '#......=.......#',
-            'P=======.......#',
-            '#..............#',
-            '#....~~~.......#',
-            '#....~~~.......#',
-            '#..............#',
-            '#..............#',
-            '################'
-        ],
-        portals: [
-            { x: 0, y: 5, toZone: 1, toX: 14, toY: 5 },
-            { x: 7, y: 0, toZone: 3, toX: 7, toY: 10 }
-        ],
-        npcs: [],
-        chests: [{ id: 'chest_rawa', x: 13, y: 9, gold: 80, hpPot: 1, mpPot: 1 }],
-        spawns: [
-            { type: 'wolf', x: 5, y: 3 },
-            { type: 'wolf', x: 11, y: 4 },
-            { type: 'skeleton', x: 10, y: 8 },
-            { type: 'skeleton', x: 4, y: 9 }
-        ]
-    },
-    {
-        id: 3,
-        name: 'Kastil Tahta Naga',
-        theme: { floor: '#27272a', wall: '#18181b', road: '#52525b', water: '#b91c1c', accent: '#dc2626' },
-        map: [
-            '################',
-            '#~~..........~~#',
-            '#~~..........~~#',
-            '#......==......#',
-            '#..#...==...#..#',
-            '#......==......#',
-            '#..#...==...#..#',
-            '#......==......#',
-            '#..............#',
-            '#......==......#',
-            '#......==......#',
-            '#######P########'
-        ],
-        portals: [{ x: 7, y: 11, toZone: 2, toX: 7, toY: 1 }],
-        npcs: [],
-        chests: [{ id: 'chest_kastil', x: 2, y: 9, gold: 120, hpPot: 2, mpPot: 2 }],
-        spawns: [
-            { type: 'dragon', x: 7, y: 3 }
-        ]
+// Helper: Render matriks 16x16 ke konteks canvas
+function drawPixelMatrix(ctx, matrix, x, y, scale = 1, flipX = false) {
+    for (let row = 0; row < matrix.length; row++) {
+        const line = matrix[row];
+        for (let col = 0; col < line.length; col++) {
+            const ch = line[col];
+            const color = PAL[ch];
+            if (!color) continue;
+            ctx.fillStyle = color;
+            const drawCol = flipX ? (line.length - 1 - col) : col;
+            ctx.fillRect(Math.floor(x + drawCol * scale), Math.floor(y + row * scale), Math.ceil(scale), Math.ceil(scale));
+        }
     }
+}
+
+// 8 SPESIES PIXELMON (Matriks 16x16)
+const MON_SPRITES = {
+    // 1. FLARBY (Api - Kadal api oranye-merah dengan ekor berapi)
+    FLARBY: [
+        '................',
+        '.....kkkk.......',
+        '....koooook.....',
+        '...koooooook....',
+        '...kowkooky.....',
+        '...kookooook..y.',
+        '....koooook..oy.',
+        '....kyyyook.roy.',
+        '...koyyyoookrk..',
+        '...koyyyoook....',
+        '....koooook.....',
+        '....kookook.....',
+        '....kRk.kRk.....',
+        '...kkk...kkk....',
+        '................',
+        '................'
+    ],
+    // 2. AQUAFIN (Air - Makhluk air biru muda dengan sirip & ekor air)
+    AQUAFIN: [
+        '................',
+        '......kk........',
+        '.....kcck.......',
+        '....kcccck......',
+        '...kcccccck.....',
+        '..kckwccwkck....',
+        '..kcccccccck.kk.',
+        '...kcwwwwck.kcck',
+        '..kbcwwwwcbkcck.',
+        '..kbccccccbkk...',
+        '...kbbbbbbk.....',
+        '....kbbkbbk.....',
+        '...kcck.kcck....',
+        '...kkk...kkk....',
+        '................',
+        '................'
+    ],
+    // 3. LEAFY (Daun - Makhluk hijau dengan tunas daun di kepala)
+    LEAFY: [
+        '......kk.kk.....',
+        '.....kllkllk....',
+        '....klLlkllk....',
+        '......kLk.......',
+        '....kkLLkkk.....',
+        '...klllllllk....',
+        '..kllrkllrkllk..',
+        '..kllllllllllk..',
+        '..klLllllllLlk..',
+        '...kLLLLLLLLk...',
+        '...kLllLLllLk...',
+        '....kLLkLLk.....',
+        '...kGGk.kGGk....',
+        '...kkk...kkk....',
+        '................',
+        '................'
+    ],
+    // 4. SPARKIT (Listrik - Tupai kuning dengan pipi merah & ekor petir)
+    SPARKIT: [
+        '...kk......kk...',
+        '...kRk....kRk...',
+        '...kyk....kyk...',
+        '....kkyyyyk..kk.',
+        '...kyyyyyyykkyk.',
+        '..kyykwyywkyyk..',
+        '..kyrryyyyrryk..',
+        '...kyyyyyyyyk...',
+        '...kyyYyyYyyk...',
+        '..kyyyyyyyyyyk..',
+        '...kYYYYYYYYk...',
+        '....kyyk.kyyk...',
+        '...kYYk...kYYk..',
+        '...kkk.....kkk..',
+        '................',
+        '................'
+    ],
+    // 5. PEBBLOR (Batu - Golem batu abu-cokelat dengan mata menyala)
+    PEBBLOR: [
+        '................',
+        '....kkkkkkk.....',
+        '...kggggggdk....',
+        '..kgegggggddk...',
+        '..kgnnnnnnddk...',
+        '.kggkykggkykdk..',
+        '.kggdddggddddk..',
+        '.kddggggggdddk..',
+        '..kdddddddddk...',
+        '..kNddggddNdk...',
+        '...kddkkddk.....',
+        '..kddk..kddk....',
+        '..kNNk..kNNk....',
+        '..kkk....kkk....',
+        '................',
+        '................'
+    ],
+    // 6. FLUTTAR (Angin - Kupu-kupu/burung pixel ungu-putih bersayap)
+    FLUTTAR: [
+        '................',
+        '.kkkk......kkkk.',
+        'kppppk....kppppk',
+        'kpwwppk..kppwwpk',
+        'kpppppkwwkpppppk',
+        '.kpppkwwwwkpppk.',
+        '..kkkwwkwkwkkk..',
+        '....kwwwwwwk....',
+        '..kkppwwwwppkk..',
+        '.kpppkwwwwkpppk.',
+        '.kppk.kwwk.kppk.',
+        '..kk...kk...kk..',
+        '................',
+        '................',
+        '................',
+        '................'
+    ],
+    // 7. GLOOMIX (Bayangan - Hantu pixel ungu gelap dengan mata kuning)
+    GLOOMIX: [
+        '................',
+        '.....kkkkkk.....',
+        '...kkPPPPPPkk...',
+        '..kPPvvvvvvPPk..',
+        '..kPvvvvvvvvPk..',
+        '.kPvvkyvvkyvvPk.',
+        '.kPvvyyvvyyvvPk.',
+        '.kPvvvvvvvvvvPk.',
+        '.kPvvvwkkwvvvPk.',
+        '.kPPvvvvvvvvPPk.',
+        '..kPPvvvvvvPPk..',
+        '..kPvkPvvPkPvk..',
+        '..kk..kPk..kk...',
+        '.......k........',
+        '................',
+        '................'
+    ],
+    // 8. DRAGOREX (Naga/Langka - Naga pixel hijau-emas gagah)
+    DRAGOREX: [
+        '..kk........kk..',
+        '.kYYk..kk..kYYk.',
+        '..kLLkkLLkkLLk..',
+        '..kLLLLLLLLLLk..',
+        '.kLLkykLLkykLLk.',
+        '.kLLrLLLLLLrLLk.',
+        '..kLLLLLLLLLLk..',
+        '.kGGkYYYYYYkGGk.',
+        'kGGGkYYYYYYkGGGk',
+        'kGGkLLLLLLLLkGGk',
+        '.kk.kLLYYLLk.kk.',
+        '....kLLLLLLk....',
+        '...kGGk..kGGk...',
+        '..kYYk....kYYk..',
+        '..kkk......kkk..',
+        '................'
+    ]
+};
+
+// SPRITE PEMAIN (16x16 - 4 Arah + Animasi Jalan)
+const PLAYER_SPRITES = {
+    down: [
+        [
+            '....kkkkkkkk....',
+            '...krrrrrrrrk...',
+            '..krrrwwwwrrrk..',
+            '..krrrrrrrrrrk..',
+            '...kssssssssk...',
+            '...kskssssksk...',
+            '...kssssssssk...',
+            '....kbbbbbbk....',
+            '...kbbwwwwbbk...',
+            '...kbbbbbbbbk...',
+            '...ksbbbbbbks...',
+            '....kBBBBBBk....',
+            '....kBBkkBBk....',
+            '....kNNk.kNNk...',
+            '....kkk...kkk...',
+            '................'
+        ],
+        [
+            '....kkkkkkkk....',
+            '...krrrrrrrrk...',
+            '..krrrwwwwrrrk..',
+            '..krrrrrrrrrrk..',
+            '...kssssssssk...',
+            '...kskssssksk...',
+            '...kssssssssk...',
+            '....kbbbbbbk....',
+            '...kbbwwwwbbk...',
+            '...kbbbbbbbbk...',
+            '...ksbbbbbbks...',
+            '....kBBBBBBk....',
+            '...kBBk..kBBk...',
+            '...kNNk...kNNk..',
+            '...kkk....kkk...',
+            '................'
+        ]
+    ],
+    up: [
+        [
+            '....kkkkkkkk....',
+            '...krrrrrrrrk...',
+            '..krrrrrrrrrrk..',
+            '..krrrrrrrrrrk..',
+            '...kNNNNNNNNk...',
+            '...kNNNNNNNNk...',
+            '...kssssssssk...',
+            '....kbbbbbbk....',
+            '...kbbbbbbbbk...',
+            '...kbbbbbbbbk...',
+            '...ksbbbbbbks...',
+            '....kBBBBBBk....',
+            '....kBBkkBBk....',
+            '....kNNk.kNNk...',
+            '....kkk...kkk...',
+            '................'
+        ],
+        [
+            '....kkkkkkkk....',
+            '...krrrrrrrrk...',
+            '..krrrrrrrrrrk..',
+            '..krrrrrrrrrrk..',
+            '...kNNNNNNNNk...',
+            '...kNNNNNNNNk...',
+            '...kssssssssk...',
+            '....kbbbbbbk....',
+            '...kbbbbbbbbk...',
+            '...kbbbbbbbbk...',
+            '...ksbbbbbbks...',
+            '....kBBBBBBk....',
+            '...kBBk..kBBk...',
+            '...kNNk...kNNk..',
+            '...kkk....kkk...',
+            '................'
+        ]
+    ],
+    left: [
+        [
+            '....kkkkkkkk....',
+            '...krrrrrrrrk...',
+            '..kwwrrrrrrrrk..',
+            '..krrrrrrrrrrk..',
+            '...ksssssNNNk...',
+            '...ksksssNNNk...',
+            '...kssssssssk...',
+            '....kbbbbbbk....',
+            '...kwwbbbbbbk...',
+            '...kbbbbbbbbk...',
+            '....kbbssbbk....',
+            '....kBBBBBBk....',
+            '....kBBkkBBk....',
+            '...kNNk..kNNk...',
+            '...kkk....kkk...',
+            '................'
+        ],
+        [
+            '....kkkkkkkk....',
+            '...krrrrrrrrk...',
+            '..kwwrrrrrrrrk..',
+            '..krrrrrrrrrrk..',
+            '...ksssssNNNk...',
+            '...ksksssNNNk...',
+            '...kssssssssk...',
+            '....kbbbbbbk....',
+            '...kwwbbbbbbk...',
+            '...kbbbbbbbbk...',
+            '....kbbssbbk....',
+            '....kBBBBBBk....',
+            '.....kBBBBk.....',
+            '....kNNkkNNk....',
+            '....kkk..kkk....',
+            '................'
+        ]
+    ]
+};
+// Arah kanan = cerminan (flipX) dari arah kiri
+
+// SPRITE NPC 16x16
+const NPC_SPRITES = {
+    prof: [
+        '....kkkkkkkk....',
+        '...keeeeeeeeek..',
+        '...keeeeeeeeek..',
+        '...kssssssssk...',
+        '...kskssssksk...',
+        '...kssssssssk...',
+        '...kwwwwwwwwk...',
+        '..kwwwoooowwwk..',
+        '..kwwwwwwwwwwk..',
+        '..kswwwwwwwwsk..',
+        '...kwwwwwwwwk...',
+        '...kddddddddk...',
+        '....kddkkddk....',
+        '....kNNk.kNNk...',
+        '....kkk...kkk...',
+        '................'
+    ],
+    nurse: [
+        '....kkkkkkkk....',
+        '...kmmmmmmmmk...',
+        '..kmmwwrwwmmk...',
+        '...kssssssssk...',
+        '...kskssssksk...',
+        '...kssssssssk...',
+        '...kwwwwwwwwk...',
+        '..kwwwmmmmwwwk..',
+        '..kwwwwwwwwwwk..',
+        '..kswwwwwwwwsk..',
+        '...kwwwwwwwwk...',
+        '...kmmmmmmmmk...',
+        '....kmmkkmmk....',
+        '....kwwk.kwwk...',
+        '....kkk...kkk...',
+        '................'
+    ],
+    shop: [
+        '....kkkkkkkk....',
+        '...kcccccccck...',
+        '..kcccccccccck..',
+        '...kssssssssk...',
+        '...kskssssksk...',
+        '...kssssssssk...',
+        '...kbbbbbbbbk...',
+        '..kbbbyyyybbbk..',
+        '..kbbbbbbbbbbk..',
+        '..ksbbbbbbbbsk..',
+        '...kBBBBBBBBk...',
+        '....kBBkkBBk....',
+        '....kNNk.kNNk...',
+        '....kkk...kkk...',
+        '................',
+        '................'
+    ],
+    gym: [
+        '....kkkkkkkk....',
+        '...kYYYYYYYYk...',
+        '..kYYrrrrrrYYk..',
+        '...kssssssssk...',
+        '...kskssssksk...',
+        '...kssssssssk...',
+        '...kPPPPPPPPk...',
+        '..kPPPYYYYPPPk..',
+        '..kPPPPPPPPPPk..',
+        '..ksPPPPPPPPsk..',
+        '...kvvvvvvvvk...',
+        '....kvvkkvvk....',
+        '....kYYk.kYYk...',
+        '....kkk...kkk...',
+        '................',
+        '................'
+    ]
+};
+
+// PIXEL BALL 8x8 untuk animasi lempar
+const PIXELBALL_SPRITE = [
+    '..kkkk..',
+    '.krrrrk.',
+    'krrrrrrk',
+    'kkkwkkkk',
+    'kwwwwwwk',
+    '.kwwwwk.',
+    '..kkkk..',
+    '........'
 ];
 
-// --- 5. STATUS PERMAINAN ---
-const SAVE_KEY = 'legenda_eldoria_save_v1';
+// --- 3. DATA SPESIES, TIPE & JURUS ---
+const TYPE_COLORS = {
+    Api: '#ef4444',
+    Air: '#3b82f6',
+    Daun: '#16a34a',
+    Listrik: '#eab308',
+    Batu: '#a16207',
+    Angin: '#a855f7',
+    Bayangan: '#581c87',
+    Naga: '#059669'
+};
 
-function createDefaultState() {
+// Tabel Efektivitas Tipe
+const TYPE_CHART = {
+    Api: { Daun: 2, Air: 0.5, Api: 0.5, Batu: 0.5, Naga: 0.5 },
+    Air: { Api: 2, Batu: 2, Daun: 0.5, Air: 0.5, Naga: 0.5 },
+    Daun: { Air: 2, Batu: 2, Api: 0.5, Daun: 0.5, Angin: 0.5, Naga: 0.5 },
+    Listrik: { Air: 2, Angin: 2, Daun: 0.5, Listrik: 0.5, Naga: 0.5 },
+    Batu: { Api: 2, Angin: 2, Air: 0.5, Daun: 0.5 },
+    Angin: { Daun: 2, Batu: 0.5, Listrik: 0.5 },
+    Bayangan: { Bayangan: 2, Angin: 1.5 },
+    Naga: { Naga: 2, Api: 1.5, Air: 1.5 }
+};
+
+function getEffectiveness(atkType, defType) {
+    if (TYPE_CHART[atkType] && TYPE_CHART[atkType][defType] !== undefined) {
+        return TYPE_CHART[atkType][defType];
+    }
+    return 1;
+}
+
+const SPECIES = {
+    FLARBY: {
+        id: 'FLARBY', name: 'Flarby', type: 'Api', baseHp: 44, baseAtk: 15, desc: 'Kadal api lincah dengan ekor membara.',
+        moves: [
+            { name: 'Cakar Cepat', type: 'Angin', power: 10 },
+            { name: 'Bara Api', type: 'Api', power: 16 },
+            { name: 'Semburan Api', type: 'Api', power: 24 }
+        ]
+    },
+    AQUAFIN: {
+        id: 'AQUAFIN', name: 'Aquafin', type: 'Air', baseHp: 48, baseAtk: 13, desc: 'Makhluk air ceria dengan sirip tajam.',
+        moves: [
+            { name: 'Tabrak Sirip', type: 'Batu', power: 10 },
+            { name: 'Pistol Air', type: 'Air', power: 16 },
+            { name: 'Ombak Deras', type: 'Air', power: 24 }
+        ]
+    },
+    LEAFY: {
+        id: 'LEAFY', name: 'Leafy', type: 'Daun', baseHp: 46, baseAtk: 14, desc: 'Makhluk hutan dengan tunas daun segar.',
+        moves: [
+            { name: 'Seruduk', type: 'Batu', power: 10 },
+            { name: 'Daun Silet', type: 'Daun', power: 16 },
+            { name: 'Badai Daun', type: 'Daun', power: 24 }
+        ]
+    },
+    SPARKIT: {
+        id: 'SPARKIT', name: 'Sparkit', type: 'Listrik', baseHp: 42, baseAtk: 16, desc: 'Tupai kuning yang menyimpan listrik di pipinya.',
+        moves: [
+            { name: 'Gigit Cepat', type: 'Angin', power: 11 },
+            { name: 'Kejut Listrik', type: 'Listrik', power: 17 },
+            { name: 'Halilintar', type: 'Listrik', power: 25 }
+        ]
+    },
+    PEBBLOR: {
+        id: 'PEBBLOR', name: 'Pebblor', type: 'Batu', baseHp: 56, baseAtk: 15, desc: 'Golem batu kecil yang sangat tangguh.',
+        moves: [
+            { name: 'Hantam Batu', type: 'Batu', power: 14 },
+            { name: 'Lempar Kerikil', type: 'Batu', power: 19 },
+            { name: 'Gempa Mini', type: 'Batu', power: 26 }
+        ]
+    },
+    FLUTTAR: {
+        id: 'FLUTTAR', name: 'Fluttar', type: 'Angin', baseHp: 40, baseAtk: 14, desc: 'Kupu-kupu pixel yang terbang secepat angin.',
+        moves: [
+            { name: 'Kepak Sayap', type: 'Angin', power: 12 },
+            { name: 'Angin Puyuh', type: 'Angin', power: 18 },
+            { name: 'Badai Sayap', type: 'Angin', power: 24 }
+        ]
+    },
+    GLOOMIX: {
+        id: 'GLOOMIX', name: 'Gloomix', type: 'Bayangan', baseHp: 46, baseAtk: 17, desc: 'Hantu pixel misterius bermata kuning menyala.',
+        moves: [
+            { name: 'Cakar Bayang', type: 'Bayangan', power: 14 },
+            { name: 'Bola Gelap', type: 'Bayangan', power: 21 },
+            { name: 'Mimpi Buruk', type: 'Bayangan', power: 27 }
+        ]
+    },
+    DRAGOREX: {
+        id: 'DRAGOREX', name: 'Dragorex', type: 'Naga', baseHp: 64, baseAtk: 20, desc: 'Naga pixel hijau-emas legendaris yang sangat kuat.',
+        moves: [
+            { name: 'Cakar Naga', type: 'Naga', power: 16 },
+            { name: 'Napas Api', type: 'Api', power: 22 },
+            { name: 'Amukan Naga', type: 'Naga', power: 30 }
+        ]
+    }
+};
+
+function createMonInstance(speciesId, level) {
+    const sp = SPECIES[speciesId];
+    const maxHp = Math.floor(sp.baseHp + (level - 1) * 7);
+    const atk = Math.floor(sp.baseAtk + (level - 1) * 2.6);
     return {
-        zone: 0,
-        x: 7,
-        y: 6,
-        dir: 'down',
-        level: 1,
-        hp: 100,
-        maxHp: 100,
-        mp: 30,
-        maxMp: 30,
+        uid: Math.random().toString(36).slice(2, 9),
+        id: speciesId,
+        name: sp.name,
+        type: sp.type,
+        level: level,
+        hp: maxHp,
+        maxHp: maxHp,
+        atk: atk,
         exp: 0,
-        maxExp: 50,
-        atk: 12,
-        def: 4,
-        gold: 30,
-        hpPot: 2,
-        mpPot: 1,
-        swordLvl: 1,
-        armorLvl: 1,
-        openedChests: [],
-        questStage: 0, // 0: Belum bicara Tetua, 1: Misi aktif kalahkan Boss, 2: Boss kalah!
-        bossDefeated: false
+        maxExp: level * 28
     };
 }
 
-let state = createDefaultState();
-let activeMonsters = []; // Monster aktif di zona saat ini
-let mode = 'EXPLORE'; // 'EXPLORE', 'DIALOG', 'BATTLE', 'MODAL'
-let dialogQueue = [];
+// --- 4. PETA OVERWORLD PIXEL ART (28x22 TILES) ---
+// T=Pohon, .=Rumput, G=Rumput Tinggi Selatan, H=Rumput Tinggi Utara (Level Tinggi),
+// R=Jalan Tanah, W=Air, F=Bunga, S=Papan Tanda, C=Atap Merah (Pusat Penyembuhan),
+// B=Atap Biru (Gym), M=Atap Kuning (Toko), D=Dinding Bangunan
+const MAP_W = 28;
+const MAP_H = 22;
+const WORLD_MAP = [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTHHHHHHHTTTBBBBTTTTTHHHHHHT',
+    'TTHHHHHHHTTBBBBBBTTTTHHHHHHT',
+    'TTHHHHHHHTTDDDDDDTTTTHHHHHHT',
+    'TTHHHHHHHT..RRRR..TTTHHHHHHT',
+    'TT.......T..RRRR..TT.......T',
+    'TT.FFFFFF...RRRR....FFFFFF.T',
+    'TT..........RRRR...........T',
+    'TT..CCCC....RRRR....MMMM...T',
+    'TT..CCCC....RRRR....MMMM...T',
+    'TT..DDDD....RRRR....DDDD...T',
+    'TT...RR.....RRRR.....RR....T',
+    'TT...RRRRRRRRRRRRRRRRRR....T',
+    'TT..........RRRR..S........T',
+    'TT.GGGGGG...RRRR...GGGGGG..T',
+    'TT.GGGGGG...RRRR...GGGGGG..T',
+    'TT.GGGGGG...RRRR...GGGGGG..T',
+    'TT.GGGGGG..........GGGGGG..T',
+    'TT...FF...WWWWWWWW...FF....T',
+    'TT........WWWWWWWW.........T',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTT'
+];
 
-// Status Pertarungan
-let battle = {
-    enemy: null,
-    enemyRef: null,
-    turnLock: false,
-    defending: false
+// NPC di Overworld
+const WORLD_NPCS = [
+    { id: 'prof', name: 'Prof. Bima', sprite: 'prof', x: 11, y: 12, role: 'prof' },
+    { id: 'nurse', name: 'Perawat Sari', sprite: 'nurse', x: 5, y: 11, role: 'heal' },
+    { id: 'shop', name: 'Pedagang Tono', sprite: 'shop', x: 21, y: 11, role: 'shop' },
+    { id: 'gym', name: 'Ketua Gym Arya', sprite: 'gym', x: 13, y: 4, role: 'gym' }
+];
+
+// --- 5. STATUS PERMAINAN & PENYIMPANAN ---
+const SAVE_KEY = 'pixelmon_petualangan_v1';
+
+let state = {
+    started: false,
+    x: 13,
+    y: 12,
+    dir: 'down',
+    stepFrame: 0,
+    coins: 120,
+    badge: false,
+    bag: { ball: 6, potion: 3, superPotion: 0 },
+    team: [],
+    dex: {} // { FLARBY: 'caught' | 'seen' }
 };
 
-// --- 6. PENYIMPANAN (localStorage) ---
+let gameMode = 'TITLE'; // TITLE, STARTER, OVERWORLD, DIALOG, TRANSITION, BATTLE, MENU, SHOP
+let dialogQueue = [];
+let dialogCallback = null;
+let transitionTimer = 0;
+
 function saveGame() {
     try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(state));
     } catch (e) {}
 }
 
+function hasSave() {
+    try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+}
+
 function loadGame() {
     try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (raw) {
-            state = Object.assign(createDefaultState(), JSON.parse(raw));
+            state = JSON.parse(raw);
+            return true;
         }
-    } catch (e) {
-        state = createDefaultState();
-    }
+    } catch (e) {}
+    return false;
 }
 
-// --- 7. ELEMEN DOM & UPDATE HUD ---
-const canvas = document.getElementById('worldCanvas');
+// --- 6. RENDERER OVERWORLD (CANVAS 256x192, PIXEL PERFECT) ---
+const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-const viewport = document.getElementById('viewport');
+ctx.imageSmoothingEnabled = false;
 
-function updateHUD() {
-    document.getElementById('zoneNameEl').textContent = ZONES[state.zone].name;
-    document.getElementById('hpBar').style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
-    document.getElementById('hpText').textContent = `${state.hp}/${state.maxHp}`;
-    document.getElementById('mpBar').style.width = `${Math.max(0, (state.mp / state.maxMp) * 100)}%`;
-    document.getElementById('mpText').textContent = `${state.mp}/${state.maxMp}`;
-    document.getElementById('expBar').style.width = `${Math.min(100, (state.exp / state.maxExp) * 100)}%`;
-    document.getElementById('expText').textContent = `${state.exp}/${state.maxExp}`;
+function drawTile(ch, px, py, frame) {
+    // Dasar rumput
+    ctx.fillStyle = '#52b788';
+    ctx.fillRect(px, py, 16, 16);
 
-    document.getElementById('lvlText').textContent = state.level;
-    document.getElementById('goldText').textContent = state.gold;
-    document.getElementById('atkText').textContent = state.atk;
-    document.getElementById('defText').textContent = state.def;
-
-    const qEl = document.getElementById('questText');
-    if (state.questStage === 0) {
-        qEl.textContent = 'Misi: Bicaralah dengan Tetua Desa di Desa Eldoria.';
-    } else if (state.questStage === 1) {
-        qEl.textContent = 'Misi Aktif: Kalahkan Raja Naga di Kastil Utara (Lewat Hutan -> Rawa Gelap).';
-    } else {
-        qEl.textContent = 'Misi Selesai! Kamu adalah Pahlawan Legendaris Eldoria!';
+    if (ch === '.') {
+        // Detail rumput kecil
+        ctx.fillStyle = '#40916c';
+        ctx.fillRect(px + 3, py + 4, 2, 1);
+        ctx.fillRect(px + 10, py + 11, 2, 1);
+    } else if (ch === 'R') {
+        // Jalan tanah
+        ctx.fillStyle = '#d4a373';
+        ctx.fillRect(px, py, 16, 16);
+        ctx.fillStyle = '#bc8a5f';
+        ctx.fillRect(px + 2, py + 3, 2, 2);
+        ctx.fillRect(px + 11, py + 10, 2, 2);
+    } else if (ch === 'G' || ch === 'H') {
+        // Rumput tinggi bergoyang (G = Selatan, H = Utara lebih gelap)
+        ctx.fillStyle = ch === 'G' ? '#2d6a4f' : '#1b4332';
+        ctx.fillRect(px, py, 16, 16);
+        const sway = (frame % 2 === 0) ? 0 : 1;
+        ctx.fillStyle = ch === 'G' ? '#74c69d' : '#52b788';
+        for (let i = 0; i < 3; i++) {
+            const bx = px + 2 + i * 5 + sway;
+            ctx.fillRect(bx, py + 3, 2, 6);
+            ctx.fillRect(bx - 1, py + 9, 3, 5);
+        }
+    } else if (ch === 'T') {
+        // Pohon pixel 16x16
+        ctx.fillStyle = '#1b4332';
+        ctx.fillRect(px + 2, py + 1, 12, 11);
+        ctx.fillStyle = '#2d6a4f';
+        ctx.fillRect(px + 3, py + 2, 10, 8);
+        ctx.fillStyle = '#40916c';
+        ctx.fillRect(px + 4, py + 3, 6, 4);
+        ctx.fillStyle = '#713f12';
+        ctx.fillRect(px + 6, py + 12, 4, 4);
+    } else if (ch === 'W') {
+        // Air beranimasi
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(px, py, 16, 16);
+        ctx.fillStyle = '#60a5fa';
+        const wave = (frame % 2 === 0) ? 0 : 2;
+        ctx.fillRect(px + 2 + wave, py + 4, 5, 2);
+        ctx.fillRect(px + 7 - wave, py + 11, 5, 2);
+    } else if (ch === 'F') {
+        // Bunga pixel
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(px + 4, py + 4, 3, 3);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(px + 10, py + 9, 3, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px + 5, py + 5, 1, 1);
+        ctx.fillRect(px + 11, py + 10, 1, 1);
+    } else if (ch === 'S') {
+        // Papan tanda
+        ctx.fillStyle = '#713f12';
+        ctx.fillRect(px + 7, py + 10, 2, 5);
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(px + 2, py + 3, 12, 8);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(px + 4, py + 5, 8, 1);
+        ctx.fillRect(px + 4, py + 8, 6, 1);
+    } else if (ch === 'C' || ch === 'B' || ch === 'M') {
+        // Atap Bangunan (C=Merah Pusat Penyembuhan, B=Biru Gym, M=Kuning Toko)
+        ctx.fillStyle = ch === 'C' ? '#dc2626' : (ch === 'B' ? '#1d4ed8' : '#d97706');
+        ctx.fillRect(px, py, 16, 16);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(px, py + 2, 16, 3);
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(px, py + 13, 16, 3);
+    } else if (ch === 'D') {
+        // Dinding bangunan dengan jendela
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(px, py, 16, 16);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(px, py + 13, 16, 3);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(px + 4, py + 4, 8, 6);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(px + 7, py + 4, 2, 6);
     }
 }
 
-// --- 8. MANAJEMEN ZONA & MONSTER ---
-function enterZone(zoneId, startX, startY) {
-    state.zone = zoneId;
-    state.x = startX;
-    state.y = startY;
-    const z = ZONES[zoneId];
-    activeMonsters = z.spawns
-        .filter(s => !(s.type === 'dragon' && state.bossDefeated))
-        .map((s, idx) => ({
-            uid: `${zoneId}_${idx}`,
-            type: s.type,
-            x: s.x,
-            y: s.y,
-            alive: true
-        }));
-    updateHUD();
+function renderOverworld(time) {
+    const animFrame = Math.floor(time / 450);
+    // Kamera mengikuti pemain, dibatasi ukuran peta
+    let camX = Math.max(0, Math.min(MAP_W - 16, state.x - 8));
+    let camY = Math.max(0, Math.min(MAP_H - 12, state.y - 6));
+
+    for (let ty = 0; ty < 12; ty++) {
+        for (let tx = 0; tx < 16; tx++) {
+            const mx = camX + tx;
+            const my = camY + ty;
+            if (my < MAP_H && mx < MAP_W) {
+                drawTile(WORLD_MAP[my][mx], tx * 16, ty * 16, animFrame);
+            }
+        }
+    }
+
+    // Gambar NPC
+    WORLD_NPCS.forEach(npc => {
+        const sx = (npc.x - camX) * 16;
+        const sy = (npc.y - camY) * 16;
+        if (sx >= -16 && sx < 256 && sy >= -16 && sy < 192) {
+            drawPixelMatrix(ctx, NPC_SPRITES[npc.sprite], sx, sy, 1, false);
+        }
+    });
+
+    // Gambar Pemain
+    const px = (state.x - camX) * 16;
+    const py = (state.y - camY) * 16;
+    const flip = state.dir === 'right';
+    const dirKey = state.dir === 'right' ? 'left' : state.dir;
+    const sprite = PLAYER_SPRITES[dirKey][state.stepFrame % 2];
+    drawPixelMatrix(ctx, sprite, px, py, 1, flip);
+
+    // Efek transisi kilatan encounter
+    if (gameMode === 'TRANSITION') {
+        transitionTimer++;
+        if (Math.floor(transitionTimer / 4) % 2 === 0) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 256, 192);
+        } else {
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, 256, 192);
+        }
+        if (transitionTimer > 28) {
+            gameMode = 'BATTLE';
+            document.getElementById('battleUI').classList.add('active');
+        }
+    }
+}
+
+// --- 7. SISTEM PERTARUNGAN TURN-BASED & ANIMASI PIXEL ---
+let battle = {
+    isTrainer: false,
+    trainerName: '',
+    enemyTeam: [],
+    enemyIdx: 0,
+    playerIdx: 0,
+    busy: false,
+    subMenu: 'main', // main, fight, bag, team
+    anim: {
+        playerOffX: 0,
+        enemyOffX: 0,
+        playerBlink: 0,
+        enemyBlink: 0,
+        particles: [],
+        ball: null // { x, y, targetX, targetY, stage, wobbleCount, timer }
+    }
+};
+
+function getAreaName() {
+    if (state.y <= 5) return 'Hutan Utara & Gym';
+    if (state.y >= 14) return 'Padang Rumput Selatan';
+    return 'Desa Awal';
+}
+
+function updateHudStrip() {
+    document.getElementById('hudArea').textContent = getAreaName();
+    document.getElementById('hudCoins').textContent = state.coins;
+    document.getElementById('hudBadge').textContent = state.badge ? '1/1 ★' : '0/1';
+}
+
+function startWildBattle(zoneType) {
+    const pool = zoneType === 'G'
+        ? ['FLARBY', 'AQUAFIN', 'LEAFY', 'FLUTTAR', 'SPARKIT']
+        : ['SPARKIT', 'PEBBLOR', 'GLOOMIX', 'FLUTTAR', 'DRAGOREX'];
+    let picked = pool[Math.floor(Math.random() * pool.length)];
+    // Dragorex sedikit lebih langka
+    if (picked === 'DRAGOREX' && Math.random() < 0.65) picked = 'GLOOMIX';
+
+    const lvl = zoneType === 'G' ? (3 + Math.floor(Math.random() * 3)) : (6 + Math.floor(Math.random() * 4));
+    const wildMon = createMonInstance(picked, lvl);
+    if (!state.dex[picked]) state.dex[picked] = 'seen';
+
+    setupBattle(false, '', [wildMon]);
+}
+
+function startGymBattle() {
+    const gymTeam = [
+        createMonInstance('PEBBLOR', 7),
+        createMonInstance('GLOOMIX', 8),
+        createMonInstance('DRAGOREX', 10)
+    ];
+    gymTeam.forEach(m => { if (!state.dex[m.id]) state.dex[m.id] = 'seen'; });
+    setupBattle(true, 'Ketua Gym Arya', gymTeam);
+}
+
+function setupBattle(isTrainer, trainerName, enemyTeam) {
+    const firstAlive = state.team.findIndex(m => m.hp > 0);
+    if (firstAlive === -1) return;
+
+    battle.isTrainer = isTrainer;
+    battle.trainerName = trainerName;
+    battle.enemyTeam = enemyTeam;
+    battle.enemyIdx = 0;
+    battle.playerIdx = firstAlive;
+    battle.busy = false;
+    battle.subMenu = 'main';
+    battle.anim = { playerOffX: 0, enemyOffX: 0, playerBlink: 0, enemyBlink: 0, particles: [], ball: null };
+
+    gameMode = 'TRANSITION';
+    transitionTimer = 0;
+    Audio8Bit.play('encounter');
+
+    const eMon = battle.enemyTeam[0];
+    setBattleMsg(isTrainer ? `${trainerName} mengirim ${eMon.name} Lv.${eMon.level}!` : `${eMon.name} liar Lv.${eMon.level} muncul!`);
+    renderBattleMenu();
+}
+
+function setBattleMsg(txt) {
+    document.getElementById('battleMsg').textContent = txt;
+}
+
+function renderBattleMenu() {
+    const menu = document.getElementById('battleMenu');
+    menu.innerHTML = '';
+
+    if (battle.busy) return;
+
+    if (battle.subMenu === 'main') {
+        const btns = [
+            { label: 'TARUNG', cls: 'red', fn: () => { battle.subMenu = 'fight'; renderBattleMenu(); } },
+            { label: 'TAS', cls: 'yellow', fn: () => { battle.subMenu = 'bag'; renderBattleMenu(); } },
+            { label: 'TIM', cls: 'green', fn: () => { battle.subMenu = 'team'; renderBattleMenu(); } },
+            { label: 'KABUR', cls: 'blue', fn: tryFlee }
+        ];
+        btns.forEach(b => {
+            const el = document.createElement('button');
+            el.className = `b-btn ${b.cls}`;
+            el.textContent = b.label;
+            el.onclick = () => { Audio8Bit.play('blip'); b.fn(); };
+            menu.appendChild(el);
+        });
+    } else if (battle.subMenu === 'fight') {
+        const pMon = state.team[battle.playerIdx];
+        const moves = SPECIES[pMon.id].moves;
+        moves.forEach(mv => {
+            const el = document.createElement('button');
+            el.className = 'b-btn';
+            el.style.borderColor = TYPE_COLORS[mv.type];
+            el.innerHTML = `<span>${mv.name}</span><small style="color:${TYPE_COLORS[mv.type]}">${mv.type}</small>`;
+            el.onclick = () => executePlayerMove(mv);
+            menu.appendChild(el);
+        });
+        const back = document.createElement('button');
+        back.className = 'b-btn';
+        back.textContent = '↩ KEMBALI';
+        back.onclick = () => { battle.subMenu = 'main'; renderBattleMenu(); };
+        menu.appendChild(back);
+    } else if (battle.subMenu === 'bag') {
+        const items = [
+            { label: `Pixel Ball (${state.bag.ball})`, cls: 'red', disabled: state.bag.ball <= 0 || battle.isTrainer, fn: usePixelBall },
+            { label: `Ramuan HP (${state.bag.potion})`, cls: 'green', disabled: state.bag.potion <= 0, fn: () => useBattlePotion('potion', 35) },
+            { label: `Ramuan Super (${state.bag.superPotion})`, cls: 'blue', disabled: state.bag.superPotion <= 0, fn: () => useBattlePotion('superPotion', 80) },
+            { label: '↩ KEMBALI', cls: '', disabled: false, fn: () => { battle.subMenu = 'main'; renderBattleMenu(); } }
+        ];
+        items.forEach(it => {
+            const el = document.createElement('button');
+            el.className = `b-btn ${it.cls}`;
+            el.textContent = it.label;
+            el.disabled = it.disabled;
+            el.onclick = it.fn;
+            menu.appendChild(el);
+        });
+    } else if (battle.subMenu === 'team') {
+        state.team.forEach((m, idx) => {
+            const el = document.createElement('button');
+            el.className = 'b-btn';
+            el.textContent = `${m.name} (${m.hp}/${m.maxHp})`;
+            el.disabled = m.hp <= 0 || idx === battle.playerIdx;
+            el.onclick = () => switchBattleMon(idx);
+            menu.appendChild(el);
+        });
+        const back = document.createElement('button');
+        back.className = 'b-btn';
+        back.textContent = '↩ KEMBALI';
+        back.onclick = () => { battle.subMenu = 'main'; renderBattleMenu(); };
+        menu.appendChild(back);
+    }
+}
+
+function spawnParticles(x, y, type) {
+    const color = TYPE_COLORS[type] || '#facc15';
+    for (let i = 0; i < 14; i++) {
+        battle.anim.particles.push({
+            x: x + (Math.random() - 0.5) * 20,
+            y: y + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 3,
+            vy: (Math.random() - 0.5) * 3,
+            color: i % 2 === 0 ? color : '#ffffff',
+            life: 18 + Math.floor(Math.random() * 10)
+        });
+    }
+}
+
+function executePlayerMove(move) {
+    battle.busy = true;
+    battle.subMenu = 'main';
+    renderBattleMenu();
+
+    const pMon = state.team[battle.playerIdx];
+    const eMon = battle.enemyTeam[battle.enemyIdx];
+    const mult = getEffectiveness(move.type, eMon.type);
+    const dmg = Math.max(3, Math.floor(((pMon.atk * 0.55 + move.power * 0.65) * mult) * (0.9 + Math.random() * 0.2)));
+
+    battle.anim.playerOffX = 14;
+    spawnParticles(192, 52, move.type);
+    battle.anim.enemyBlink = 18;
+    Audio8Bit.play(mult > 1 ? 'super' : 'hit');
+
+    eMon.hp = Math.max(0, eMon.hp - dmg);
+    let effText = mult > 1 ? ' Sangat efektif!' : (mult < 1 ? ' Kurang efektif...' : '');
+    setBattleMsg(`${pMon.name} memakai ${move.name}! (-${dmg} HP)${effText}`);
+
+    setTimeout(() => { battle.anim.playerOffX = 0; }, 220);
+
+    setTimeout(() => {
+        if (eMon.hp <= 0) {
+            handleEnemyFainted();
+        } else {
+            executeEnemyTurn();
+        }
+    }, 1050);
+}
+
+function executeEnemyTurn() {
+    const pMon = state.team[battle.playerIdx];
+    const eMon = battle.enemyTeam[battle.enemyIdx];
+    const moves = SPECIES[eMon.id].moves;
+    const move = moves[Math.floor(Math.random() * moves.length)];
+    const mult = getEffectiveness(move.type, pMon.type);
+    const dmg = Math.max(2, Math.floor(((eMon.atk * 0.5 + move.power * 0.52) * mult) * (0.9 + Math.random() * 0.2)));
+
+    battle.anim.enemyOffX = -14;
+    spawnParticles(56, 100, move.type);
+    battle.anim.playerBlink = 18;
+    Audio8Bit.play(mult > 1 ? 'super' : 'hit');
+
+    pMon.hp = Math.max(0, pMon.hp - dmg);
+    let effText = mult > 1 ? ' Sangat efektif!' : (mult < 1 ? ' Kurang efektif...' : '');
+    setBattleMsg(`${eMon.name} menyerang dengan ${move.name}! (-${dmg} HP)${effText}`);
+
+    setTimeout(() => { battle.anim.enemyOffX = 0; }, 220);
+
+    setTimeout(() => {
+        if (pMon.hp <= 0) {
+            const nextAlive = state.team.findIndex(m => m.hp > 0);
+            if (nextAlive === -1) {
+                setBattleMsg('Semua PixelMon pingsan! Kembali ke Pusat Penyembuhan...');
+                setTimeout(() => {
+                    healFullTeam();
+                    state.x = 5; state.y = 12; state.dir = 'down';
+                    endBattle();
+                }, 1400);
+            } else {
+                battle.playerIdx = nextAlive;
+                setBattleMsg(`${pMon.name} pingsan! Maju, ${state.team[nextAlive].name}!`);
+                setTimeout(() => { battle.busy = false; renderBattleMenu(); }, 900);
+            }
+        } else {
+            battle.busy = false;
+            renderBattleMenu();
+        }
+    }, 1050);
+}
+
+function handleEnemyFainted() {
+    const pMon = state.team[battle.playerIdx];
+    const eMon = battle.enemyTeam[battle.enemyIdx];
+    const expGain = eMon.level * 15;
+    const coinGain = eMon.level * (battle.isTrainer ? 25 : 10);
+
+    pMon.exp += expGain;
+    state.coins += coinGain;
+    let lvlMsg = '';
+
+    while (pMon.exp >= pMon.maxExp) {
+        pMon.exp -= pMon.maxExp;
+        pMon.level++;
+        pMon.maxExp = pMon.level * 28;
+        pMon.maxHp += 7;
+        pMon.hp = Math.min(pMon.maxHp, pMon.hp + 7);
+        pMon.atk += 3;
+        lvlMsg = ` ${pMon.name} naik ke Lv.${pMon.level}!`;
+        Audio8Bit.play('levelup');
+    }
+
+    setBattleMsg(`${eMon.name} kalah! +${expGain} EXP, +${coinGain} Koin.${lvlMsg}`);
+    updateHudStrip();
+    saveGame();
+
+    setTimeout(() => {
+        if (battle.enemyIdx + 1 < battle.enemyTeam.length) {
+            battle.enemyIdx++;
+            const nextE = battle.enemyTeam[battle.enemyIdx];
+            setBattleMsg(`${battle.trainerName} mengirim ${nextE.name} Lv.${nextE.level}!`);
+            setTimeout(() => { battle.busy = false; renderBattleMenu(); }, 1000);
+        } else {
+            if (battle.isTrainer) {
+                state.badge = true;
+                updateHudStrip();
+                saveGame();
+                endBattle();
+                openDialog([
+                    { speaker: 'Ketua Gym Arya', text: 'Pertarungan luar biasa! Kamu pantas menerima LENCANA PIXEL!' },
+                    { speaker: 'Sistem', text: 'Selamat! Kamu memenangkan Lencana Pixel! Terus lengkapi PixelDex-mu!' }
+                ]);
+            } else {
+                endBattle();
+            }
+        }
+    }, 1350);
+}
+
+function usePixelBall() {
+    battle.busy = true;
+    battle.subMenu = 'main';
+    renderBattleMenu();
+    state.bag.ball--;
+
+    const eMon = battle.enemyTeam[battle.enemyIdx];
+    Audio8Bit.play('throw');
+    setBattleMsg(`Kamu melempar Pixel Ball ke ${eMon.name}!`);
+
+    // Peluang tangkap lebih tinggi jika HP musuh rendah
+    const hpRatio = eMon.hp / eMon.maxHp;
+    const catchChance = Math.min(0.92, 0.32 + (1 - hpRatio) * 0.62);
+    const caught = Math.random() < catchChance;
+    const wobbles = caught ? 3 : (1 + Math.floor(Math.random() * 2));
+
+    battle.anim.ball = {
+        x: 52, y: 105, targetX: 192, targetY: 56,
+        stage: 'throw', timer: 0, wobbles: wobbles, currentWobble: 0, caught: caught
+    };
+}
+
+function useBattlePotion(key, amount) {
+    battle.busy = true;
+    battle.subMenu = 'main';
+    renderBattleMenu();
+    state.bag[key]--;
+
+    const pMon = state.team[battle.playerIdx];
+    pMon.hp = Math.min(pMon.maxHp, pMon.hp + amount);
+    Audio8Bit.play('heal');
+    setBattleMsg(`${pMon.name} dipulihkan +${amount} HP!`);
+    setTimeout(executeEnemyTurn, 1000);
+}
+
+function switchBattleMon(idx) {
+    battle.busy = true;
+    battle.subMenu = 'main';
+    renderBattleMenu();
+    battle.playerIdx = idx;
+    setBattleMsg(`Maju, ${state.team[idx].name}!`);
+    setTimeout(executeEnemyTurn, 900);
+}
+
+function tryFlee() {
+    if (battle.isTrainer) {
+        setBattleMsg('Tidak bisa kabur dari pertarungan Pelatih Gym!');
+        return;
+    }
+    battle.busy = true;
+    renderBattleMenu();
+    setBattleMsg('Berhasil kabur dengan aman!');
+    Audio8Bit.play('step');
+    setTimeout(endBattle, 750);
+}
+
+function endBattle() {
+    document.getElementById('battleUI').classList.remove('active');
+    gameMode = 'OVERWORLD';
+    updateHudStrip();
     saveGame();
 }
 
-// --- 9. SISTEM DIALOG ---
-const dialogBox = document.getElementById('dialogBox');
-const dialogSpeaker = document.getElementById('dialogSpeaker');
-const dialogText = document.getElementById('dialogText');
+// Render Layar Pertarungan ke Canvas 256x192
+function renderBattleCanvas(time) {
+    // Latar langit & arena retro
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillRect(0, 0, 256, 130);
+    ctx.fillStyle = '#86efac';
+    ctx.fillRect(0, 72, 256, 62);
 
-function showDialog(lines) {
-    dialogQueue = [...lines];
-    mode = 'DIALOG';
-    nextDialog();
+    // Platform Musuh (Kanan Atas)
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(156, 66, 72, 16);
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(160, 78, 64, 5);
+
+    // Platform Pemain (Kiri Bawah)
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(20, 114, 78, 16);
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(24, 126, 70, 5);
+
+    const pMon = state.team[battle.playerIdx];
+    const eMon = battle.enemyTeam[battle.enemyIdx];
+
+    // Gambar Sprite Musuh (3x skala = 48x48 piksel tajam!)
+    const ball = battle.anim.ball;
+    const hideEnemy = ball && (ball.stage === 'wobble' || ball.stage === 'caught');
+    if (eMon && !hideEnemy) {
+        if (battle.anim.enemyBlink > 0) battle.anim.enemyBlink--;
+        if (battle.anim.enemyBlink % 4 < 2) {
+            const bob = Math.sin(time / 220) * 2;
+            drawPixelMatrix(ctx, MON_SPRITES[eMon.id], 168 + battle.anim.enemyOffX, 24 + bob, 3, false);
+        }
+    }
+
+    // Gambar Sprite Pemain (3x skala = 48x48 piksel tajam, hadap kanan!)
+    if (pMon) {
+        if (battle.anim.playerBlink > 0) battle.anim.playerBlink--;
+        if (battle.anim.playerBlink % 4 < 2) {
+            drawPixelMatrix(ctx, MON_SPRITES[pMon.id], 34 + battle.anim.playerOffX, 74, 3, true);
+        }
+    }
+
+    // Animasi Pixel Ball
+    if (ball) {
+        ball.timer++;
+        if (ball.stage === 'throw') {
+            const t = Math.min(1, ball.timer / 24);
+            ball.x = 52 + (ball.targetX - 52) * t;
+            ball.y = 105 + (ball.targetY - 105) * t - Math.sin(t * Math.PI) * 34;
+            drawPixelMatrix(ctx, PIXELBALL_SPRITE, ball.x - 8, ball.y - 8, 2, false);
+            if (t >= 1) {
+                ball.stage = 'wobble';
+                ball.timer = 0;
+                spawnParticles(ball.targetX, ball.targetY, 'Api');
+            }
+        } else if (ball.stage === 'wobble') {
+            const wobOffset = Math.sin(ball.timer * 0.45) * 3;
+            drawPixelMatrix(ctx, PIXELBALL_SPRITE, ball.targetX - 8 + wobOffset, ball.targetY - 2, 2, false);
+            if (ball.timer % 26 === 1) Audio8Bit.play('wobble');
+            if (ball.timer >= ball.wobbles * 26) {
+                if (ball.caught) {
+                    ball.stage = 'caught';
+                    ball.timer = 0;
+                    Audio8Bit.play('catch');
+                    spawnParticles(ball.targetX, ball.targetY, 'Listrik');
+                    state.dex[eMon.id] = 'caught';
+                    if (state.team.length < 6) {
+                        state.team.push(eMon);
+                        setBattleMsg(`Hore! ${eMon.name} berhasil ditangkap dan masuk Tim!`);
+                    } else {
+                        setBattleMsg(`Hore! ${eMon.name} ditangkap! (Tim penuh, dicatat di PixelDex)`);
+                    }
+                    saveGame();
+                    setTimeout(() => { battle.anim.ball = null; endBattle(); }, 1500);
+                } else {
+                    battle.anim.ball = null;
+                    setBattleMsg(`Yah! ${eMon.name} lepas dari Pixel Ball!`);
+                    setTimeout(executeEnemyTurn, 950);
+                }
+            }
+        } else if (ball.stage === 'caught') {
+            drawPixelMatrix(ctx, PIXELBALL_SPRITE, ball.targetX - 8, ball.targetY - 2, 2, false);
+        }
+    }
+
+    // Partikel Pixel
+    for (let i = battle.anim.particles.length - 1; i >= 0; i--) {
+        const pt = battle.anim.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), 3, 3);
+        if (pt.life <= 0) battle.anim.particles.splice(i, 1);
+    }
+
+    // Kotak Info Musuh (Kiri Atas)
+    if (eMon) drawBattleInfoBox(8, 8, eMon, false);
+    // Kotak Info Pemain (Kanan Bawah di atas menu)
+    if (pMon) drawBattleInfoBox(132, 86, pMon, true);
 }
 
-function nextDialog() {
+function drawBattleInfoBox(x, y, mon, showExp) {
+    const h = showExp ? 38 : 30;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(x, y, 116, h);
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, 116, h);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(`${mon.name}`, x + 5, y + 11);
+    ctx.fillText(`Lv${mon.level}`, x + 84, y + 11);
+
+    // HP Bar (Hijau / Kuning / Merah)
+    const ratio = Math.max(0, mon.hp / mon.maxHp);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(x + 20, y + 16, 88, 6);
+    ctx.fillStyle = ratio > 0.5 ? '#22c55e' : (ratio > 0.25 ? '#eab308' : '#ef4444');
+    ctx.fillRect(x + 20, y + 16, Math.floor(88 * ratio), 6);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 7px monospace';
+    ctx.fillText('HP', x + 5, y + 22);
+
+    if (showExp) {
+        ctx.fillText(`${mon.hp}/${mon.maxHp}`, x + 68, y + 30);
+        const expRatio = Math.min(1, mon.exp / mon.maxExp);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(x + 5, y + 32, 106, 3);
+        ctx.fillStyle = '#3b82f6';
+        ctx.fillRect(x + 5, y + 32, Math.floor(106 * expRatio), 3);
+    }
+}
+
+// --- 8. INTERAKSI OVERWORLD, DIALOG, TOKO & MENU ---
+function healFullTeam() {
+    state.team.forEach(m => { m.hp = m.maxHp; });
+    Audio8Bit.play('heal');
+    saveGame();
+}
+
+function openDialog(lines, cb = null) {
+    dialogQueue = [...lines];
+    dialogCallback = cb;
+    gameMode = 'DIALOG';
+    advanceDialog();
+}
+
+function advanceDialog() {
     if (dialogQueue.length === 0) {
-        dialogBox.classList.remove('active');
-        mode = 'EXPLORE';
+        document.getElementById('dialogBox').classList.remove('active');
+        gameMode = 'OVERWORLD';
+        if (dialogCallback) {
+            const fn = dialogCallback;
+            dialogCallback = null;
+            fn();
+        }
         return;
     }
-    const current = dialogQueue.shift();
-    dialogSpeaker.textContent = current.speaker;
-    dialogText.textContent = current.text;
-    dialogBox.classList.add('active');
-    Sound.play('step');
+    const line = dialogQueue.shift();
+    document.getElementById('dialogSpeaker').textContent = line.speaker;
+    document.getElementById('dialogText').textContent = line.text;
+    document.getElementById('dialogBox').classList.add('active');
+    Audio8Bit.play('blip');
 }
 
-document.getElementById('dialogNextBtn').addEventListener('click', nextDialog);
-
-// --- 10. TOKO PEDAGANG ---
-const shopModal = document.getElementById('shopModal');
-
-function openShop() {
-    mode = 'MODAL';
-    renderShop();
-    shopModal.classList.add('active');
-}
-
-function renderShop() {
-    document.getElementById('shopGoldText').textContent = state.gold;
-    const swordCost = 35 * state.swordLvl;
-    const armorCost = 35 * state.armorLvl;
-
-    const items = [
-        { name: '❤️ Ramuan HP', desc: 'Pulihkan 50% HP saat bertarung', cost: 20, buy: () => { state.hpPot++; } },
-        { name: '💧 Ramuan MP', desc: 'Pulihkan 50% MP saat bertarung', cost: 20, buy: () => { state.mpPot++; } },
-        { name: `⚔️ Upgrade Pedang (Lv.${state.swordLvl + 1})`, desc: 'ATK +5 permanen', cost: swordCost, buy: () => { state.swordLvl++; state.atk += 5; } },
-        { name: `🛡️ Upgrade Zirah (Lv.${state.armorLvl + 1})`, desc: 'DEF +3 & Max HP +15', cost: armorCost, buy: () => { state.armorLvl++; state.def += 3; state.maxHp += 15; state.hp += 15; } }
-    ];
-
-    const list = document.getElementById('shopList');
-    list.innerHTML = '';
-    items.forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'shop-item';
-        const canAfford = state.gold >= item.cost;
-        row.innerHTML = `
-            <div class="shop-item-info">
-                <strong>${item.name}</strong>
-                <small>${item.desc}</small>
-            </div>
-            <button class="btn-gold" ${canAfford ? '' : 'disabled style="opacity:0.4;cursor:not-allowed;"'}>${item.cost} G</button>
-        `;
-        row.querySelector('button').addEventListener('click', () => {
-            if (state.gold >= item.cost) {
-                state.gold -= item.cost;
-                item.buy();
-                Sound.play('coin');
-                updateHUD();
-                saveGame();
-                renderShop();
-            }
-        });
-        list.appendChild(row);
-    });
-}
-
-document.getElementById('closeShopBtn').addEventListener('click', () => {
-    shopModal.classList.remove('active');
-    mode = 'EXPLORE';
-});
-
-// --- 11. GERAKAN & INTERAKSI DI PETA ---
-function tryMove(dx, dy, dirName) {
-    if (mode !== 'EXPLORE') return;
-    state.dir = dirName;
-
+function movePlayer(dx, dy, dir) {
+    if (gameMode !== 'OVERWORLD') return;
+    state.dir = dir;
     const nx = state.x + dx;
     const ny = state.y + dy;
-    const zone = ZONES[state.zone];
+    if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) return;
 
-    if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) return;
-
-    // Cek Portal
-    const portal = zone.portals.find(p => p.x === nx && p.y === ny);
-    if (portal) {
-        Sound.play('step');
-        enterZone(portal.toZone, portal.toX, portal.toY);
-        return;
-    }
-
-    // Cek Monster di petak tujuan
-    const mon = activeMonsters.find(m => m.alive && m.x === nx && m.y === ny);
-    if (mon) {
-        startBattle(mon);
-        return;
-    }
-
-    // Cek Dinding / Air / NPC / Peti
-    const tile = zone.map[ny][nx];
-    if (tile === '#' || tile === '~') return;
-    if (zone.npcs.some(n => n.x === nx && n.y === ny)) return;
-    if (zone.chests.some(c => c.x === nx && c.y === ny)) return;
+    const tile = WORLD_MAP[ny][nx];
+    const blockedTiles = ['T', 'W', 'C', 'B', 'M', 'D', 'S'];
+    if (blockedTiles.includes(tile)) return;
+    if (WORLD_NPCS.some(n => n.x === nx && n.y === ny)) return;
 
     state.x = nx;
     state.y = ny;
-    Sound.play('step');
+    state.stepFrame++;
+    Audio8Bit.play('step');
+    updateHudStrip();
+
+    // Cek Wild Encounter di rumput tinggi (G atau H)
+    if ((tile === 'G' || tile === 'H') && Math.random() < 0.22) {
+        startWildBattle(tile);
+    }
 }
 
-function interact() {
-    if (mode === 'DIALOG') {
-        nextDialog();
+function interactOverworld() {
+    if (gameMode === 'DIALOG') {
+        advanceDialog();
         return;
     }
-    if (mode !== 'EXPLORE') return;
+    if (gameMode !== 'OVERWORLD') return;
 
-    const offsets = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-    const [dx, dy] = offsets[state.dir];
+    const offs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    const [dx, dy] = offs[state.dir];
     const tx = state.x + dx;
     const ty = state.y + dy;
-    const zone = ZONES[state.zone];
 
-    // Cek NPC di depan pemain (atau di sebelah)
-    const npc = zone.npcs.find(n => (n.x === tx && n.y === ty) || (Math.abs(n.x - state.x) + Math.abs(n.y - state.y) === 1));
+    // Cek NPC di depan
+    const npc = WORLD_NPCS.find(n => n.x === tx && n.y === ty);
     if (npc) {
-        if (npc.type === 'elder') {
-            if (state.bossDefeated) {
-                showDialog([
-                    { speaker: 'Tetua Desa', text: 'Luar biasa, Pahlawan! Raja Naga telah tumbang dan kedamaian kembali ke Eldoria.' },
-                    { speaker: 'Tetua Desa', text: 'Namamu akan selalu dikenang dalam legenda!' }
-                ]);
-            } else if (state.questStage === 0) {
-                state.questStage = 1;
-                updateHUD();
-                saveGame();
-                showDialog([
-                    { speaker: 'Tetua Desa', text: 'Akhirnya kamu tiba, Ksatria! Kerajaan Eldoria sedang dalam bahaya besar.' },
-                    { speaker: 'Tetua Desa', text: 'Raja Naga menguasai Kastil di utara Rawa Gelap. Berlatihlah di Hutan Timur, tingkatkan senjatamu di Pedagang, lalu kalahkan dia!' }
-                ]);
-            } else {
-                showDialog([
-                    { speaker: 'Tetua Desa', text: 'Hati-hati di Rawa Gelap dan Kastil Utara. Gunakan Mata Air Penyembuh di desa ini kapan pun kamu terluka!' }
-                ]);
-            }
-        } else if (npc.type === 'shop') {
-            openShop();
-        } else if (npc.type === 'fountain') {
-            state.hp = state.maxHp;
-            state.mp = state.maxMp;
-            Sound.play('heal');
-            updateHUD();
-            saveGame();
-            showDialog([
-                { speaker: 'Mata Air Penyembuh', text: 'Air suci memulihkan seluruh HP dan MP kamu hingga penuh!' }
+        if (npc.role === 'prof') {
+            openDialog([
+                { speaker: 'Prof. Bima', text: 'Selamat datang di dunia PixelMon! Jelajahi rumput tinggi di Selatan dan Utara untuk menangkap 8 spesies PixelMon.' },
+                { speaker: 'Prof. Bima', text: 'Jika timmu kuat, tantang Ketua Gym Arya di Arena Biru Utara untuk meraih Lencana Pixel!' }
             ]);
-        }
-        return;
-    }
-
-    // Cek Peti Harta Karun
-    const chest = zone.chests.find(c => (c.x === tx && c.y === ty) || (Math.abs(c.x - state.x) + Math.abs(c.y - state.y) === 1));
-    if (chest) {
-        if (state.openedChests.includes(chest.id)) {
-            showDialog([{ speaker: 'Peti Harta Karun', text: 'Peti ini sudah kosong.' }]);
-        } else {
-            state.openedChests.push(chest.id);
-            let rewards = [];
-            if (chest.gold) { state.gold += chest.gold; rewards.push(`${chest.gold} Emas`); }
-            if (chest.hpPot) { state.hpPot += chest.hpPot; rewards.push(`${chest.hpPot} Ramuan HP`); }
-            if (chest.mpPot) { state.mpPot += chest.mpPot; rewards.push(`${chest.mpPot} Ramuan MP`); }
-            Sound.play('coin');
-            updateHUD();
-            saveGame();
-            showDialog([{ speaker: 'Peti Harta Karun', text: `Kamu membuka peti dan menemukan: ${rewards.join(', ')}!` }]);
-        }
-        return;
-    }
-
-    // Cek Monster di depan
-    const mon = activeMonsters.find(m => m.alive && m.x === tx && m.y === ty);
-    if (mon) {
-        startBattle(mon);
-    }
-}
-
-// --- 12. SISTEM PERTARUNGAN TURN-BASED ---
-const battleScreen = document.getElementById('battleScreen');
-const battleLog = document.getElementById('battleLog');
-const heroSpriteEl = document.getElementById('heroSprite');
-const enemySpriteEl = document.getElementById('enemySprite');
-const battleMainMenu = document.getElementById('battleMainMenu');
-const battleSkillMenu = document.getElementById('battleSkillMenu');
-const battleItemMenu = document.getElementById('battleItemMenu');
-
-function startBattle(monsterRef) {
-    mode = 'BATTLE';
-    const template = MONSTER_TYPES[monsterRef.type];
-    battle.enemyRef = monsterRef;
-    battle.enemy = { ...template, maxHp: template.hp };
-    battle.turnLock = false;
-    battle.defending = false;
-
-    heroSpriteEl.innerHTML = SPRITES.hero;
-    enemySpriteEl.innerHTML = SPRITES[template.sprite];
-    document.getElementById('bEnemyName').textContent = template.name;
-
-    showBattleSubMenu('main');
-    updateBattleUI();
-    battleLog.textContent = `${template.name} menghadang jalanmu! Pilih aksimu.`;
-    battleScreen.classList.add('active');
-    Sound.play('attack');
-}
-
-function showBattleSubMenu(menu) {
-    battleMainMenu.style.display = menu === 'main' ? 'grid' : 'none';
-    battleSkillMenu.classList.toggle('active', menu === 'skill');
-    battleItemMenu.classList.toggle('active', menu === 'item');
-    document.getElementById('hpPotCount').textContent = state.hpPot;
-    document.getElementById('mpPotCount').textContent = state.mpPot;
-}
-
-function updateBattleUI() {
-    document.getElementById('bHeroHpBar').style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
-    if (battle.enemy) {
-        document.getElementById('bEnemyHpBar').style.width = `${Math.max(0, (battle.enemy.hp / battle.enemy.maxHp) * 100)}%`;
-    }
-    updateHUD();
-}
-
-function spawnFloatingText(targetId, text, color) {
-    const parent = document.getElementById(targetId);
-    const el = document.createElement('div');
-    el.className = 'floating-dmg';
-    el.style.color = color;
-    el.textContent = text;
-    parent.appendChild(el);
-    setTimeout(() => el.remove(), 900);
-}
-
-function triggerShake() {
-    battleScreen.classList.remove('shake');
-    void battleScreen.offsetWidth;
-    battleScreen.classList.add('shake');
-}
-
-function playerAction(actionType) {
-    if (battle.turnLock) return;
-    battle.turnLock = true;
-    battle.defending = false;
-    showBattleSubMenu('main');
-
-    const enemy = battle.enemy;
-
-    if (actionType === 'attack') {
-        const isCrit = Math.random() < 0.18;
-        let dmg = Math.max(2, Math.floor((state.atk - enemy.def * 0.5) * (0.9 + Math.random() * 0.25)));
-        if (isCrit) dmg = Math.floor(dmg * 1.5);
-        enemy.hp = Math.max(0, enemy.hp - dmg);
-
-        heroSpriteEl.classList.add('attack-right');
-        enemySpriteEl.classList.add('hit-flash');
-        Sound.play('attack');
-        triggerShake();
-        spawnFloatingText('enemyCombatant', isCrit ? `KRITIS! -${dmg}` : `-${dmg}`, isCrit ? '#fbbf24' : '#f87171');
-        battleLog.textContent = `Kamu menebas ${enemy.name} sebesar ${dmg} kerusakan!`;
-        setTimeout(() => { heroSpriteEl.classList.remove('attack-right'); enemySpriteEl.classList.remove('hit-flash'); }, 220);
-    } else if (actionType === 'fire') {
-        if (state.mp < 6) { battleLog.textContent = 'MP tidak cukup untuk Tebasan Api!'; battle.turnLock = false; return; }
-        state.mp -= 6;
-        const dmg = Math.max(5, Math.floor((state.atk * 1.8 - enemy.def * 0.4)));
-        enemy.hp = Math.max(0, enemy.hp - dmg);
-        enemySpriteEl.classList.add('hit-flash');
-        Sound.play('magic');
-        triggerShake();
-        spawnFloatingText('enemyCombatant', `🔥 -${dmg}`, '#fb923c');
-        battleLog.textContent = `Tebasan Api membakar ${enemy.name} sebesar ${dmg} kerusakan!`;
-        setTimeout(() => enemySpriteEl.classList.remove('hit-flash'), 250);
-    } else if (actionType === 'thunder') {
-        if (state.mp < 10) { battleLog.textContent = 'MP tidak cukup untuk Sambaran Petir!'; battle.turnLock = false; return; }
-        state.mp -= 10;
-        const dmg = Math.max(8, Math.floor((state.atk * 2.3 - enemy.def * 0.3)));
-        enemy.hp = Math.max(0, enemy.hp - dmg);
-        enemySpriteEl.classList.add('hit-flash');
-        Sound.play('magic');
-        triggerShake();
-        spawnFloatingText('enemyCombatant', `⚡ -${dmg}`, '#facc15');
-        battleLog.textContent = `Sambaran Petir menyambar ${enemy.name} sebesar ${dmg} kerusakan!`;
-        setTimeout(() => enemySpriteEl.classList.remove('hit-flash'), 250);
-    } else if (actionType === 'heal') {
-        if (state.mp < 8) { battleLog.textContent = 'MP tidak cukup untuk Doa Penyembuh!'; battle.turnLock = false; return; }
-        state.mp -= 8;
-        const healAmt = Math.floor(state.maxHp * 0.45);
-        state.hp = Math.min(state.maxHp, state.hp + healAmt);
-        Sound.play('heal');
-        spawnFloatingText('heroCombatant', `+${healAmt} HP`, '#34d399');
-        battleLog.textContent = `Doa Penyembuh memulihkan ${healAmt} HP!`;
-    } else if (actionType === 'defend') {
-        battle.defending = true;
-        const mpGain = Math.max(4, Math.floor(state.maxMp * 0.2));
-        state.mp = Math.min(state.maxMp, state.mp + mpGain);
-        Sound.play('heal');
-        spawnFloatingText('heroCombatant', `🛡️ +${mpGain} MP`, '#60a5fa');
-        battleLog.textContent = `Kamu bertahan! Kerusakan berikutnya berkurang 50% & MP +${mpGain}.`;
-    } else if (actionType === 'hpPot') {
-        if (state.hpPot <= 0) { battleLog.textContent = 'Ramuan HP habis!'; battle.turnLock = false; return; }
-        state.hpPot--;
-        const healAmt = Math.floor(state.maxHp * 0.55);
-        state.hp = Math.min(state.maxHp, state.hp + healAmt);
-        Sound.play('heal');
-        spawnFloatingText('heroCombatant', `+${healAmt} HP`, '#34d399');
-        battleLog.textContent = `Kamu meminum Ramuan HP (+${healAmt} HP)!`;
-    } else if (actionType === 'mpPot') {
-        if (state.mpPot <= 0) { battleLog.textContent = 'Ramuan MP habis!'; battle.turnLock = false; return; }
-        state.mpPot--;
-        const mpAmt = Math.floor(state.maxMp * 0.6);
-        state.mp = Math.min(state.maxMp, state.mp + mpAmt);
-        Sound.play('heal');
-        spawnFloatingText('heroCombatant', `+${mpAmt} MP`, '#60a5fa');
-        battleLog.textContent = `Kamu meminum Ramuan MP (+${mpAmt} MP)!`;
-    } else if (actionType === 'flee') {
-        if (enemy.isBoss) {
-            battleLog.textContent = 'Tidak bisa kabur dari Raja Naga!';
-            battle.turnLock = false;
-            return;
-        }
-        if (Math.random() < 0.75) {
-            battleLog.textContent = 'Berhasil melarikan diri!';
-            setTimeout(() => {
-                battleScreen.classList.remove('active');
-                mode = 'EXPLORE';
-                battle.turnLock = false;
-            }, 600);
-            return;
-        } else {
-            battleLog.textContent = 'Gagal melarikan diri!';
-        }
-    }
-
-    updateBattleUI();
-
-    if (enemy.hp <= 0) {
-        setTimeout(handleVictory, 650);
-    } else {
-        setTimeout(enemyTurn, 750);
-    }
-}
-
-function enemyTurn() {
-    const enemy = battle.enemy;
-    let dmg = Math.max(1, Math.floor((enemy.atk - state.def * 0.6) * (0.9 + Math.random() * 0.25)));
-    if (battle.defending) dmg = Math.max(1, Math.floor(dmg * 0.5));
-
-    state.hp = Math.max(0, state.hp - dmg);
-    enemySpriteEl.classList.add('attack-left');
-    heroSpriteEl.classList.add('hit-flash');
-    Sound.play('attack');
-    triggerShake();
-    spawnFloatingText('heroCombatant', `-${dmg}`, '#ef4444');
-    battleLog.textContent = `${enemy.name} menyerangmu sebesar ${dmg} kerusakan!`;
-
-    setTimeout(() => {
-        enemySpriteEl.classList.remove('attack-left');
-        heroSpriteEl.classList.remove('hit-flash');
-    }, 220);
-
-    updateBattleUI();
-
-    if (state.hp <= 0) {
-        setTimeout(handleDefeat, 700);
-    } else {
-        setTimeout(() => { battle.turnLock = false; }, 350);
-    }
-}
-
-function handleVictory() {
-    const enemy = battle.enemy;
-    battle.enemyRef.alive = false;
-    state.exp += enemy.exp;
-    state.gold += enemy.gold;
-
-    let levelUpMsg = '';
-    while (state.exp >= state.maxExp) {
-        state.exp -= state.maxExp;
-        state.level++;
-        state.maxExp = Math.floor(state.maxExp * 1.45);
-        state.maxHp += 22;
-        state.maxMp += 8;
-        state.atk += 4;
-        state.def += 2;
-        state.hp = state.maxHp;
-        state.mp = state.maxMp;
-        levelUpMsg = ` NAIK LEVEL ke Lv.${state.level}! HP & MP pulih penuh!`;
-        Sound.play('levelup');
-    }
-    if (!levelUpMsg) Sound.play('coin');
-
-    battleLog.textContent = `Menang! +${enemy.exp} EXP, +${enemy.gold} Emas.${levelUpMsg}`;
-    updateBattleUI();
-    saveGame();
-
-    setTimeout(() => {
-        battleScreen.classList.remove('active');
-        battle.turnLock = false;
-
-        if (enemy.isBoss) {
-            state.bossDefeated = true;
-            state.questStage = 2;
-            updateHUD();
-            saveGame();
-            showEndModal('🏆', 'Raja Naga Dikalahkan!', 'Selamat! Kamu telah menaklukkan Raja Naga Eldoria dan membawa kedamaian abadi ke seluruh negeri. Kamu bebas melanjutkan eksplorasi!', 'Lanjut Bermain');
-        } else {
-            mode = 'EXPLORE';
-        }
-    }, 1200);
-}
-
-function handleDefeat() {
-    Sound.play('defeat');
-    battleScreen.classList.remove('active');
-    battle.turnLock = false;
-    showEndModal('💀', 'Kamu Tumbang...', 'Ksatria Eldoria kehabisan tenaga dan dibawa kembali ke Desa Eldoria dengan HP penuh (kehilangan 15% emas).', 'Bangkit di Desa', () => {
-        state.gold = Math.floor(state.gold * 0.85);
-        state.hp = state.maxHp;
-        state.mp = state.maxMp;
-        enterZone(0, 7, 6);
-    });
-}
-
-// Modal Akhir (Menang / Kalah)
-const endModal = document.getElementById('endModal');
-let endModalCallback = null;
-
-function showEndModal(icon, title, desc, btnText, cb) {
-    mode = 'MODAL';
-    document.getElementById('endIcon').textContent = icon;
-    document.getElementById('endTitle').textContent = title;
-    document.getElementById('endDesc').textContent = desc;
-    document.getElementById('endActionBtn').textContent = btnText;
-    endModalCallback = cb || null;
-    endModal.classList.add('active');
-}
-
-document.getElementById('endActionBtn').addEventListener('click', () => {
-    endModal.classList.remove('active');
-    if (endModalCallback) endModalCallback();
-    mode = 'EXPLORE';
-});
-
-// Event Tombol Pertarungan
-document.getElementById('btnAttack').addEventListener('click', () => playerAction('attack'));
-document.getElementById('btnDefend').addEventListener('click', () => playerAction('defend'));
-document.getElementById('btnFlee').addEventListener('click', () => playerAction('flee'));
-document.getElementById('btnSkillMenu').addEventListener('click', () => showBattleSubMenu('skill'));
-document.getElementById('btnSkillBack').addEventListener('click', () => showBattleSubMenu('main'));
-document.getElementById('btnItemMenu').addEventListener('click', () => showBattleSubMenu('item'));
-document.getElementById('btnItemBack').addEventListener('click', () => showBattleSubMenu('main'));
-
-document.getElementById('btnSkillFire').addEventListener('click', () => playerAction('fire'));
-document.getElementById('btnSkillThunder').addEventListener('click', () => playerAction('thunder'));
-document.getElementById('btnSkillHeal').addEventListener('click', () => playerAction('heal'));
-document.getElementById('btnUseHpPot').addEventListener('click', () => playerAction('hpPot'));
-document.getElementById('btnUseMpPot').addEventListener('click', () => playerAction('mpPot'));
-
-// --- 13. RENDER PETA 2D (HTML5 CANVAS) ---
-let tileSize = 32;
-
-function resizeCanvas() {
-    const rect = viewport.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.floor(rect.width * dpr);
-    canvas.height = Math.floor(rect.height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    tileSize = rect.width / COLS;
-}
-
-function drawWorld(time) {
-    const zone = ZONES[state.zone];
-    const t = tileSize;
-    const bob = Math.sin(time / 240) * 2.5;
-
-    // 1. Gambar Tile Peta
-    for (let y = 0; y < ROWS; y++) {
-        for (let x = 0; x < COLS; x++) {
-            const ch = zone.map[y][x];
-            const px = x * t;
-            const py = y * t;
-
-            ctx.fillStyle = zone.theme.floor;
-            ctx.fillRect(px, py, t + 0.5, t + 0.5);
-
-            if (ch === '#') {
-                ctx.fillStyle = zone.theme.wall;
-                ctx.fillRect(px, py, t + 0.5, t + 0.5);
-                // Detail pohon/batu
-                ctx.fillStyle = zone.theme.accent;
-                ctx.beginPath();
-                ctx.arc(px + t * 0.5, py + t * 0.45, t * 0.34, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (ch === '=') {
-                ctx.fillStyle = zone.theme.road;
-                ctx.fillRect(px, py, t + 0.5, t + 0.5);
-            } else if (ch === '~') {
-                ctx.fillStyle = zone.theme.water;
-                ctx.fillRect(px, py, t + 0.5, t + 0.5);
-                ctx.fillStyle = 'rgba(255,255,255,0.18)';
-                ctx.fillRect(px + t * 0.2, py + t * 0.4 + Math.sin(time / 400 + x) * 2, t * 0.5, t * 0.12);
-            } else if (ch === 'P') {
-                ctx.fillStyle = zone.theme.road;
-                ctx.fillRect(px, py, t + 0.5, t + 0.5);
-                ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
-                ctx.beginPath();
-                ctx.arc(px + t / 2, py + t / 2, t * 0.36 + Math.sin(time / 300) * 2, 0, Math.PI * 2);
-                ctx.fill();
+        } else if (npc.role === 'heal') {
+            healFullTeam();
+            openDialog([
+                { speaker: 'Perawat Sari', text: 'Selamat datang di Pusat Penyembuhan! Seluruh PixelMon di timmu sudah pulih 100%!' }
+            ]);
+        } else if (npc.role === 'shop') {
+            openShop();
+        } else if (npc.role === 'gym') {
+            if (state.badge) {
+                openDialog([
+                    { speaker: 'Ketua Gym Arya', text: 'Kamu sudah memiliki Lencana Pixel! Mau bertarung ulang melawanku?' }
+                ], () => startGymBattle());
+            } else {
+                openDialog([
+                    { speaker: 'Ketua Gym Arya', text: 'Aku Arya, Ketua Gym Pixel! Buktikan kekuatan tim PixelMon-mu!' }
+                ], () => startGymBattle());
             }
         }
+        return;
     }
 
-    // 2. Gambar Peti Harta Karun
-    zone.chests.forEach(c => {
-        const opened = state.openedChests.includes(c.id);
-        const px = c.x * t;
-        const py = c.y * t;
-        ctx.fillStyle = opened ? '#475569' : '#b45309';
-        ctx.fillRect(px + t * 0.2, py + t * 0.3, t * 0.6, t * 0.5);
-        ctx.strokeStyle = opened ? '#64748b' : '#fbbf24';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(px + t * 0.2, py + t * 0.3, t * 0.6, t * 0.5);
-    });
-
-    // 3. Gambar NPC & Mata Air
-    zone.npcs.forEach(n => {
-        const px = n.x * t + t / 2;
-        const py = n.y * t + t / 2;
-        if (n.type === 'fountain') {
-            ctx.fillStyle = '#38bdf8';
-            ctx.beginPath();
-            ctx.arc(px, py, t * 0.35, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#e0f2fe';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-        } else {
-            ctx.fillStyle = n.color;
-            ctx.beginPath();
-            ctx.arc(px, py + bob * 0.5, t * 0.32, 0, Math.PI * 2);
-            ctx.fill();
-            // Label kecil di atas NPC
-            ctx.fillStyle = '#fff';
-            ctx.font = `bold ${Math.max(9, t * 0.28)}px Outfit`;
-            ctx.textAlign = 'center';
-            ctx.fillText(n.type === 'elder' ? '!' : '🛒', px, py - t * 0.38);
-        }
-    });
-
-    // 4. Gambar Monster di Peta
-    activeMonsters.forEach(m => {
-        if (!m.alive) return;
-        const info = MONSTER_TYPES[m.type];
-        const px = m.x * t + t / 2;
-        const py = m.y * t + t / 2 + bob;
-        const r = info.isBoss ? t * 0.44 : t * 0.32;
-
-        ctx.fillStyle = info.color;
-        ctx.beginPath();
-        ctx.arc(px, py, r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Mata monster
-        ctx.fillStyle = '#090d16';
-        ctx.beginPath();
-        ctx.arc(px - r * 0.32, py - r * 0.1, r * 0.18, 0, Math.PI * 2);
-        ctx.arc(px + r * 0.32, py - r * 0.1, r * 0.18, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (info.isBoss) {
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = `bold ${Math.max(10, t * 0.32)}px Outfit`;
-            ctx.textAlign = 'center';
-            ctx.fillText('👑 BOSS', px, py - r - 4);
-        }
-    });
-
-    // 5. Gambar Karakter Pemain (Ksatria)
-    const hx = state.x * t + t / 2;
-    const hy = state.y * t + t / 2;
-    // Bayangan
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath();
-    ctx.ellipse(hx, hy + t * 0.32, t * 0.28, t * 0.12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Tubuh Ksatria
-    ctx.fillStyle = '#2563eb';
-    ctx.beginPath();
-    ctx.arc(hx, hy, t * 0.32, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#fde68a';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    // Mata menghadap arah gerak
-    const eyeOff = { up: [0, -4], down: [0, 4], left: [-4, 0], right: [4, 0] }[state.dir];
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(hx + eyeOff[0] - 2.5, hy + eyeOff[1], 2, 0, Math.PI * 2);
-    ctx.arc(hx + eyeOff[0] + 2.5, hy + eyeOff[1], 2, 0, Math.PI * 2);
-    ctx.fill();
+    // Cek Papan Tanda
+    if (WORLD_MAP[ty] && WORLD_MAP[ty][tx] === 'S') {
+        openDialog([
+            { speaker: 'Papan Petunjuk', text: 'UTARA: Hutan Listrik & Arena Gym | BARAT: Pusat Penyembuhan | TIMUR: Toko PixelMart | SELATAN: Padang Rumput.' }
+        ]);
+    }
 }
 
-function gameLoop(time) {
-    drawWorld(time);
-    requestAnimationFrame(gameLoop);
+// --- 9. TOKO PIXELMART ---
+function openShop() {
+    gameMode = 'SHOP';
+    renderShop();
+    document.getElementById('shopModal').classList.add('active');
 }
 
-// --- 14. INPUT KEYBOARD, D-PAD & TOMBOL HEADER ---
+function renderShop() {
+    document.getElementById('shopCoins').textContent = `Koin: ${state.coins}`;
+    const body = document.getElementById('shopBody');
+    body.innerHTML = '';
+
+    const items = [
+        { key: 'ball', name: 'Pixel Ball', desc: 'Menangkap PixelMon liar', cost: 25 },
+        { key: 'potion', name: 'Ramuan HP', desc: 'Pulihkan 35 HP PixelMon', cost: 20 },
+        { key: 'superPotion', name: 'Ramuan Super', desc: 'Pulihkan 80 HP PixelMon', cost: 45 }
+    ];
+
+    items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'list-card';
+        card.innerHTML = `
+            <div class="list-info">
+                <div class="list-title">${it.name} (Punya: ${state.bag[it.key]})</div>
+                <div class="list-sub">${it.desc}</div>
+            </div>
+            <button class="mini-btn" ${state.coins < it.cost ? 'disabled style="opacity:0.4"' : ''}>${it.cost} Koin</button>
+        `;
+        card.querySelector('button').onclick = () => {
+            if (state.coins >= it.cost) {
+                state.coins -= it.cost;
+                state.bag[it.key]++;
+                Audio8Bit.play('blip');
+                updateHudStrip();
+                saveGame();
+                renderShop();
+            }
+        };
+        body.appendChild(card);
+    });
+}
+
+document.getElementById('btnCloseShop').onclick = () => {
+    document.getElementById('shopModal').classList.remove('active');
+    gameMode = 'OVERWORLD';
+};
+
+// --- 10. MENU SAMPING (TIM SAYA, PIXELDEX, TAS, SIMPAN) ---
+let currentMenuTab = 'team';
+
+function openMainMenu() {
+    if (gameMode !== 'OVERWORLD') return;
+    gameMode = 'MENU';
+    document.getElementById('mainMenuModal').classList.add('active');
+    renderMenuTab(currentMenuTab);
+}
+
+function closeMainMenu() {
+    document.getElementById('mainMenuModal').classList.remove('active');
+    gameMode = 'OVERWORLD';
+}
+
+function makeSpriteCanvas(speciesId) {
+    const c = document.createElement('canvas');
+    c.width = 16;
+    c.height = 16;
+    const cctx = c.getContext('2d');
+    cctx.imageSmoothingEnabled = false;
+    drawPixelMatrix(cctx, MON_SPRITES[speciesId], 0, 0, 1, false);
+    return c;
+}
+
+function renderMenuTab(tab) {
+    currentMenuTab = tab;
+    document.querySelectorAll('#mainMenuModal .tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    document.getElementById('menuFooterInfo').textContent = `Koin: ${state.coins} | Lencana: ${state.badge ? '1/1' : '0/1'}`;
+
+    const body = document.getElementById('menuBody');
+    body.innerHTML = '';
+
+    if (tab === 'team') {
+        state.team.forEach((m, idx) => {
+            const card = document.createElement('div');
+            card.className = 'list-card';
+            card.appendChild(makeSpriteCanvas(m.id));
+            const info = document.createElement('div');
+            info.className = 'list-info';
+            const pct = Math.max(0, (m.hp / m.maxHp) * 100);
+            info.innerHTML = `
+                <div class="list-title">${m.name} Lv.${m.level} ${idx === 0 ? '★' : ''}</div>
+                <div class="list-sub">HP: ${m.hp}/${m.maxHp} | ATK: ${m.atk} | ${m.type}</div>
+                <div class="hp-bar-mini"><div style="width:${pct}%"></div></div>
+            `;
+            card.appendChild(info);
+            if (idx > 0) {
+                const btn = document.createElement('button');
+                btn.className = 'mini-btn';
+                btn.textContent = 'UTAMA';
+                btn.onclick = () => {
+                    const tmp = state.team[0];
+                    state.team[0] = state.team[idx];
+                    state.team[idx] = tmp;
+                    Audio8Bit.play('blip');
+                    saveGame();
+                    renderMenuTab('team');
+                };
+                card.appendChild(btn);
+            }
+            body.appendChild(card);
+        });
+    } else if (tab === 'dex') {
+        Object.keys(SPECIES).forEach(id => {
+            const sp = SPECIES[id];
+            const status = state.dex[id]; // 'caught', 'seen', undefined
+            const card = document.createElement('div');
+            card.className = 'list-card';
+            const sc = makeSpriteCanvas(id);
+            if (!status) sc.style.filter = 'brightness(0)';
+            card.appendChild(sc);
+            const info = document.createElement('div');
+            info.className = 'list-info';
+            const badge = status === 'caught' ? '🔴 TERTANGKAP' : (status === 'seen' ? '👁️ TERLIHAT' : '❓ BELUM DITEMUKAN');
+            info.innerHTML = `
+                <div class="list-title">${status ? sp.name : '???'} <span style="color:${TYPE_COLORS[sp.type]}">[${sp.type}]</span></div>
+                <div class="list-sub">${status ? sp.desc : 'Jelajahi rumput tinggi untuk menemukannya.'}</div>
+                <div style="font-size:0.85rem; color:#fde047;">${badge}</div>
+            `;
+            card.appendChild(info);
+            body.appendChild(card);
+        });
+    } else if (tab === 'bag') {
+        const rows = [
+            { name: `Pixel Ball (x${state.bag.ball})`, desc: 'Gunakan saat bertarung untuk menangkap PixelMon liar.', btn: null },
+            { name: `Ramuan HP (x${state.bag.potion})`, desc: 'Pulihkan 35 HP ke PixelMon Utama.', btn: state.bag.potion > 0 ? () => useOverworldPotion('potion', 35) : null },
+            { name: `Ramuan Super (x${state.bag.superPotion})`, desc: 'Pulihkan 80 HP ke PixelMon Utama.', btn: state.bag.superPotion > 0 ? () => useOverworldPotion('superPotion', 80) : null }
+        ];
+        rows.forEach(r => {
+            const card = document.createElement('div');
+            card.className = 'list-card';
+            card.innerHTML = `<div class="list-info"><div class="list-title">${r.name}</div><div class="list-sub">${r.desc}</div></div>`;
+            if (r.btn) {
+                const b = document.createElement('button');
+                b.className = 'mini-btn';
+                b.textContent = 'PAKAI';
+                b.onclick = r.btn;
+                card.appendChild(b);
+            }
+            body.appendChild(card);
+        });
+    } else if (tab === 'sys') {
+        const card = document.createElement('div');
+        card.className = 'list-card';
+        card.style.flexDirection = 'column';
+        card.style.alignItems = 'stretch';
+        card.innerHTML = `
+            <div class="list-title">PENYIMPANAN GAME</div>
+            <div class="list-sub">Progres otomatis tersimpan, atau simpan manual di sini.</div>
+            <div style="display:flex; gap:8px; margin-top:6px;">
+                <button class="retro-btn green" id="btnManualSave" style="flex:1;">SIMPAN</button>
+                <button class="retro-btn" id="btnResetGame" style="flex:1;">RESET DATA</button>
+            </div>
+        `;
+        body.appendChild(card);
+        card.querySelector('#btnManualSave').onclick = () => {
+            saveGame();
+            Audio8Bit.play('heal');
+            card.querySelector('.list-sub').textContent = 'Data berhasil disimpan ke browser!';
+        };
+        card.querySelector('#btnResetGame').onclick = () => {
+            localStorage.removeItem(SAVE_KEY);
+            location.reload();
+        };
+    }
+}
+
+function useOverworldPotion(key, amount) {
+    const lead = state.team[0];
+    if (!lead || lead.hp >= lead.maxHp) return;
+    state.bag[key]--;
+    lead.hp = Math.min(lead.maxHp, lead.hp + amount);
+    Audio8Bit.play('heal');
+    saveGame();
+    renderMenuTab('bag');
+}
+
+document.querySelectorAll('#mainMenuModal .tab-btn').forEach(b => {
+    b.onclick = () => { Audio8Bit.play('blip'); renderMenuTab(b.dataset.tab); };
+});
+document.getElementById('btnMenu').onclick = () => {
+    if (gameMode === 'MENU') closeMainMenu();
+    else openMainMenu();
+};
+document.getElementById('btnCloseMenu').onclick = closeMainMenu;
+
+// --- 11. LAYAR PEMBUKA & PILIHAN STARTER ---
+function initTitleAndStarter() {
+    // Pratinjau sprite di Layar Pembuka
+    const row = document.getElementById('titlePreviews');
+    ['FLARBY', 'AQUAFIN', 'LEAFY', 'SPARKIT'].forEach(id => {
+        const c = makeSpriteCanvas(id);
+        c.className = 'preview-canvas';
+        row.appendChild(c);
+    });
+
+    if (hasSave()) {
+        document.getElementById('btnContinue').style.display = 'inline-block';
+    }
+
+    document.getElementById('btnNewGame').onclick = () => {
+        Audio8Bit.play('blip');
+        document.getElementById('titleScreen').classList.remove('active');
+        document.getElementById('starterScreen').classList.add('active');
+        gameMode = 'STARTER';
+    };
+
+    document.getElementById('btnContinue').onclick = () => {
+        Audio8Bit.play('blip');
+        if (loadGame()) {
+            document.getElementById('titleScreen').classList.remove('active');
+            gameMode = 'OVERWORLD';
+            updateHudStrip();
+        }
+    };
+
+    // Kartu Pilihan Starter
+    const grid = document.getElementById('starterGrid');
+    ['FLARBY', 'AQUAFIN', 'LEAFY'].forEach(id => {
+        const sp = SPECIES[id];
+        const card = document.createElement('div');
+        card.className = 'starter-card';
+        card.appendChild(makeSpriteCanvas(id));
+        const info = document.createElement('div');
+        info.innerHTML = `
+            <div class="starter-name">${sp.name}</div>
+            <div class="type-pill" style="background:${TYPE_COLORS[sp.type]}; margin-top:4px;">${sp.type}</div>
+        `;
+        card.appendChild(info);
+        card.onclick = () => {
+            Audio8Bit.play('catch');
+            state = {
+                started: true, x: 13, y: 12, dir: 'down', stepFrame: 0,
+                coins: 120, badge: false,
+                bag: { ball: 6, potion: 3, superPotion: 0 },
+                team: [createMonInstance(id, 5)],
+                dex: { [id]: 'caught' }
+            };
+            saveGame();
+            document.getElementById('starterScreen').classList.remove('active');
+            updateHudStrip();
+            openDialog([
+                { speaker: 'Prof. Bima', text: `Pilihan hebat! ${sp.name} sekarang menjadi partner pertamamu!` },
+                { speaker: 'Prof. Bima', text: 'Berjalanlah ke rumput tinggi di Selatan untuk berlatih & menangkap PixelMon liar. Semoga sukses!' }
+            ]);
+        };
+        grid.appendChild(card);
+    });
+}
+
+// --- 12. KONTROL KEYBOARD & TOMBOL VIRTUAL ---
 window.addEventListener('keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
-        e.preventDefault();
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+    const k = e.key.toLowerCase();
+
+    if (k === 'arrowup' || k === 'w') movePlayer(0, -1, 'up');
+    else if (k === 'arrowdown' || k === 's') movePlayer(0, 1, 'down');
+    else if (k === 'arrowleft' || k === 'a') movePlayer(-1, 0, 'left');
+    else if (k === 'arrowright' || k === 'd') movePlayer(1, 0, 'right');
+    else if (k === 'z' || k === 'enter' || k === ' ') interactOverworld();
+    else if (k === 'x' || k === 'escape') {
+        if (gameMode === 'OVERWORLD') openMainMenu();
+        else if (gameMode === 'MENU') closeMainMenu();
+        else if (gameMode === 'SHOP') {
+            document.getElementById('shopModal').classList.remove('active');
+            gameMode = 'OVERWORLD';
+        }
     }
-    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') tryMove(0, -1, 'up');
-    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') tryMove(0, 1, 'down');
-    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') tryMove(-1, 0, 'left');
-    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') tryMove(1, 0, 'right');
-    else if (e.key === ' ' || e.key === 'Enter') interact();
 });
 
-document.querySelectorAll('.dpad-btn').forEach(btn => {
+document.querySelectorAll('.d-btn').forEach(btn => {
     btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        const dir = btn.dataset.dir;
-        if (dir === 'up') tryMove(0, -1, 'up');
-        if (dir === 'down') tryMove(0, 1, 'down');
-        if (dir === 'left') tryMove(-1, 0, 'left');
-        if (dir === 'right') tryMove(1, 0, 'right');
+        const d = btn.dataset.dir;
+        if (d === 'up') movePlayer(0, -1, 'up');
+        if (d === 'down') movePlayer(0, 1, 'down');
+        if (d === 'left') movePlayer(-1, 0, 'left');
+        if (d === 'right') movePlayer(1, 0, 'right');
     });
 });
 
-document.getElementById('btnAction').addEventListener('pointerdown', (e) => {
+document.getElementById('btnA').addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    interact();
+    interactOverworld();
 });
 
-// Mute & Reset
-const btnMute = document.getElementById('btnMute');
-btnMute.addEventListener('click', () => {
-    Sound.muted = !Sound.muted;
-    btnMute.textContent = Sound.muted ? '🔇 Bisu' : '🔊 Suara';
+document.getElementById('btnB').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (gameMode === 'OVERWORLD') openMainMenu();
+    else if (gameMode === 'MENU') closeMainMenu();
+    else if (gameMode === 'SHOP') {
+        document.getElementById('shopModal').classList.remove('active');
+        gameMode = 'OVERWORLD';
+    }
 });
 
-const resetModal = document.getElementById('resetModal');
-document.getElementById('btnReset').addEventListener('click', () => {
-    mode = 'MODAL';
-    resetModal.classList.add('active');
-});
-document.getElementById('cancelResetBtn').addEventListener('click', () => {
-    resetModal.classList.remove('active');
-    mode = 'EXPLORE';
-});
-document.getElementById('confirmResetBtn').addEventListener('click', () => {
-    localStorage.removeItem(SAVE_KEY);
-    state = createDefaultState();
-    resetModal.classList.remove('active');
-    mode = 'EXPLORE';
-    enterZone(0, 7, 6);
-});
+document.getElementById('btnSound').onclick = () => {
+    Audio8Bit.enabled = !Audio8Bit.enabled;
+    document.getElementById('btnSound').textContent = Audio8Bit.enabled ? 'SUARA: ON' : 'SUARA: OFF';
+};
 
-window.addEventListener('resize', resizeCanvas);
+// --- 13. LOOP UTAMA ---
+function mainLoop(time) {
+    if (gameMode === 'OVERWORLD' || gameMode === 'DIALOG' || gameMode === 'TRANSITION' || gameMode === 'MENU' || gameMode === 'SHOP') {
+        renderOverworld(time);
+    } else if (gameMode === 'BATTLE') {
+        renderBattleCanvas(time);
+    }
+    requestAnimationFrame(mainLoop);
+}
 
-// --- 15. INISIALISASI ---
 window.onload = function () {
-    loadGame();
-    resizeCanvas();
-    enterZone(state.zone, state.x, state.y);
-    requestAnimationFrame(gameLoop);
+    initTitleAndStarter();
+    requestAnimationFrame(mainLoop);
 };
 </script>
 </body>
