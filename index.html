@@ -3,650 +3,439 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PixelMon: Petualangan Pixel</title>
+    <title>PixelMon 3D: Dunia Voxel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
-            --console-body: #2d3446;
-            --console-dark: #1b202c;
-            --console-accent: #e63946;
-            --bezel: #12151e;
-            --screen-bg: #0f172a;
-            --ui-bg: #f8fafc;
-            --ui-border: #1e293b;
+            --bg-dark: #0b1020;
+            --panel: rgba(15, 23, 42, 0.88);
+            --panel-solid: #111827;
+            --border: #334155;
             --gold: #facc15;
-            --btn-a: #e63946;
-            --btn-b: #f59e0b;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --green: #22c55e;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            width: 100%; height: 100%; overflow: hidden;
+            background: var(--bg-dark); color: var(--text);
+            font-family: 'Outfit', sans-serif;
+        }
+        #gameContainer {
+            position: relative; width: 100vw; height: 100vh; overflow: hidden;
+        }
+        canvas#threeCanvas {
+            display: block; width: 100%; height: 100%;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
+        /* Tipografi Pixel untuk Judul & Label Retro */
+        .px-font { font-family: 'Press Start 2P', monospace; }
+
+        /* HUD Overworld */
+        #exploreHUD {
+            position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none;
         }
+        #exploreHUD.active { display: block; }
 
-        body {
-            background: radial-gradient(circle at 50% 10%, #1e293b 0%, #090d16 75%);
-            color: #f8fafc;
-            font-family: 'VT323', monospace;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 10px;
-            overflow-x: hidden;
+        .hud-top-left {
+            position: absolute; top: 12px; left: 12px; pointer-events: auto;
+            display: flex; flex-direction: column; gap: 8px;
         }
-
-        /* Rangka Konsol Genggam Modern-Retro */
-        .handheld {
-            width: 100%;
-            max-width: 680px;
-            background: linear-gradient(160deg, #3a4359 0%, #242a38 100%);
-            border: 4px solid #151922;
-            border-radius: 26px 26px 42px 26px;
-            padding: 14px;
-            box-shadow: 0 24px 50px rgba(0,0,0,0.65), inset 0 2px 2px rgba(255,255,255,0.18);
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+        .info-card {
+            background: var(--panel); backdrop-filter: blur(8px);
+            border: 2px solid var(--border); border-radius: 12px;
+            padding: 8px 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
         }
+        .area-title { font-size: 0.72rem; color: var(--gold); margin-bottom: 4px; }
+        .stats-row { display: flex; gap: 12px; font-size: 0.85rem; font-weight: 700; }
+        .stats-row span { color: #e2e8f0; }
 
-        /* Header Konsol */
-        .console-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 6px;
-            gap: 8px;
-            flex-wrap: wrap;
+        #minimapWrap {
+            width: 112px; height: 112px; background: rgba(9, 13, 24, 0.9);
+            border: 2px solid var(--gold); border-radius: 10px; overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.5);
         }
+        #minimapCanvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
 
-        .console-brand {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .hud-top-right {
+            position: absolute; top: 12px; right: 12px; pointer-events: auto;
+            display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 52vw;
         }
-
-        .power-led {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #22c55e;
-            box-shadow: 0 0 8px #22c55e;
+        .hud-btn {
+            background: var(--panel); color: var(--text);
+            border: 2px solid var(--border); border-radius: 10px;
+            padding: 7px 11px; font-family: inherit; font-size: 0.78rem; font-weight: 700;
+            cursor: pointer; backdrop-filter: blur(8px); transition: all 0.15s;
+            display: inline-flex; align-items: center; gap: 5px;
         }
+        .hud-btn:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-1px); }
+        .hud-btn:active { transform: translateY(1px); }
 
-        .console-title {
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.72rem;
-            color: #fde047;
-            letter-spacing: 0.5px;
-            text-shadow: 2px 2px 0 #000;
+        .interact-prompt {
+            position: absolute; bottom: 96px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.92); border: 2px solid var(--gold);
+            color: var(--gold); padding: 7px 16px; border-radius: 20px;
+            font-size: 0.85rem; font-weight: 700; display: none;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.5); animation: pulse 1.2s infinite;
         }
+        .interact-prompt.active { display: block; }
+        @keyframes pulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.05); } }
 
-        .top-btns {
-            display: flex;
-            gap: 6px;
+        /* Kontrol Sentuh & Panduan */
+        .touch-controls {
+            position: absolute; bottom: 16px; left: 16px; right: 16px;
+            display: flex; justify-content: space-between; align-items: flex-end;
+            pointer-events: none; z-index: 12;
         }
-
-        .mini-btn {
-            background: #1b202c;
-            color: #e2e8f0;
-            border: 2px solid #475569;
-            border-radius: 8px;
-            padding: 5px 10px;
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.55rem;
-            cursor: pointer;
-            transition: transform 0.1s, border-color 0.15s;
-        }
-
-        .mini-btn:hover { border-color: #fde047; color: #fde047; }
-        .mini-btn:active { transform: scale(0.95); }
-
-        /* Bezel Layar */
-        .screen-bezel {
-            background: var(--bezel);
-            border-radius: 16px;
-            padding: 10px;
-            border: 3px solid #090b10;
-            box-shadow: inset 0 4px 12px rgba(0,0,0,0.8);
-        }
-
-        .screen-viewport {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            background: #000;
-            border-radius: 8px;
-            overflow: hidden;
-            border: 2px solid #262f42;
-        }
-
-        canvas#gameCanvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
-        }
-
-        /* Overlay Layar Pembuka & Pilihan Starter */
-        .screen-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
-            z-index: 20;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 14px;
-            text-align: center;
-            gap: 10px;
-        }
-
-        .screen-overlay.active { display: flex; }
-
-        .pixel-logo {
-            font-family: 'Press Start 2P', monospace;
-            font-size: clamp(1rem, 3.8vw, 1.55rem);
-            color: #facc15;
-            text-shadow: 3px 3px 0 #b91c1c, -2px -2px 0 #1d4ed8;
-            line-height: 1.4;
-        }
-
-        .pixel-sub {
-            font-family: 'Press Start 2P', monospace;
-            font-size: clamp(0.5rem, 1.8vw, 0.7rem);
-            color: #93c5fd;
-            letter-spacing: 1px;
-        }
-
-        .preview-row {
-            display: flex;
-            gap: 14px;
-            justify-content: center;
-            align-items: center;
-            margin: 4px 0;
-        }
-
-        .preview-canvas {
-            width: 64px;
-            height: 64px;
-            image-rendering: pixelated;
-            background: rgba(255,255,255,0.06);
-            border: 2px solid #334155;
-            border-radius: 8px;
-        }
-
-        .retro-btn {
-            font-family: 'Press Start 2P', monospace;
-            font-size: clamp(0.58rem, 2vw, 0.74rem);
-            background: #e63946;
-            color: #fff;
-            border: 3px solid #fff;
-            box-shadow: 0 4px 0 #7f1d1d;
-            padding: 10px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
-
-        .retro-btn:hover { filter: brightness(1.1); }
-        .retro-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #7f1d1d; }
-        .retro-btn.blue { background: #2563eb; box-shadow: 0 4px 0 #1e3a8a; }
-        .retro-btn.green { background: #16a34a; box-shadow: 0 4px 0 #14532d; }
-
-        /* Kartu Pilihan Starter */
-        .starter-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            width: 100%;
-            max-width: 520px;
-        }
-
-        .starter-card {
-            background: #1e293b;
-            border: 3px solid #475569;
-            border-radius: 10px;
-            padding: 8px 6px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-            transition: transform 0.15s, border-color 0.15s;
-        }
-
-        .starter-card:hover {
-            transform: translateY(-4px);
-            border-color: #facc15;
-            background: #27354d;
-        }
-
-        .starter-card canvas {
-            width: 68px;
-            height: 68px;
-            image-rendering: pixelated;
-        }
-
-        .starter-name {
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.62rem;
-            color: #fff;
-        }
-
-        .type-pill {
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.48rem;
-            padding: 3px 6px;
-            border-radius: 4px;
-            color: #fff;
-            text-transform: uppercase;
-        }
-
-        /* Kotak Dialog Klasik di Layar */
-        .dialog-box {
-            position: absolute;
-            left: 8px;
-            right: 8px;
-            bottom: 8px;
-            background: #f8fafc;
-            color: #0f172a;
-            border: 4px solid #1e293b;
-            outline: 2px solid #94a3b8;
-            border-radius: 8px;
-            padding: 10px 12px;
-            z-index: 25;
-            display: none;
-            flex-direction: column;
-            gap: 6px;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.6);
-        }
-
-        .dialog-box.active { display: flex; }
-
-        .dialog-speaker {
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.62rem;
-            color: #b91c1c;
-        }
-
-        .dialog-text {
-            font-size: 1.2rem;
-            line-height: 1.25;
-            font-weight: 600;
-        }
-
-        .dialog-hint {
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.48rem;
-            color: #475569;
-            text-align: right;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0.2; } }
-
-        /* UI Pertarungan (Menu Bawah di atas Canvas Pertarungan) */
-        .battle-ui {
-            position: absolute;
-            left: 6px;
-            right: 6px;
-            bottom: 6px;
-            z-index: 26;
-            display: none;
-            grid-template-columns: 1.15fr 1fr;
-            gap: 6px;
-            background: #f8fafc;
-            color: #0f172a;
-            border: 4px solid #1e293b;
-            border-radius: 8px;
-            padding: 7px;
-            min-height: 31%;
-        }
-
-        .battle-ui.active { display: grid; }
-
-        .battle-msg {
-            font-size: 1.12rem;
-            line-height: 1.2;
-            padding: 4px;
-            border-right: 2px solid #cbd5e1;
-            display: flex;
-            align-items: center;
-        }
-
-        .battle-menu {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 5px;
-        }
-
-        .b-btn {
-            font-family: 'Press Start 2P', monospace;
-            font-size: clamp(0.46rem, 1.4vw, 0.58rem);
-            background: #e2e8f0;
-            color: #0f172a;
-            border: 2px solid #334155;
-            border-radius: 6px;
-            padding: 6px 4px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            text-align: center;
-        }
-
-        .b-btn:hover:not(:disabled) { background: #fef08a; border-color: #b45309; }
-        .b-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-        .b-btn.red { background: #fee2e2; border-color: #dc2626; }
-        .b-btn.blue { background: #dbeafe; border-color: #2563eb; }
-        .b-btn.green { background: #dcfce7; border-color: #16a34a; }
-        .b-btn.yellow { background: #fef9c3; border-color: #ca8a04; }
-
-        /* Modal Menu (Tim, PixelDex, Tas, Toko, Simpan) */
-        .modal-panel {
-            position: absolute;
-            inset: 8px;
-            background: #0f172a;
-            border: 4px solid #facc15;
-            border-radius: 10px;
-            z-index: 30;
-            display: none;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .modal-panel.active { display: flex; }
-
-        .modal-tabs {
-            display: flex;
-            background: #1e293b;
-            border-bottom: 2px solid #334155;
-        }
-
-        .tab-btn {
-            flex: 1;
-            background: transparent;
-            border: none;
-            color: #94a3b8;
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.5rem;
-            padding: 9px 4px;
-            cursor: pointer;
-        }
-
-        .tab-btn.active {
-            background: #0f172a;
-            color: #facc15;
-            border-bottom: 3px solid #facc15;
-        }
-
-        .modal-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .modal-footer {
-            background: #1e293b;
-            padding: 7px 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 2px solid #334155;
-            font-size: 1rem;
-        }
-
-        .list-card {
-            background: #1e293b;
-            border: 2px solid #334155;
-            border-radius: 8px;
-            padding: 7px 9px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .list-card canvas {
-            width: 44px;
-            height: 44px;
-            image-rendering: pixelated;
-            background: #0f172a;
-            border-radius: 6px;
-            border: 1px solid #475569;
-            flex-shrink: 0;
-        }
-
-        .list-info { flex: 1; min-width: 0; }
-        .list-title { font-family: 'Press Start 2P', monospace; font-size: 0.6rem; color: #fff; margin-bottom: 3px; }
-        .list-sub { font-size: 1rem; color: #cbd5e1; }
-
-        .hp-bar-mini {
-            width: 100%;
-            height: 7px;
-            background: #090d16;
-            border-radius: 4px;
-            overflow: hidden;
-            margin-top: 3px;
-        }
-
-        .hp-bar-mini div { height: 100%; background: #22c55e; }
-
-        /* HUD Status Singkat di bawah Layar */
-        .status-strip {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #161b26;
-            border: 2px solid #090b10;
-            border-radius: 10px;
-            padding: 6px 12px;
-            font-size: 1.05rem;
-            color: #e2e8f0;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .status-strip strong { color: #fde047; }
-
-        /* Kontrol Konsol (D-Pad + Tombol A/B) */
-        .controls-deck {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 6px 10px;
-            gap: 10px;
-        }
-
         .dpad {
-            display: grid;
-            grid-template-columns: repeat(3, 46px);
-            grid-template-rows: repeat(3, 42px);
-            gap: 3px;
+            pointer-events: auto; display: grid;
+            grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 44px); gap: 4px;
+            opacity: 0.88;
         }
-
         .d-btn {
-            background: #151922;
-            border: 2px solid #090b10;
-            color: #cbd5e1;
-            font-size: 1.15rem;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 3px 0 #07090d;
-            touch-action: manipulation;
+            background: rgba(15, 23, 42, 0.85); border: 2px solid #475569; color: #fff;
+            border-radius: 10px; font-size: 1.1rem; cursor: pointer; touch-action: manipulation;
+            display: flex; align-items: center; justify-content: center;
         }
-
-        .d-btn:active { transform: translateY(2px); background: #334155; color: #fde047; }
+        .d-btn:active { background: var(--gold); color: #0f172a; border-color: #fff; }
         .d-up { grid-column: 2; grid-row: 1; }
         .d-left { grid-column: 1; grid-row: 2; }
-        .d-center { grid-column: 2; grid-row: 2; background: #1e2433; pointer-events: none; border-radius: 4px; }
         .d-right { grid-column: 3; grid-row: 2; }
         .d-down { grid-column: 2; grid-row: 3; }
 
-        .center-hints {
-            flex: 1;
-            text-align: center;
-            font-size: 0.95rem;
-            color: #94a3b8;
-            line-height: 1.3;
+        .ab-btns { pointer-events: auto; display: flex; gap: 10px; align-items: center; }
+        .circle-btn {
+            width: 58px; height: 58px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.8);
+            color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.45); touch-action: manipulation;
+        }
+        .circle-btn.act { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .circle-btn.mnu { background: linear-gradient(135deg, #3b82f6, #1d4ed8); width: 50px; height: 50px; }
+        .circle-btn:active { transform: scale(0.92); }
+
+        /* Layar Pembuka (Title Screen) - Transparan agar Diorama 3D terlihat */
+        #titleOverlay {
+            position: absolute; inset: 0; z-index: 20; display: none;
+            flex-direction: column; justify-content: space-between; align-items: center;
+            padding: 32px 16px 40px; pointer-events: none;
+            background: radial-gradient(circle at center, transparent 35%, rgba(9, 13, 24, 0.72) 100%);
+        }
+        #titleOverlay.active { display: flex; }
+        .title-header { text-align: center; pointer-events: auto; }
+        .title-header h1 {
+            font-size: clamp(1.3rem, 4.5vw, 2.3rem); color: var(--gold);
+            text-shadow: 4px 4px 0 #b91c1c, -2px -2px 0 #1d4ed8, 0 10px 25px rgba(0,0,0,0.8);
+            line-height: 1.4;
+        }
+        .title-header p {
+            margin-top: 8px; font-size: 0.95rem; color: #e2e8f0;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.9); font-weight: 600;
+        }
+        .title-actions {
+            display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; pointer-events: auto;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff;
+            border: 3px solid #fff; border-radius: 12px; padding: 13px 24px;
+            font-family: 'Press Start 2P', monospace; font-size: clamp(0.65rem, 2vw, 0.82rem);
+            cursor: pointer; box-shadow: 0 6px 0 #7f1d1d, 0 12px 24px rgba(0,0,0,0.5);
+            transition: transform 0.1s;
+        }
+        .btn-primary.blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 6px 0 #1e3a8a, 0 12px 24px rgba(0,0,0,0.5); }
+        .btn-primary.green { background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 6px 0 #14532d, 0 12px 24px rgba(0,0,0,0.5); }
+        .btn-primary:hover { filter: brightness(1.1); }
+        .btn-primary:active { transform: translateY(4px); box-shadow: 0 2px 0 #000; }
+
+        /* Layar Pilih Starter 3D */
+        #starterOverlay {
+            position: absolute; inset: 0; z-index: 22; display: none;
+            flex-direction: column; justify-content: space-between; align-items: center;
+            padding: 20px 14px 24px; pointer-events: none;
+        }
+        #starterOverlay.active { display: flex; }
+        .starter-banner {
+            background: var(--panel); border: 2px solid var(--gold); border-radius: 14px;
+            padding: 12px 20px; text-align: center; pointer-events: auto; max-width: 620px;
+        }
+        .starter-banner h2 { font-size: clamp(0.75rem, 2.5vw, 1rem); color: var(--gold); margin-bottom: 6px; }
+        .starter-banner p { font-size: 0.88rem; color: #cbd5e1; }
+
+        .starter-bottom {
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            width: 100%; max-width: 680px; pointer-events: auto;
+        }
+        .starter-tabs { display: flex; gap: 10px; width: 100%; justify-content: center; flex-wrap: wrap; }
+        .s-tab {
+            background: var(--panel); border: 2px solid var(--border); color: #fff;
+            border-radius: 12px; padding: 10px 16px; cursor: pointer; font-weight: 700;
+            transition: all 0.15s; min-width: 130px; text-align: center;
+        }
+        .s-tab.selected { border-color: var(--gold); background: rgba(250, 204, 21, 0.18); transform: translateY(-3px); }
+        .starter-detail {
+            background: var(--panel); border: 2px solid var(--border); border-radius: 14px;
+            padding: 12px 16px; width: 100%; display: flex; justify-content: space-between;
+            align-items: center; gap: 12px; flex-wrap: wrap;
         }
 
-        .ab-cluster {
-            display: flex;
-            gap: 14px;
-            align-items: center;
+        /* Kotak Dialog RPG */
+        #dialogBox {
+            position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+            width: min(94vw, 680px); background: rgba(15, 23, 42, 0.95);
+            border: 3px solid var(--gold); border-radius: 14px; padding: 14px 18px;
+            z-index: 30; display: none; flex-direction: column; gap: 8px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.75);
+        }
+        #dialogBox.active { display: flex; }
+        .dlg-speaker { font-size: 0.78rem; color: var(--gold); }
+        .dlg-text { font-size: 1.02rem; line-height: 1.45; color: #f8fafc; }
+        .dlg-footer { display: flex; justify-content: flex-end; }
+
+        /* UI Pertarungan 3D */
+        #battleHUD {
+            position: absolute; inset: 0; z-index: 25; display: none; pointer-events: none;
+        }
+        #battleHUD.active { display: block; }
+
+        .b-card {
+            position: absolute; background: var(--panel); backdrop-filter: blur(8px);
+            border: 2px solid var(--border); border-radius: 14px; padding: 10px 14px;
+            width: min(44vw, 250px); box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+        }
+        .b-card.enemy { top: 14px; left: 14px; border-color: #f87171; }
+        .b-card.player { top: 14px; right: 14px; border-color: #60a5fa; }
+        .b-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 800; font-size: 0.92rem; }
+        .type-badge {
+            font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; color: #fff; font-weight: 700;
+        }
+        .bar-bg { width: 100%; height: 10px; background: #090d16; border-radius: 5px; overflow: hidden; border: 1px solid #334155; }
+        .bar-fill { height: 100%; transition: width 0.35s ease, background 0.3s; }
+        .bar-exp { height: 5px; margin-top: 5px; background: #090d16; border-radius: 4px; overflow: hidden; }
+        .bar-exp div { height: 100%; background: #38bdf8; transition: width 0.4s ease; }
+        .hp-num { font-size: 0.76rem; color: #cbd5e1; text-align: right; margin-top: 3px; font-weight: 600; }
+
+        #floatingDmgLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+        .dmg-float {
+            position: absolute; font-family: 'Press Start 2P', monospace; font-size: 1rem;
+            text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+            animation: floatUp 1s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -55px) scale(1.2); }
         }
 
-        .round-btn {
-            width: 58px;
-            height: 58px;
-            border-radius: 50%;
-            border: 3px solid #090b10;
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.9rem;
-            color: #fff;
-            cursor: pointer;
-            box-shadow: 0 4px 0 #090b10, inset 0 2px 3px rgba(255,255,255,0.35);
-            touch-action: manipulation;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+        .battle-bottom {
+            position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+            width: min(96vw, 760px); background: rgba(15, 23, 42, 0.94);
+            border: 3px solid var(--border); border-top-color: var(--gold);
+            border-radius: 16px; padding: 12px; pointer-events: auto;
+            display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+        }
+        .battle-log {
+            font-size: 0.96rem; line-height: 1.4; color: #f1f5f9;
+            display: flex; align-items: center; padding: 4px 8px;
+            border-right: 1px solid #334155;
+        }
+        .battle-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+        .act-btn {
+            background: #1e293b; color: #fff; border: 2px solid #475569;
+            border-radius: 10px; padding: 9px 8px; font-family: inherit;
+            font-size: 0.84rem; font-weight: 700; cursor: pointer;
+            transition: all 0.12s; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 2px;
+        }
+        .act-btn:hover:not(:disabled) { border-color: var(--gold); background: #283548; }
+        .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .act-btn.red { border-color: #ef4444; background: rgba(239, 68, 68, 0.18); }
+        .act-btn.blue { border-color: #3b82f6; background: rgba(59, 130, 246, 0.18); }
+        .act-btn.green { border-color: #22c55e; background: rgba(34, 197, 94, 0.18); }
+        .act-btn.gold { border-color: #eab308; background: rgba(234, 179, 8, 0.18); }
+
+        /* Modal Menu & Toko */
+        .modal-backdrop {
+            position: absolute; inset: 0; background: rgba(7, 10, 20, 0.82);
+            backdrop-filter: blur(5px); z-index: 40; display: none;
+            align-items: center; justify-content: center; padding: 14px;
+        }
+        .modal-backdrop.active { display: flex; }
+        .modal-box {
+            background: var(--panel-solid); border: 3px solid var(--gold);
+            border-radius: 16px; width: min(95vw, 620px); max-height: 88vh;
+            display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+        .modal-tabs { display: flex; background: #1e293b; border-bottom: 2px solid #334155; }
+        .m-tab {
+            flex: 1; background: transparent; border: none; color: var(--muted);
+            padding: 12px 6px; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+        }
+        .m-tab.active { color: var(--gold); background: var(--panel-solid); border-bottom: 3px solid var(--gold); }
+        .modal-content { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .modal-foot {
+            background: #1e293b; padding: 10px 14px; border-top: 2px solid #334155;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .item-row {
+            background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+            padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .swatch {
+            width: 38px; height: 38px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.4);
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
         }
 
-        .round-btn small { font-family: 'VT323', monospace; font-size: 0.72rem; margin-top: 2px; }
-        .round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #090b10; }
-        .btn-b { background: var(--btn-b); margin-top: 18px; }
-        .btn-a { background: var(--btn-a); margin-bottom: 18px; }
-
-        @media (max-width: 520px) {
-            .handheld { padding: 10px; border-radius: 18px; }
-            .center-hints { display: none; }
-            .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 38px); }
-            .round-btn { width: 52px; height: 52px; }
-            .battle-ui { grid-template-columns: 1fr; min-height: 38%; }
-            .battle-msg { border-right: none; border-bottom: 2px solid #cbd5e1; font-size: 1rem; padding-bottom: 4px; }
+        @media (max-width: 640px) {
+            .battle-bottom { grid-template-columns: 1fr; gap: 8px; }
+            .battle-log { border-right: none; border-bottom: 1px solid #334155; padding-bottom: 6px; font-size: 0.88rem; }
+            #minimapWrap { width: 88px; height: 88px; }
+            .dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 40px); }
         }
     </style>
 </head>
 <body>
 
-<div class="handheld">
-    <!-- Bar Atas Konsol -->
-    <div class="console-top">
-        <div class="console-brand">
-            <div class="power-led"></div>
-            <div class="console-title">PIXELMON</div>
+<div id="gameContainer">
+    <canvas id="threeCanvas"></canvas>
+
+    <!-- 1. LAYAR PEMBUKA -->
+    <div id="titleOverlay" class="active">
+        <div class="title-header">
+            <h1 class="px-font">PIXELMON 3D</h1>
+            <p>DUNIA VOXEL • PETUALANGAN HD-2D</p>
         </div>
-        <div class="top-btns">
-            <button class="mini-btn" id="btnMenu">MENU</button>
-            <button class="mini-btn" id="btnSound">SUARA: ON</button>
+        <div class="title-actions">
+            <button class="btn-primary" id="btnNewGame">Petualangan Baru</button>
+            <button class="btn-primary blue" id="btnContinue" style="display:none;">Lanjutkan</button>
         </div>
     </div>
 
-    <!-- Layar Utama -->
-    <div class="screen-bezel">
-        <div class="screen-viewport">
-            <canvas id="gameCanvas" width="256" height="192"></canvas>
-
-            <!-- 1. Layar Pembuka (Title Screen) -->
-            <div class="screen-overlay active" id="titleScreen">
-                <div class="pixel-logo">PIXELMON</div>
-                <div class="pixel-sub">PETUALANGAN PIXEL</div>
-                <div class="preview-row" id="titlePreviews"></div>
-                <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
-                    <button class="retro-btn" id="btnNewGame">Mulai Petualangan</button>
-                    <button class="retro-btn blue" id="btnContinue" style="display:none;">Lanjutkan</button>
-                </div>
+    <!-- 2. LAYAR PILIH STARTER 3D -->
+    <div id="starterOverlay">
+        <div class="starter-banner">
+            <h2 class="px-font">PROF. BIMA: PILIH STARTER 3D-MU!</h2>
+            <p>Klik salah satu PixelMon di bawah untuk melihat model 3D, statistik, dan jurusnya.</p>
+        </div>
+        <div class="starter-bottom">
+            <div class="starter-tabs">
+                <button class="s-tab selected" data-id="FLARBY">🔥 Flarby<br><small>Api</small></button>
+                <button class="s-tab" data-id="AQUAFIN">💧 Aquafin<br><small>Air</small></button>
+                <button class="s-tab" data-id="LEAFY">🌿 Leafy<br><small>Daun</small></button>
             </div>
-
-            <!-- 2. Layar Pilih Starter -->
-            <div class="screen-overlay" id="starterScreen">
-                <div class="pixel-sub" style="color:#fde047;">PROF. BIMA: PILIH PIXELMON PERTAMAMU!</div>
-                <div class="starter-grid" id="starterGrid"></div>
-            </div>
-
-            <!-- 3. Kotak Dialog Overworld -->
-            <div class="dialog-box" id="dialogBox">
-                <div class="dialog-speaker" id="dialogSpeaker">Prof. Bima</div>
-                <div class="dialog-text" id="dialogText">Halo!</div>
-                <div class="dialog-hint">Tekan A / Spasi ▼</div>
-            </div>
-
-            <!-- 4. UI Pertarungan -->
-            <div class="battle-ui" id="battleUI">
-                <div class="battle-msg" id="battleMsg">PixelMon liar muncul!</div>
-                <div class="battle-menu" id="battleMenu"></div>
-            </div>
-
-            <!-- 5. Modal Menu (Tim, PixelDex, Tas, Sistem) -->
-            <div class="modal-panel" id="mainMenuModal">
-                <div class="modal-tabs">
-                    <button class="tab-btn active" data-tab="team">TIM SAYA</button>
-                    <button class="tab-btn" data-tab="dex">PIXELDEX</button>
-                    <button class="tab-btn" data-tab="bag">TAS</button>
-                    <button class="tab-btn" data-tab="sys">SIMPAN</button>
-                </div>
-                <div class="modal-body" id="menuBody"></div>
-                <div class="modal-footer">
-                    <span id="menuFooterInfo">Koin: 100</span>
-                    <button class="mini-btn" id="btnCloseMenu">TUTUP (X)</button>
-                </div>
-            </div>
-
-            <!-- 6. Modal Toko -->
-            <div class="modal-panel" id="shopModal">
-                <div class="modal-tabs">
-                    <button class="tab-btn active" style="cursor:default;">TOKO PIXELMART</button>
-                </div>
-                <div class="modal-body" id="shopBody"></div>
-                <div class="modal-footer">
-                    <span id="shopCoins">Koin: 100</span>
-                    <button class="mini-btn" id="btnCloseShop">KELUAR</button>
-                </div>
+            <div class="starter-detail">
+                <div id="starterInfoText" style="flex:1; min-width:200px;"></div>
+                <button class="btn-primary green" id="btnConfirmStarter">Pilih Starter!</button>
             </div>
         </div>
     </div>
 
-    <!-- Bar Info Singkat -->
-    <div class="status-strip">
-        <span>Area: <strong id="hudArea">Desa Awal</strong></span>
-        <span>Koin: <strong id="hudCoins">100</strong></span>
-        <span>Lencana: <strong id="hudBadge">0/1</strong></span>
+    <!-- 3. HUD OVERWORLD -->
+    <div id="exploreHUD">
+        <div class="hud-top-left">
+            <div class="info-card">
+                <div class="area-title px-font" id="hudArea">DESA PIXEL</div>
+                <div class="stats-row">
+                    <span>💰 <b id="hudCoins">150</b></span>
+                    <span>🏅 <b id="hudBadge">0/1</b></span>
+                    <span>📖 <b id="hudDex">1/10</b></span>
+                </div>
+            </div>
+            <div id="minimapWrap"><canvas id="minimapCanvas" width="36" height="36"></canvas></div>
+        </div>
+
+        <div class="hud-top-right">
+            <button class="hud-btn" id="btnTime">☀️ Siang</button>
+            <button class="hud-btn" id="btnCam">🎥 Normal</button>
+            <button class="hud-btn" id="btnAudio">🔊 Suara</button>
+            <button class="hud-btn" id="btnOpenMenu">📋 Menu (M)</button>
+        </div>
+
+        <div class="interact-prompt" id="interactPrompt">Tekan E / Spasi untuk Interaksi</div>
+
+        <div class="touch-controls">
+            <div class="dpad">
+                <button class="d-btn d-up" data-k="up">▲</button>
+                <button class="d-btn d-left" data-k="left">◀</button>
+                <button class="d-btn d-right" data-k="right">▶</button>
+                <button class="d-btn d-down" data-k="down">▼</button>
+            </div>
+            <div class="ab-btns">
+                <button class="circle-btn mnu" id="touchMenu">Menu</button>
+                <button class="circle-btn act" id="touchAct">Aksi</button>
+            </div>
+        </div>
     </div>
 
-    <!-- Kontrol Virtual & Panduan -->
-    <div class="controls-deck">
-        <div class="dpad">
-            <button class="d-btn d-up" data-dir="up">▲</button>
-            <button class="d-btn d-left" data-dir="left">◀</button>
-            <div class="d-center"></div>
-            <button class="d-btn d-right" data-dir="right">▶</button>
-            <button class="d-btn d-down" data-dir="down">▼</button>
+    <!-- 4. KOTAK DIALOG -->
+    <div id="dialogBox">
+        <div class="dlg-speaker px-font" id="dlgSpeaker">Prof. Bima</div>
+        <div class="dlg-text" id="dlgText">Selamat datang!</div>
+        <div class="dlg-footer">
+            <button class="hud-btn" id="dlgNextBtn" style="border-color:var(--gold); color:var(--gold);">Lanjut (Spasi) ▶</button>
         </div>
-        <div class="center-hints">
-            <strong>Keyboard:</strong> Panah / WASD<br>
-            <strong>Z / Spasi / Enter:</strong> Aksi (A)<br>
-            <strong>X / Esc:</strong> Menu / Kembali (B)
+    </div>
+
+    <!-- 5. HUD PERTARUNGAN 3D -->
+    <div id="battleHUD">
+        <div class="b-card enemy">
+            <div class="b-head">
+                <span id="bEnemyName">Flarby</span>
+                <span class="type-badge" id="bEnemyType">Api</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bEnemyHpBar" style="width:100%; background:#22c55e;"></div></div>
+            <div class="hp-num" id="bEnemyHpText">Lv.5 • 45/45</div>
         </div>
-        <div class="ab-cluster">
-            <button class="round-btn btn-b" id="btnB">B<small>Menu</small></button>
-            <button class="round-btn btn-a" id="btnA">A<small>Aksi</small></button>
+
+        <div class="b-card player">
+            <div class="b-head">
+                <span id="bPlayerName">Aquafin</span>
+                <span class="type-badge" id="bPlayerType">Air</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bPlayerHpBar" style="width:100%; background:#22c55e;"></div></div>
+            <div class="bar-exp"><div id="bPlayerExpBar" style="width:0%"></div></div>
+            <div class="hp-num" id="bPlayerHpText">Lv.5 • 48/48</div>
+        </div>
+
+        <div id="floatingDmgLayer"></div>
+
+        <div class="battle-bottom">
+            <div class="battle-log" id="battleLog">PixelMon liar muncul!</div>
+            <div class="battle-actions" id="battleActions"></div>
+        </div>
+    </div>
+
+    <!-- 6. MODAL MENU UTAMA -->
+    <div class="modal-backdrop" id="menuModal">
+        <div class="modal-box">
+            <div class="modal-tabs">
+                <button class="m-tab active" data-tab="team">Tim Saya</button>
+                <button class="m-tab" data-tab="bag">Tas</button>
+                <button class="m-tab" data-tab="dex">PixelDex</button>
+                <button class="m-tab" data-tab="sys">Simpan</button>
+            </div>
+            <div class="modal-content" id="menuContent"></div>
+            <div class="modal-foot">
+                <span id="menuFootInfo" style="font-weight:700; color:var(--gold);">Koin: 150</span>
+                <button class="hud-btn" id="btnCloseMenu">Tutup (Esc)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. MODAL TOKO PIXELMART -->
+    <div class="modal-backdrop" id="shopModal">
+        <div class="modal-box">
+            <div class="modal-tabs"><button class="m-tab active" style="cursor:default;">🛒 Toko PixelMart</button></div>
+            <div class="modal-content" id="shopContent"></div>
+            <div class="modal-foot">
+                <span id="shopCoinsText" style="font-weight:700; color:var(--gold);">Koin: 150</span>
+                <button class="hud-btn" id="btnCloseShop">Keluar</button>
+            </div>
         </div>
     </div>
 </div>
@@ -654,15 +443,475 @@
 <script>
 /**
  * ============================================================================
- * PIXELMON: PETUALANGAN PIXEL
- * Engine Game Boy Color / GBA Pixel Art 16x16 dalam 1 file HTML5 Canvas.
+ * PIXELMON 3D: DUNIA VOXEL
+ * Arsitektur Modular (Zero-Bug FSM, Three.js r128, Prosedural 16x16 & Voxel 3D)
  * ============================================================================
  */
 
-// --- 1. AUDIO CHIPTUNE 8-BIT (Web Audio API) ---
+/* ============================================================================
+   MODUL 1: CONFIG & DATA SPESIES (10 Spesies PixelMon 3D Voxel)
+============================================================================ */
+const Config = {
+    TILE: 2,
+    MAP_SIZE: 36,
+    SAVE_KEY: 'pixelmon_3d_voxel_save_v1',
+    TYPE_COLORS: {
+        Api: '#ef4444', Air: '#3b82f6', Daun: '#22c55e', Listrik: '#eab308',
+        Batu: '#a16207', Bayangan: '#7e22ce', Naga: '#d97706'
+    },
+    TYPE_CHART: {
+        Api: { Daun: 2, Air: 0.5, Api: 0.5, Batu: 0.5, Naga: 0.5 },
+        Air: { Api: 2, Batu: 2, Daun: 0.5, Air: 0.5, Naga: 0.5 },
+        Daun: { Air: 2, Batu: 2, Api: 0.5, Daun: 0.5, Naga: 0.5 },
+        Listrik: { Air: 2, Daun: 0.5, Listrik: 0.5, Naga: 0.5 },
+        Batu: { Api: 2, Listrik: 1.5, Air: 0.5, Daun: 0.5 },
+        Bayangan: { Bayangan: 2, Daun: 1.5 },
+        Naga: { Naga: 2, Api: 1.5, Air: 1.5 }
+    },
+    SPECIES: {
+        FLARBY: {
+            id: 'FLARBY', name: 'Flarby', type: 'Api', icon: '🦊', color: '#f97316',
+            hp: 46, atk: 16, def: 8, desc: 'Rubah api lincah dengan ekor menyala terang.',
+            moves: [
+                { name: 'Cakar Cepat', type: 'Batu', power: 12, kind: 'atk' },
+                { name: 'Bola Bara', type: 'Api', power: 18, kind: 'atk' },
+                { name: 'Semburan Api', type: 'Api', power: 26, kind: 'atk' },
+                { name: 'Fokus Api', type: 'Api', power: 0, kind: 'buff' }
+            ]
+        },
+        AQUAFIN: {
+            id: 'AQUAFIN', name: 'Aquafin', type: 'Air', icon: '🦎', color: '#38bdf8',
+            hp: 52, atk: 14, def: 10, desc: 'Axolotl biru bersirip yang menguasai arus air.',
+            moves: [
+                { name: 'Hantam Sirip', type: 'Batu', power: 12, kind: 'atk' },
+                { name: 'Pistol Air', type: 'Air', power: 18, kind: 'atk' },
+                { name: 'Ombak Kristal', type: 'Air', power: 25, kind: 'atk' },
+                { name: 'Embun Pulih', type: 'Air', power: 0, kind: 'heal' }
+            ]
+        },
+        LEAFY: {
+            id: 'LEAFY', name: 'Leafy', type: 'Daun', icon: '🌿', color: '#4ade80',
+            hp: 48, atk: 15, def: 9, desc: 'Makhluk tunas hutan bertelinga daun lebar.',
+            moves: [
+                { name: 'Seruduk', type: 'Batu', power: 12, kind: 'atk' },
+                { name: 'Daun Silet', type: 'Daun', power: 18, kind: 'atk' },
+                { name: 'Badai Daun', type: 'Daun', power: 25, kind: 'atk' },
+                { name: 'Sintesis', type: 'Daun', power: 0, kind: 'heal' }
+            ]
+        },
+        SPARKIT: {
+            id: 'SPARKIT', name: 'Sparkit', type: 'Listrik', icon: '⚡', color: '#facc15',
+            hp: 44, atk: 18, def: 7, desc: 'Lynx kuning berekor petir yang sangat cepat.',
+            moves: [
+                { name: 'Gigit Kilat', type: 'Batu', power: 13, kind: 'atk' },
+                { name: 'Kejut Listrik', type: 'Listrik', power: 19, kind: 'atk' },
+                { name: 'Halilintar', type: 'Listrik', power: 27, kind: 'atk' },
+                { name: 'Isi Daya', type: 'Listrik', power: 0, kind: 'buff' }
+            ]
+        },
+        PEBBLOR: {
+            id: 'PEBBLOR', name: 'Pebblor', type: 'Batu', icon: '🪨', color: '#94a3b8',
+            hp: 60, atk: 16, def: 14, desc: 'Golem batu dengan inti kristal bercahaya.',
+            moves: [
+                { name: 'Tinju Batu', type: 'Batu', power: 15, kind: 'atk' },
+                { name: 'Longsoran', type: 'Batu', power: 22, kind: 'atk' },
+                { name: 'Gempa Voxel', type: 'Batu', power: 28, kind: 'atk' },
+                { name: 'Perisai Batu', type: 'Batu', power: 0, kind: 'buff' }
+            ]
+        },
+        FLUTTAR: {
+            id: 'FLUTTAR', name: 'Fluttar', type: 'Daun', icon: '🦋', color: '#c084fc',
+            hp: 45, atk: 15, def: 8, desc: 'Kupu-kupu pixel bersayap lebar yang menari di angin.',
+            moves: [
+                { name: 'Angin Ribut', type: 'Daun', power: 14, kind: 'atk' },
+                { name: 'Serbuk Daun', type: 'Daun', power: 20, kind: 'atk' },
+                { name: 'Topan Sayap', type: 'Daun', power: 26, kind: 'atk' },
+                { name: 'Angin Pulih', type: 'Daun', power: 0, kind: 'heal' }
+            ]
+        },
+        GLOOMIX: {
+            id: 'GLOOMIX', name: 'Gloomix', type: 'Bayangan', icon: '👻', color: '#9333ea',
+            hp: 48, atk: 19, def: 8, desc: 'Hantu ungu melayang dengan mata neon & orb berputar.',
+            moves: [
+                { name: 'Cakar Bayang', type: 'Bayangan', power: 15, kind: 'atk' },
+                { name: 'Bola Gelap', type: 'Bayangan', power: 22, kind: 'atk' },
+                { name: 'Mimpi Buruk', type: 'Bayangan', power: 28, kind: 'atk' },
+                { name: 'Aura Gelap', type: 'Bayangan', power: 0, kind: 'buff' }
+            ]
+        },
+        GLACIBUN: {
+            id: 'GLACIBUN', name: 'Glacibun', type: 'Air', icon: '❄️', color: '#7dd3fc',
+            hp: 50, atk: 17, def: 10, desc: 'Kelinci kristal es biru muda dari Danau Kristal.',
+            moves: [
+                { name: 'Lompat Es', type: 'Air', power: 14, kind: 'atk' },
+                { name: 'Tombak Es', type: 'Air', power: 21, kind: 'atk' },
+                { name: 'Badai Salju', type: 'Air', power: 28, kind: 'atk' },
+                { name: 'Kristal Pulih', type: 'Air', power: 0, kind: 'heal' }
+            ]
+        },
+        VOLCRAX: {
+            id: 'VOLCRAX', name: 'Volcrax', type: 'Api', icon: '🌋', color: '#dc2626',
+            hp: 58, atk: 20, def: 12, desc: 'Dino mini berlapis batu magma yang membara.',
+            moves: [
+                { name: 'Hantam Magma', type: 'Batu', power: 16, kind: 'atk' },
+                { name: 'Erupsi Mini', type: 'Api', power: 24, kind: 'atk' },
+                { name: 'Meteor Lava', type: 'Api', power: 30, kind: 'atk' },
+                { name: 'Bara Membara', type: 'Api', power: 0, kind: 'buff' }
+            ]
+        },
+        DRAGOREX: {
+            id: 'DRAGOREX', name: 'Dragorex', type: 'Naga', icon: '🐉', color: '#f59e0b',
+            hp: 70, atk: 23, def: 13, desc: 'Naga pixel merah-emas bersayap megah, penguasa langit.',
+            moves: [
+                { name: 'Cakar Naga', type: 'Naga', power: 18, kind: 'atk' },
+                { name: 'Napas Emas', type: 'Api', power: 25, kind: 'atk' },
+                { name: 'Amukan Naga', type: 'Naga', power: 34, kind: 'atk' },
+                { name: 'Auman Raja', type: 'Naga', power: 0, kind: 'buff' }
+            ]
+        }
+    },
+    getEff(atkType, defType) {
+        return (this.TYPE_CHART[atkType] && this.TYPE_CHART[atkType][defType] !== undefined)
+            ? this.TYPE_CHART[atkType][defType] : 1;
+    },
+    createMon(id, level) {
+        const sp = this.SPECIES[id];
+        const maxHp = Math.floor(sp.hp + (level - 1) * 7.5);
+        return {
+            uid: Math.random().toString(36).slice(2, 9),
+            id, name: sp.name, type: sp.type, level,
+            hp: maxHp, maxHp,
+            atk: Math.floor(sp.atk + (level - 1) * 2.5),
+            def: Math.floor(sp.def + (level - 1) * 1.5),
+            exp: 0, maxExp: level * 30
+        };
+    }
+};
+
+/* ============================================================================
+   MODUL 2: PIXEL TEXTURE FACTORY (Prosedural 16x16 NearestFilter)
+============================================================================ */
+const PixelTextureFactory = {
+    cache: {},
+    make(name, drawFn) {
+        if (this.cache[name]) return this.cache[name];
+        const c = document.createElement('canvas');
+        c.width = 16; c.height = 16;
+        const ctx = c.getContext('2d');
+        drawFn(ctx);
+        const tex = new THREE.CanvasTexture(c);
+        tex.magFilter = THREE.NearestFilter;
+        tex.minFilter = THREE.NearestFilter;
+        tex.generateMipmaps = false;
+        this.cache[name] = tex;
+        return tex;
+    },
+    initAll() {
+        this.make('grass', ctx => {
+            ctx.fillStyle = '#4ea854'; ctx.fillRect(0, 0, 16, 16);
+            const dots = [[2,3,'#3f8f45'],[10,5,'#64c26a'],[6,11,'#3f8f45'],[13,12,'#64c26a'],[3,14,'#3f8f45']];
+            dots.forEach(([x,y,col]) => { ctx.fillStyle = col; ctx.fillRect(x, y, 2, 2); });
+        });
+        this.make('path', ctx => {
+            ctx.fillStyle = '#c9a675'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#b38d5b'; ctx.fillRect(2, 2, 4, 3); ctx.fillRect(9, 9, 5, 4);
+            ctx.fillStyle = '#dec092'; ctx.fillRect(10, 3, 3, 2); ctx.fillRect(3, 11, 3, 2);
+        });
+        this.make('water', ctx => {
+            ctx.fillStyle = '#2563eb'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#60a5fa'; ctx.fillRect(2, 4, 6, 2); ctx.fillRect(8, 11, 6, 2);
+            ctx.fillStyle = '#93c5fd'; ctx.fillRect(4, 4, 2, 1); ctx.fillRect(10, 11, 2, 1);
+        });
+        this.make('wood', ctx => {
+            ctx.fillStyle = '#8b5a2b'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#6e451f';
+            for (let y = 0; y < 16; y += 4) ctx.fillRect(0, y, 16, 1);
+            ctx.fillStyle = '#a46d38'; ctx.fillRect(3, 1, 6, 2); ctx.fillRect(8, 9, 5, 2);
+        });
+        this.make('wall', ctx => {
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, 13, 16, 3);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, 0, 16, 1); ctx.fillRect(0, 7, 16, 1);
+        });
+        this.make('roofRed', ctx => {
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#b91c1c'; for (let y = 3; y < 16; y += 4) ctx.fillRect(0, y, 16, 1);
+            ctx.fillStyle = '#f87171'; for (let y = 0; y < 16; y += 4) ctx.fillRect(2, y, 4, 1);
+        });
+        this.make('roofBlue', ctx => {
+            ctx.fillStyle = '#2563eb'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#1d4ed8'; for (let y = 3; y < 16; y += 4) ctx.fillRect(0, y, 16, 1);
+            ctx.fillStyle = '#60a5fa'; for (let y = 0; y < 16; y += 4) ctx.fillRect(2, y, 4, 1);
+        });
+        this.make('roofPink', ctx => {
+            ctx.fillStyle = '#ec4899'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#be185d'; for (let y = 3; y < 16; y += 4) ctx.fillRect(0, y, 16, 1);
+            ctx.fillStyle = '#f9a8d4'; for (let y = 0; y < 16; y += 4) ctx.fillRect(2, y, 4, 1);
+        });
+        this.make('roofYellow', ctx => {
+            ctx.fillStyle = '#d97706'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#b45309'; for (let y = 3; y < 16; y += 4) ctx.fillRect(0, y, 16, 1);
+            ctx.fillStyle = '#fde047'; for (let y = 0; y < 16; y += 4) ctx.fillRect(2, y, 4, 1);
+        });
+        this.make('leaves', ctx => {
+            ctx.fillStyle = '#166534'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(2, 2, 4, 4); ctx.fillRect(10, 6, 4, 4); ctx.fillRect(4, 11, 4, 3);
+            ctx.fillStyle = '#14532d'; ctx.fillRect(8, 1, 3, 3); ctx.fillRect(1, 9, 3, 3);
+        });
+        this.make('tallGrass', ctx => {
+            ctx.clearRect(0, 0, 16, 16);
+            const blades = [[2,5,3,11,'#15803d'],[6,2,4,14,'#22c55e'],[11,4,3,12,'#16a34a'],[4,8,2,8,'#4ade80']];
+            blades.forEach(([x,y,w,h,c]) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); });
+        });
+        this.make('arena', ctx => {
+            ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#475569'; ctx.fillRect(1, 1, 14, 14);
+            ctx.fillStyle = '#64748b'; ctx.fillRect(2, 2, 5, 5); ctx.fillRect(9, 9, 5, 5);
+        });
+    }
+};
+
+/* ============================================================================
+   MODUL 3: VOXEL MODEL BUILDER (Reuse Geometry & Material, 10 Monster + NPC)
+============================================================================ */
+const VoxelModelBuilder = {
+    unitBox: new THREE.BoxGeometry(1, 1, 1),
+    matCache: {},
+    mat(color, emissive = 0x000000, intensity = 0) {
+        const key = `${color}_${emissive}_${intensity}`;
+        if (!this.matCache[key]) {
+            this.matCache[key] = new THREE.MeshStandardMaterial({
+                color, roughness: 0.75, metalness: 0.08,
+                emissive, emissiveIntensity: intensity
+            });
+        }
+        return this.matCache[key];
+    },
+    box(parent, w, h, d, x, y, z, color, emissive = 0x000000, ei = 0) {
+        const m = new THREE.Mesh(this.unitBox, this.mat(color, emissive, ei));
+        m.scale.set(w, h, d);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        parent.add(m);
+        return m;
+    },
+    buildHuman({ shirt, pants, hat, skin = 0xfed7aa, isNpc = false, markerColor = 0xfacc15 }) {
+        const root = new THREE.Group();
+        const body = new THREE.Group();
+        root.add(body);
+
+        // Badan
+        this.box(body, 0.72, 0.78, 0.42, 0, 0.95, 0, shirt);
+        // Kepala
+        const head = new THREE.Group();
+        head.position.set(0, 1.56, 0);
+        this.box(head, 0.62, 0.58, 0.58, 0, 0, 0, skin);
+        // Topi/Rambut
+        this.box(head, 0.68, 0.24, 0.66, 0, 0.28, 0, hat);
+        this.box(head, 0.54, 0.1, 0.22, 0, 0.18, 0.36, hat);
+        // Mata pixel
+        this.box(head, 0.1, 0.12, 0.05, -0.15, 0.02, 0.29, 0x111827);
+        this.box(head, 0.1, 0.12, 0.05, 0.15, 0.02, 0.29, 0x111827);
+        body.add(head);
+
+        // Tangan kiri & kanan
+        const leftArm = new THREE.Group(); leftArm.position.set(-0.48, 1.25, 0);
+        this.box(leftArm, 0.24, 0.65, 0.24, 0, -0.25, 0, shirt);
+        this.box(leftArm, 0.22, 0.16, 0.22, 0, -0.58, 0, skin);
+        body.add(leftArm);
+
+        const rightArm = new THREE.Group(); rightArm.position.set(0.48, 1.25, 0);
+        this.box(rightArm, 0.24, 0.65, 0.24, 0, -0.25, 0, shirt);
+        this.box(rightArm, 0.22, 0.16, 0.22, 0, -0.58, 0, skin);
+        body.add(rightArm);
+
+        // Kaki kiri & kanan
+        const leftLeg = new THREE.Group(); leftLeg.position.set(-0.2, 0.56, 0);
+        this.box(leftLeg, 0.26, 0.56, 0.28, 0, -0.28, 0, pants);
+        body.add(leftLeg);
+
+        const rightLeg = new THREE.Group(); rightLeg.position.set(0.2, 0.56, 0);
+        this.box(rightLeg, 0.26, 0.56, 0.28, 0, -0.28, 0, pants);
+        body.add(rightLeg);
+
+        let marker = null;
+        if (isNpc) {
+            marker = this.box(root, 0.26, 0.26, 0.26, 0, 2.45, 0, markerColor, markerColor, 0.5);
+        }
+        root.userData = { body, leftArm, rightArm, leftLeg, rightLeg, marker };
+        return root;
+    },
+    buildPixelMon(id) {
+        const root = new THREE.Group();
+        const body = new THREE.Group();
+        root.add(body);
+        const parts = { body };
+
+        if (id === 'FLARBY') {
+            // Rubah api ekor menyala
+            this.box(body, 0.9, 0.65, 1.1, 0, 0.55, 0, 0xf97316);
+            this.box(body, 0.72, 0.4, 0.75, 0, 0.5, 0.15, 0xfef08a);
+            this.box(body, 0.78, 0.68, 0.72, 0, 1.05, 0.45, 0xf97316);
+            this.box(body, 0.2, 0.38, 0.18, -0.28, 1.5, 0.42, 0xea580c);
+            this.box(body, 0.2, 0.38, 0.18, 0.28, 1.5, 0.42, 0xea580c);
+            this.box(body, 0.12, 0.14, 0.06, -0.2, 1.1, 0.82, 0x111827);
+            this.box(body, 0.12, 0.14, 0.06, 0.2, 1.1, 0.82, 0x111827);
+            [[-0.3,0.35],[0.3,0.35],[-0.3,-0.35],[0.3,-0.35]].forEach(([x,z]) => this.box(body, 0.22, 0.35, 0.22, x, 0.18, z, 0x9a3412));
+            const tail = new THREE.Group(); tail.position.set(0, 0.65, -0.58);
+            this.box(tail, 0.32, 0.32, 0.48, 0, 0.15, -0.2, 0xef4444, 0xef4444, 0.4);
+            this.box(tail, 0.26, 0.38, 0.26, 0, 0.42, -0.4, 0xfacc15, 0xfacc15, 0.8);
+            body.add(tail); parts.tail = tail;
+        } else if (id === 'AQUAFIN') {
+            // Axolotl/kura-kura biru bersirip
+            this.box(body, 1.0, 0.68, 1.0, 0, 0.52, 0, 0x0284c7);
+            this.box(body, 0.82, 0.45, 0.85, 0, 0.42, 0.12, 0xe0f2fe);
+            this.box(body, 0.85, 0.62, 0.72, 0, 0.95, 0.38, 0x38bdf8);
+            // Sirip samping kepala
+            this.box(body, 0.28, 0.14, 0.12, -0.54, 1.05, 0.35, 0xf472b6);
+            this.box(body, 0.28, 0.14, 0.12, 0.54, 1.05, 0.35, 0xf472b6);
+            this.box(body, 0.12, 0.14, 0.06, -0.22, 0.98, 0.75, 0x0f172a);
+            this.box(body, 0.12, 0.14, 0.06, 0.22, 0.98, 0.75, 0x0f172a);
+            [[-0.35,0.3],[0.35,0.3],[-0.35,-0.3],[0.35,-0.3]].forEach(([x,z]) => this.box(body, 0.24, 0.28, 0.24, x, 0.14, z, 0x0369a1));
+            const tail = new THREE.Group(); tail.position.set(0, 0.55, -0.52);
+            this.box(tail, 0.2, 0.48, 0.55, 0, 0.1, -0.25, 0x7dd3fc);
+            body.add(tail); parts.tail = tail;
+        } else if (id === 'LEAFY') {
+            // Makhluk tunas bertelinga daun besar
+            this.box(body, 0.95, 0.82, 0.95, 0, 0.55, 0, 0x4ade80);
+            this.box(body, 0.14, 0.14, 0.06, -0.22, 0.65, 0.48, 0x14532d);
+            this.box(body, 0.14, 0.14, 0.06, 0.22, 0.65, 0.48, 0x14532d);
+            [[-0.3,0.28],[0.3,0.28],[-0.3,-0.28],[0.3,-0.28]].forEach(([x,z]) => this.box(body, 0.22, 0.24, 0.22, x, 0.12, z, 0x15803d));
+            const leftWing = new THREE.Group(); leftWing.position.set(-0.35, 1.0, 0);
+            this.box(leftWing, 0.55, 0.14, 0.35, -0.25, 0.18, 0, 0x22c55e);
+            body.add(leftWing); parts.leftWing = leftWing;
+            const rightWing = new THREE.Group(); rightWing.position.set(0.35, 1.0, 0);
+            this.box(rightWing, 0.55, 0.14, 0.35, 0.25, 0.18, 0, 0x22c55e);
+            body.add(rightWing); parts.rightWing = rightWing;
+            this.box(body, 0.16, 0.32, 0.16, 0, 1.12, 0, 0x16a34a);
+        } else if (id === 'SPARKIT') {
+            // Lynx kuning berekor petir
+            this.box(body, 0.8, 0.72, 0.85, 0, 0.52, 0, 0xfacc15);
+            this.box(body, 0.76, 0.64, 0.7, 0, 1.05, 0.25, 0xfacc15);
+            this.box(body, 0.16, 0.42, 0.16, -0.28, 1.52, 0.22, 0x111827);
+            this.box(body, 0.16, 0.42, 0.16, 0.28, 1.52, 0.22, 0x111827);
+            this.box(body, 0.12, 0.12, 0.06, -0.2, 1.08, 0.61, 0x111827);
+            this.box(body, 0.12, 0.12, 0.06, 0.2, 1.08, 0.61, 0x111827);
+            this.box(body, 0.14, 0.12, 0.06, -0.32, 0.94, 0.6, 0xef4444, 0xef4444, 0.4);
+            this.box(body, 0.14, 0.12, 0.06, 0.32, 0.94, 0.6, 0xef4444, 0xef4444, 0.4);
+            const tail = new THREE.Group(); tail.position.set(0, 0.6, -0.45);
+            this.box(tail, 0.14, 0.45, 0.22, 0, 0.2, -0.15, 0xeab308, 0xfacc15, 0.5);
+            this.box(tail, 0.14, 0.45, 0.28, 0, 0.55, -0.32, 0xfef08a, 0xfacc15, 0.8);
+            body.add(tail); parts.tail = tail;
+        } else if (id === 'PEBBLOR') {
+            // Golem batu dengan inti kristal bercahaya
+            this.box(body, 1.25, 1.05, 1.05, 0, 0.78, 0, 0x64748b);
+            this.box(body, 0.42, 0.42, 0.18, 0, 0.78, 0.52, 0x38bdf8, 0x38bdf8, 0.9);
+            this.box(body, 0.16, 0.12, 0.08, -0.28, 1.08, 0.52, 0xfacc15, 0xfacc15, 0.8);
+            this.box(body, 0.16, 0.12, 0.08, 0.28, 1.08, 0.52, 0xfacc15, 0xfacc15, 0.8);
+            this.box(body, 0.38, 0.75, 0.38, -0.82, 0.68, 0.1, 0x475569);
+            this.box(body, 0.38, 0.75, 0.38, 0.82, 0.68, 0.1, 0x475569);
+            this.box(body, 0.36, 0.32, 0.42, -0.35, 0.16, 0, 0x334155);
+            this.box(body, 0.36, 0.32, 0.42, 0.35, 0.16, 0, 0x334155);
+        } else if (id === 'FLUTTAR') {
+            // Kupu-kupu pixel bersayap lebar mengepak
+            this.box(body, 0.42, 0.9, 0.42, 0, 0.95, 0, 0x581c87);
+            this.box(body, 0.1, 0.1, 0.06, -0.1, 1.15, 0.22, 0xfacc15, 0xfacc15, 0.6);
+            this.box(body, 0.1, 0.1, 0.06, 0.1, 1.15, 0.22, 0xfacc15, 0xfacc15, 0.6);
+            const leftWing = new THREE.Group(); leftWing.position.set(-0.22, 1.05, 0);
+            this.box(leftWing, 0.95, 0.78, 0.08, -0.48, 0.12, 0, 0xc084fc);
+            this.box(leftWing, 0.36, 0.32, 0.1, -0.52, 0.18, 0, 0xfef08a);
+            body.add(leftWing); parts.leftWing = leftWing;
+            const rightWing = new THREE.Group(); rightWing.position.set(0.22, 1.05, 0);
+            this.box(rightWing, 0.95, 0.78, 0.08, 0.48, 0.12, 0, 0xc084fc);
+            this.box(rightWing, 0.36, 0.32, 0.1, 0.52, 0.18, 0, 0xfef08a);
+            body.add(rightWing); parts.rightWing = rightWing;
+            parts.hover = true;
+        } else if (id === 'GLOOMIX') {
+            // Hantu ungu melayang dengan mata neon & orb berputar
+            this.box(body, 0.95, 0.95, 0.95, 0, 1.0, 0, 0x4c1d95);
+            this.box(body, 0.2, 0.14, 0.08, -0.22, 1.08, 0.48, 0xfef08a, 0xfacc15, 1.0);
+            this.box(body, 0.2, 0.14, 0.08, 0.22, 1.08, 0.48, 0xfef08a, 0xfacc15, 1.0);
+            const orbRing = new THREE.Group(); orbRing.position.set(0, 1.0, 0);
+            this.box(orbRing, 0.22, 0.22, 0.22, 0.95, 0, 0, 0xc084fc, 0xa855f7, 0.9);
+            this.box(orbRing, 0.22, 0.22, 0.22, -0.95, 0, 0, 0xc084fc, 0xa855f7, 0.9);
+            body.add(orbRing); parts.orbRing = orbRing;
+            parts.hover = true;
+        } else if (id === 'GLACIBUN') {
+            // Kelinci kristal es biru muda
+            this.box(body, 0.85, 0.78, 0.85, 0, 0.52, 0, 0xbae6fd);
+            this.box(body, 0.72, 0.62, 0.68, 0, 1.08, 0.2, 0xe0f2fe);
+            this.box(body, 0.18, 0.62, 0.18, -0.22, 1.62, 0.15, 0x38bdf8, 0x38bdf8, 0.3);
+            this.box(body, 0.18, 0.62, 0.18, 0.22, 1.62, 0.15, 0x38bdf8, 0x38bdf8, 0.3);
+            this.box(body, 0.12, 0.12, 0.06, -0.18, 1.1, 0.55, 0x0284c7);
+            this.box(body, 0.12, 0.12, 0.06, 0.18, 1.1, 0.55, 0x0284c7);
+            const tail = new THREE.Group(); tail.position.set(0, 0.45, -0.45);
+            this.box(tail, 0.28, 0.28, 0.28, 0, 0, -0.12, 0xffffff, 0x7dd3fc, 0.5);
+            body.add(tail); parts.tail = tail;
+        } else if (id === 'VOLCRAX') {
+            // Dino mini berlapis magma
+            this.box(body, 1.05, 0.85, 1.15, 0, 0.65, 0, 0x44403c);
+            this.box(body, 0.65, 0.35, 0.85, 0, 1.12, -0.05, 0xef4444, 0xf97316, 0.8);
+            this.box(body, 0.78, 0.68, 0.82, 0, 1.15, 0.55, 0x57534e);
+            this.box(body, 0.14, 0.12, 0.08, -0.22, 1.22, 0.96, 0xfacc15, 0xfacc15, 0.9);
+            this.box(body, 0.14, 0.12, 0.08, 0.22, 1.22, 0.96, 0xfacc15, 0xfacc15, 0.9);
+            const tail = new THREE.Group(); tail.position.set(0, 0.55, -0.6);
+            this.box(tail, 0.34, 0.34, 0.65, 0, 0.05, -0.3, 0x44403c);
+            body.add(tail); parts.tail = tail;
+        } else {
+            // DRAGOREX: Naga pixel merah-emas bersayap megah
+            this.box(body, 1.15, 1.15, 1.2, 0, 0.88, 0, 0xb91c1c);
+            this.box(body, 0.78, 0.85, 0.3, 0, 0.85, 0.52, 0xfacc15);
+            this.box(body, 0.88, 0.75, 0.95, 0, 1.65, 0.35, 0xdc2626);
+            this.box(body, 0.16, 0.42, 0.16, -0.3, 2.15, 0.25, 0xfacc15, 0xfacc15, 0.4);
+            this.box(body, 0.16, 0.42, 0.16, 0.3, 2.15, 0.25, 0xfacc15, 0xfacc15, 0.4);
+            this.box(body, 0.16, 0.14, 0.08, -0.24, 1.72, 0.84, 0xfef08a, 0xfacc15, 1.0);
+            this.box(body, 0.16, 0.14, 0.08, 0.24, 1.72, 0.84, 0xfef08a, 0xfacc15, 1.0);
+            const leftWing = new THREE.Group(); leftWing.position.set(-0.58, 1.25, -0.15);
+            this.box(leftWing, 1.25, 0.82, 0.12, -0.62, 0.2, 0, 0x991b1b);
+            this.box(leftWing, 1.1, 0.18, 0.16, -0.55, 0.58, 0, 0xfacc15);
+            body.add(leftWing); parts.leftWing = leftWing;
+            const rightWing = new THREE.Group(); rightWing.position.set(0.58, 1.25, -0.15);
+            this.box(rightWing, 1.25, 0.82, 0.12, 0.62, 0.2, 0, 0x991b1b);
+            this.box(rightWing, 1.1, 0.18, 0.16, 0.55, 0.58, 0, 0xfacc15);
+            body.add(rightWing); parts.rightWing = rightWing;
+            const tail = new THREE.Group(); tail.position.set(0, 0.55, -0.65);
+            this.box(tail, 0.32, 0.32, 0.9, 0, 0, -0.45, 0xb91c1c);
+            body.add(tail); parts.tail = tail;
+        }
+        root.userData = { parts, id };
+        return root;
+    },
+    animateMon(model, t) {
+        if (!model || !model.userData || !model.userData.parts) return;
+        const p = model.userData.parts;
+        const hoverBase = p.hover ? 0.25 : 0;
+        p.body.position.y = hoverBase + Math.sin(t * 4) * 0.08;
+        p.body.scale.y = 1 + Math.sin(t * 4) * 0.03;
+        if (p.tail) p.tail.rotation.y = Math.sin(t * 7) * 0.35;
+        if (p.leftWing) p.leftWing.rotation.z = Math.sin(t * 9) * 0.42;
+        if (p.rightWing) p.rightWing.rotation.z = -Math.sin(t * 9) * 0.42;
+        if (p.orbRing) p.orbRing.rotation.y = t * 2.4;
+    },
+    buildPixelBall(isMega = false) {
+        const g = new THREE.Group();
+        const topColor = isMega ? 0x2563eb : 0xef4444;
+        this.box(g, 0.52, 0.24, 0.52, 0, 0.14, 0, topColor);
+        this.box(g, 0.54, 0.08, 0.54, 0, 0, 0, 0x111827);
+        this.box(g, 0.52, 0.24, 0.52, 0, -0.14, 0, 0xffffff);
+        this.box(g, 0.16, 0.16, 0.12, 0, 0, 0.24, 0xffffff, 0xfacc15, 0.4);
+        return g;
+    }
+};
+
+/* ============================================================================
+   MODUL 4: AUDIO 8-BIT (SFX + BGM Chiptune Lembut Web Audio API)
+============================================================================ */
 const Audio8Bit = {
     ctx: null,
     enabled: true,
+    bgmTimer: null,
+    bgmStep: 0,
     init() {
         if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -670,7 +919,7 @@ const Audio8Bit = {
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
     },
-    tone(freq, dur, type = 'square', vol = 0.08, delay = 0) {
+    tone(freq, dur, type = 'square', vol = 0.06, delay = 0) {
         if (!this.enabled) return;
         try {
             this.init();
@@ -678,1698 +927,1353 @@ const Audio8Bit = {
             const t = this.ctx.currentTime + delay;
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, t);
+            osc.type = type; osc.frequency.setValueAtTime(freq, t);
             g.gain.setValueAtTime(vol, t);
             g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-            osc.connect(g);
-            g.connect(this.ctx.destination);
-            osc.start(t);
-            osc.stop(t + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + dur);
         } catch (e) {}
+    },
+    startBGM() {
+        if (this.bgmTimer) return;
+        const notes = [261.6, 329.6, 392.0, 523.2, 392.0, 329.6, 293.6, 349.2];
+        this.bgmTimer = setInterval(() => {
+            if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+            const f = notes[this.bgmStep % notes.length];
+            this.tone(f, 0.22, 'triangle', 0.025);
+            this.bgmStep++;
+        }, 420);
     },
     play(sfx) {
         if (!this.enabled) return;
-        if (sfx === 'step') this.tone(180, 0.035, 'triangle', 0.04);
-        else if (sfx === 'blip') this.tone(660, 0.06, 'square', 0.06);
-        else if (sfx === 'encounter') {
-            [440, 554, 659, 880, 659, 880].forEach((f, i) => this.tone(f, 0.08, 'square', 0.09, i * 0.07));
-        } else if (sfx === 'hit') {
-            this.tone(220, 0.08, 'sawtooth', 0.12, 0);
-            this.tone(110, 0.12, 'sawtooth', 0.12, 0.06);
-        } else if (sfx === 'super') {
-            this.tone(523, 0.07, 'square', 0.11, 0);
-            this.tone(784, 0.07, 'square', 0.11, 0.06);
-            this.tone(1046, 0.15, 'square', 0.11, 0.12);
-        } else if (sfx === 'throw') {
-            this.tone(320, 0.07, 'triangle', 0.09, 0);
-            this.tone(540, 0.1, 'triangle', 0.09, 0.06);
-        } else if (sfx === 'wobble') {
-            this.tone(260, 0.08, 'sine', 0.09, 0);
-            this.tone(340, 0.08, 'sine', 0.09, 0.09);
-        } else if (sfx === 'catch') {
-            [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.14, 'square', 0.1, i * 0.11));
-        } else if (sfx === 'heal') {
-            [440, 554, 659, 880].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.1, i * 0.1));
-        } else if (sfx === 'levelup') {
-            [523, 587, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.12, 'square', 0.1, i * 0.09));
-        }
+        this.init();
+        if (sfx === 'step') this.tone(170, 0.04, 'triangle', 0.03);
+        else if (sfx === 'blip') this.tone(680, 0.06, 'square', 0.05);
+        else if (sfx === 'encounter') [440, 554, 659, 880].forEach((f, i) => this.tone(f, 0.08, 'square', 0.08, i * 0.07));
+        else if (sfx === 'hit') { this.tone(200, 0.09, 'sawtooth', 0.1); this.tone(110, 0.12, 'sawtooth', 0.1, 0.06); }
+        else if (sfx === 'super') [523, 784, 1046].forEach((f, i) => this.tone(f, 0.09, 'square', 0.09, i * 0.06));
+        else if (sfx === 'heal' || sfx === 'buff') [440, 554, 659, 880].forEach((f, i) => this.tone(f, 0.11, 'triangle', 0.08, i * 0.08));
+        else if (sfx === 'throw') { this.tone(320, 0.08, 'triangle', 0.08); this.tone(560, 0.1, 'triangle', 0.08, 0.06); }
+        else if (sfx === 'wobble') { this.tone(250, 0.08, 'sine', 0.08); this.tone(330, 0.08, 'sine', 0.08, 0.08); }
+        else if (sfx === 'catch' || sfx === 'levelup') [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.14, 'square', 0.09, i * 0.1));
     }
 };
 
-// --- 2. PALET WARNA & SPRITE PIXEL ART 16x16 (BUATAN TANGAN) ---
-const PAL = {
-    '.': null,
-    'k': '#14141c', // Garis luar hitam/gelap
-    'w': '#ffffff', // Putih
-    'e': '#e2e8f0', // Abu terang
-    'g': '#94a3b8', // Abu sedang
-    'd': '#475569', // Abu gelap
-    'r': '#ef4444', // Merah
-    'R': '#991b1b', // Merah tua
-    'o': '#f97316', // Oranye
-    'y': '#facc15', // Kuning
-    'Y': '#ca8a04', // Kuning tua/emas
-    'l': '#4ade80', // Hijau muda
-    'L': '#16a34a', // Hijau sedang
-    'G': '#14532d', // Hijau tua
-    'c': '#38bdf8', // Biru muda/cyan
-    'b': '#2563eb', // Biru
-    'B': '#1e3a8a', // Biru tua
-    'p': '#c084fc', // Ungu muda
-    'P': '#7e22ce', // Ungu tua
-    'v': '#3b0764', // Ungu sangat gelap
-    'n': '#a16207', // Cokelat
-    'N': '#713f12', // Cokelat tua
-    's': '#fed7aa', // Kulit terang
-    'm': '#f472b6'  // Merah muda
-};
-
-// Helper: Render matriks 16x16 ke konteks canvas
-function drawPixelMatrix(ctx, matrix, x, y, scale = 1, flipX = false) {
-    for (let row = 0; row < matrix.length; row++) {
-        const line = matrix[row];
-        for (let col = 0; col < line.length; col++) {
-            const ch = line[col];
-            const color = PAL[ch];
-            if (!color) continue;
-            ctx.fillStyle = color;
-            const drawCol = flipX ? (line.length - 1 - col) : col;
-            ctx.fillRect(Math.floor(x + drawCol * scale), Math.floor(y + row * scale), Math.ceil(scale), Math.ceil(scale));
-        }
-    }
-}
-
-// 8 SPESIES PIXELMON (Matriks 16x16)
-const MON_SPRITES = {
-    // 1. FLARBY (Api - Kadal api oranye-merah dengan ekor berapi)
-    FLARBY: [
-        '................',
-        '.....kkkk.......',
-        '....koooook.....',
-        '...koooooook....',
-        '...kowkooky.....',
-        '...kookooook..y.',
-        '....koooook..oy.',
-        '....kyyyook.roy.',
-        '...koyyyoookrk..',
-        '...koyyyoook....',
-        '....koooook.....',
-        '....kookook.....',
-        '....kRk.kRk.....',
-        '...kkk...kkk....',
-        '................',
-        '................'
-    ],
-    // 2. AQUAFIN (Air - Makhluk air biru muda dengan sirip & ekor air)
-    AQUAFIN: [
-        '................',
-        '......kk........',
-        '.....kcck.......',
-        '....kcccck......',
-        '...kcccccck.....',
-        '..kckwccwkck....',
-        '..kcccccccck.kk.',
-        '...kcwwwwck.kcck',
-        '..kbcwwwwcbkcck.',
-        '..kbccccccbkk...',
-        '...kbbbbbbk.....',
-        '....kbbkbbk.....',
-        '...kcck.kcck....',
-        '...kkk...kkk....',
-        '................',
-        '................'
-    ],
-    // 3. LEAFY (Daun - Makhluk hijau dengan tunas daun di kepala)
-    LEAFY: [
-        '......kk.kk.....',
-        '.....kllkllk....',
-        '....klLlkllk....',
-        '......kLk.......',
-        '....kkLLkkk.....',
-        '...klllllllk....',
-        '..kllrkllrkllk..',
-        '..kllllllllllk..',
-        '..klLllllllLlk..',
-        '...kLLLLLLLLk...',
-        '...kLllLLllLk...',
-        '....kLLkLLk.....',
-        '...kGGk.kGGk....',
-        '...kkk...kkk....',
-        '................',
-        '................'
-    ],
-    // 4. SPARKIT (Listrik - Tupai kuning dengan pipi merah & ekor petir)
-    SPARKIT: [
-        '...kk......kk...',
-        '...kRk....kRk...',
-        '...kyk....kyk...',
-        '....kkyyyyk..kk.',
-        '...kyyyyyyykkyk.',
-        '..kyykwyywkyyk..',
-        '..kyrryyyyrryk..',
-        '...kyyyyyyyyk...',
-        '...kyyYyyYyyk...',
-        '..kyyyyyyyyyyk..',
-        '...kYYYYYYYYk...',
-        '....kyyk.kyyk...',
-        '...kYYk...kYYk..',
-        '...kkk.....kkk..',
-        '................',
-        '................'
-    ],
-    // 5. PEBBLOR (Batu - Golem batu abu-cokelat dengan mata menyala)
-    PEBBLOR: [
-        '................',
-        '....kkkkkkk.....',
-        '...kggggggdk....',
-        '..kgegggggddk...',
-        '..kgnnnnnnddk...',
-        '.kggkykggkykdk..',
-        '.kggdddggddddk..',
-        '.kddggggggdddk..',
-        '..kdddddddddk...',
-        '..kNddggddNdk...',
-        '...kddkkddk.....',
-        '..kddk..kddk....',
-        '..kNNk..kNNk....',
-        '..kkk....kkk....',
-        '................',
-        '................'
-    ],
-    // 6. FLUTTAR (Angin - Kupu-kupu/burung pixel ungu-putih bersayap)
-    FLUTTAR: [
-        '................',
-        '.kkkk......kkkk.',
-        'kppppk....kppppk',
-        'kpwwppk..kppwwpk',
-        'kpppppkwwkpppppk',
-        '.kpppkwwwwkpppk.',
-        '..kkkwwkwkwkkk..',
-        '....kwwwwwwk....',
-        '..kkppwwwwppkk..',
-        '.kpppkwwwwkpppk.',
-        '.kppk.kwwk.kppk.',
-        '..kk...kk...kk..',
-        '................',
-        '................',
-        '................',
-        '................'
-    ],
-    // 7. GLOOMIX (Bayangan - Hantu pixel ungu gelap dengan mata kuning)
-    GLOOMIX: [
-        '................',
-        '.....kkkkkk.....',
-        '...kkPPPPPPkk...',
-        '..kPPvvvvvvPPk..',
-        '..kPvvvvvvvvPk..',
-        '.kPvvkyvvkyvvPk.',
-        '.kPvvyyvvyyvvPk.',
-        '.kPvvvvvvvvvvPk.',
-        '.kPvvvwkkwvvvPk.',
-        '.kPPvvvvvvvvPPk.',
-        '..kPPvvvvvvPPk..',
-        '..kPvkPvvPkPvk..',
-        '..kk..kPk..kk...',
-        '.......k........',
-        '................',
-        '................'
-    ],
-    // 8. DRAGOREX (Naga/Langka - Naga pixel hijau-emas gagah)
-    DRAGOREX: [
-        '..kk........kk..',
-        '.kYYk..kk..kYYk.',
-        '..kLLkkLLkkLLk..',
-        '..kLLLLLLLLLLk..',
-        '.kLLkykLLkykLLk.',
-        '.kLLrLLLLLLrLLk.',
-        '..kLLLLLLLLLLk..',
-        '.kGGkYYYYYYkGGk.',
-        'kGGGkYYYYYYkGGGk',
-        'kGGkLLLLLLLLkGGk',
-        '.kk.kLLYYLLk.kk.',
-        '....kLLLLLLk....',
-        '...kGGk..kGGk...',
-        '..kYYk....kYYk..',
-        '..kkk......kkk..',
-        '................'
-    ]
-};
-
-// SPRITE PEMAIN (16x16 - 4 Arah + Animasi Jalan)
-const PLAYER_SPRITES = {
-    down: [
-        [
-            '....kkkkkkkk....',
-            '...krrrrrrrrk...',
-            '..krrrwwwwrrrk..',
-            '..krrrrrrrrrrk..',
-            '...kssssssssk...',
-            '...kskssssksk...',
-            '...kssssssssk...',
-            '....kbbbbbbk....',
-            '...kbbwwwwbbk...',
-            '...kbbbbbbbbk...',
-            '...ksbbbbbbks...',
-            '....kBBBBBBk....',
-            '....kBBkkBBk....',
-            '....kNNk.kNNk...',
-            '....kkk...kkk...',
-            '................'
-        ],
-        [
-            '....kkkkkkkk....',
-            '...krrrrrrrrk...',
-            '..krrrwwwwrrrk..',
-            '..krrrrrrrrrrk..',
-            '...kssssssssk...',
-            '...kskssssksk...',
-            '...kssssssssk...',
-            '....kbbbbbbk....',
-            '...kbbwwwwbbk...',
-            '...kbbbbbbbbk...',
-            '...ksbbbbbbks...',
-            '....kBBBBBBk....',
-            '...kBBk..kBBk...',
-            '...kNNk...kNNk..',
-            '...kkk....kkk...',
-            '................'
-        ]
-    ],
-    up: [
-        [
-            '....kkkkkkkk....',
-            '...krrrrrrrrk...',
-            '..krrrrrrrrrrk..',
-            '..krrrrrrrrrrk..',
-            '...kNNNNNNNNk...',
-            '...kNNNNNNNNk...',
-            '...kssssssssk...',
-            '....kbbbbbbk....',
-            '...kbbbbbbbbk...',
-            '...kbbbbbbbbk...',
-            '...ksbbbbbbks...',
-            '....kBBBBBBk....',
-            '....kBBkkBBk....',
-            '....kNNk.kNNk...',
-            '....kkk...kkk...',
-            '................'
-        ],
-        [
-            '....kkkkkkkk....',
-            '...krrrrrrrrk...',
-            '..krrrrrrrrrrk..',
-            '..krrrrrrrrrrk..',
-            '...kNNNNNNNNk...',
-            '...kNNNNNNNNk...',
-            '...kssssssssk...',
-            '....kbbbbbbk....',
-            '...kbbbbbbbbk...',
-            '...kbbbbbbbbk...',
-            '...ksbbbbbbks...',
-            '....kBBBBBBk....',
-            '...kBBk..kBBk...',
-            '...kNNk...kNNk..',
-            '...kkk....kkk...',
-            '................'
-        ]
-    ],
-    left: [
-        [
-            '....kkkkkkkk....',
-            '...krrrrrrrrk...',
-            '..kwwrrrrrrrrk..',
-            '..krrrrrrrrrrk..',
-            '...ksssssNNNk...',
-            '...ksksssNNNk...',
-            '...kssssssssk...',
-            '....kbbbbbbk....',
-            '...kwwbbbbbbk...',
-            '...kbbbbbbbbk...',
-            '....kbbssbbk....',
-            '....kBBBBBBk....',
-            '....kBBkkBBk....',
-            '...kNNk..kNNk...',
-            '...kkk....kkk...',
-            '................'
-        ],
-        [
-            '....kkkkkkkk....',
-            '...krrrrrrrrk...',
-            '..kwwrrrrrrrrk..',
-            '..krrrrrrrrrrk..',
-            '...ksssssNNNk...',
-            '...ksksssNNNk...',
-            '...kssssssssk...',
-            '....kbbbbbbk....',
-            '...kwwbbbbbbk...',
-            '...kbbbbbbbbk...',
-            '....kbbssbbk....',
-            '....kBBBBBBk....',
-            '.....kBBBBk.....',
-            '....kNNkkNNk....',
-            '....kkk..kkk....',
-            '................'
-        ]
-    ]
-};
-// Arah kanan = cerminan (flipX) dari arah kiri
-
-// SPRITE NPC 16x16
-const NPC_SPRITES = {
-    prof: [
-        '....kkkkkkkk....',
-        '...keeeeeeeeek..',
-        '...keeeeeeeeek..',
-        '...kssssssssk...',
-        '...kskssssksk...',
-        '...kssssssssk...',
-        '...kwwwwwwwwk...',
-        '..kwwwoooowwwk..',
-        '..kwwwwwwwwwwk..',
-        '..kswwwwwwwwsk..',
-        '...kwwwwwwwwk...',
-        '...kddddddddk...',
-        '....kddkkddk....',
-        '....kNNk.kNNk...',
-        '....kkk...kkk...',
-        '................'
-    ],
-    nurse: [
-        '....kkkkkkkk....',
-        '...kmmmmmmmmk...',
-        '..kmmwwrwwmmk...',
-        '...kssssssssk...',
-        '...kskssssksk...',
-        '...kssssssssk...',
-        '...kwwwwwwwwk...',
-        '..kwwwmmmmwwwk..',
-        '..kwwwwwwwwwwk..',
-        '..kswwwwwwwwsk..',
-        '...kwwwwwwwwk...',
-        '...kmmmmmmmmk...',
-        '....kmmkkmmk....',
-        '....kwwk.kwwk...',
-        '....kkk...kkk...',
-        '................'
-    ],
-    shop: [
-        '....kkkkkkkk....',
-        '...kcccccccck...',
-        '..kcccccccccck..',
-        '...kssssssssk...',
-        '...kskssssksk...',
-        '...kssssssssk...',
-        '...kbbbbbbbbk...',
-        '..kbbbyyyybbbk..',
-        '..kbbbbbbbbbbk..',
-        '..ksbbbbbbbbsk..',
-        '...kBBBBBBBBk...',
-        '....kBBkkBBk....',
-        '....kNNk.kNNk...',
-        '....kkk...kkk...',
-        '................',
-        '................'
-    ],
-    gym: [
-        '....kkkkkkkk....',
-        '...kYYYYYYYYk...',
-        '..kYYrrrrrrYYk..',
-        '...kssssssssk...',
-        '...kskssssksk...',
-        '...kssssssssk...',
-        '...kPPPPPPPPk...',
-        '..kPPPYYYYPPPk..',
-        '..kPPPPPPPPPPk..',
-        '..ksPPPPPPPPsk..',
-        '...kvvvvvvvvk...',
-        '....kvvkkvvk....',
-        '....kYYk.kYYk...',
-        '....kkk...kkk...',
-        '................',
-        '................'
-    ]
-};
-
-// PIXEL BALL 8x8 untuk animasi lempar
-const PIXELBALL_SPRITE = [
-    '..kkkk..',
-    '.krrrrk.',
-    'krrrrrrk',
-    'kkkwkkkk',
-    'kwwwwwwk',
-    '.kwwwwk.',
-    '..kkkk..',
-    '........'
-];
-
-// --- 3. DATA SPESIES, TIPE & JURUS ---
-const TYPE_COLORS = {
-    Api: '#ef4444',
-    Air: '#3b82f6',
-    Daun: '#16a34a',
-    Listrik: '#eab308',
-    Batu: '#a16207',
-    Angin: '#a855f7',
-    Bayangan: '#581c87',
-    Naga: '#059669'
-};
-
-// Tabel Efektivitas Tipe
-const TYPE_CHART = {
-    Api: { Daun: 2, Air: 0.5, Api: 0.5, Batu: 0.5, Naga: 0.5 },
-    Air: { Api: 2, Batu: 2, Daun: 0.5, Air: 0.5, Naga: 0.5 },
-    Daun: { Air: 2, Batu: 2, Api: 0.5, Daun: 0.5, Angin: 0.5, Naga: 0.5 },
-    Listrik: { Air: 2, Angin: 2, Daun: 0.5, Listrik: 0.5, Naga: 0.5 },
-    Batu: { Api: 2, Angin: 2, Air: 0.5, Daun: 0.5 },
-    Angin: { Daun: 2, Batu: 0.5, Listrik: 0.5 },
-    Bayangan: { Bayangan: 2, Angin: 1.5 },
-    Naga: { Naga: 2, Api: 1.5, Air: 1.5 }
-};
-
-function getEffectiveness(atkType, defType) {
-    if (TYPE_CHART[atkType] && TYPE_CHART[atkType][defType] !== undefined) {
-        return TYPE_CHART[atkType][defType];
-    }
-    return 1;
-}
-
-const SPECIES = {
-    FLARBY: {
-        id: 'FLARBY', name: 'Flarby', type: 'Api', baseHp: 44, baseAtk: 15, desc: 'Kadal api lincah dengan ekor membara.',
-        moves: [
-            { name: 'Cakar Cepat', type: 'Angin', power: 10 },
-            { name: 'Bara Api', type: 'Api', power: 16 },
-            { name: 'Semburan Api', type: 'Api', power: 24 }
-        ]
+/* ============================================================================
+   MODUL 5: GAME STATE & SAVE SYSTEM (FSM Ketat)
+============================================================================ */
+const GameState = {
+    mode: 'TITLE', // 'TITLE', 'STARTER', 'EXPLORE', 'DIALOG', 'SHOP', 'BATTLE', 'MENU'
+    timePreset: 0, // 0: Siang, 1: Senja, 2: Malam
+    camPreset: 0,  // 0: Normal, 1: Sinematik, 2: Dekat
+    data: {
+        px: 18, pz: 24, coins: 150, badge: false, chestOpened: false,
+        bag: { ball: 6, megaBall: 1, potion: 3, superPotion: 1 },
+        team: [],
+        dex: {}
     },
-    AQUAFIN: {
-        id: 'AQUAFIN', name: 'Aquafin', type: 'Air', baseHp: 48, baseAtk: 13, desc: 'Makhluk air ceria dengan sirip tajam.',
-        moves: [
-            { name: 'Tabrak Sirip', type: 'Batu', power: 10 },
-            { name: 'Pistol Air', type: 'Air', power: 16 },
-            { name: 'Ombak Deras', type: 'Air', power: 24 }
-        ]
+    save() {
+        try { localStorage.setItem(Config.SAVE_KEY, JSON.stringify(this.data)); } catch (e) {}
     },
-    LEAFY: {
-        id: 'LEAFY', name: 'Leafy', type: 'Daun', baseHp: 46, baseAtk: 14, desc: 'Makhluk hutan dengan tunas daun segar.',
-        moves: [
-            { name: 'Seruduk', type: 'Batu', power: 10 },
-            { name: 'Daun Silet', type: 'Daun', power: 16 },
-            { name: 'Badai Daun', type: 'Daun', power: 24 }
-        ]
+    hasSave() {
+        try { return !!localStorage.getItem(Config.SAVE_KEY); } catch (e) { return false; }
     },
-    SPARKIT: {
-        id: 'SPARKIT', name: 'Sparkit', type: 'Listrik', baseHp: 42, baseAtk: 16, desc: 'Tupai kuning yang menyimpan listrik di pipinya.',
-        moves: [
-            { name: 'Gigit Cepat', type: 'Angin', power: 11 },
-            { name: 'Kejut Listrik', type: 'Listrik', power: 17 },
-            { name: 'Halilintar', type: 'Listrik', power: 25 }
-        ]
+    load() {
+        try {
+            const raw = localStorage.getItem(Config.SAVE_KEY);
+            if (!raw) return false;
+            this.data = Object.assign(this.data, JSON.parse(raw));
+            return this.data.team && this.data.team.length > 0;
+        } catch (e) { return false; }
     },
-    PEBBLOR: {
-        id: 'PEBBLOR', name: 'Pebblor', type: 'Batu', baseHp: 56, baseAtk: 15, desc: 'Golem batu kecil yang sangat tangguh.',
-        moves: [
-            { name: 'Hantam Batu', type: 'Batu', power: 14 },
-            { name: 'Lempar Kerikil', type: 'Batu', power: 19 },
-            { name: 'Gempa Mini', type: 'Batu', power: 26 }
-        ]
-    },
-    FLUTTAR: {
-        id: 'FLUTTAR', name: 'Fluttar', type: 'Angin', baseHp: 40, baseAtk: 14, desc: 'Kupu-kupu pixel yang terbang secepat angin.',
-        moves: [
-            { name: 'Kepak Sayap', type: 'Angin', power: 12 },
-            { name: 'Angin Puyuh', type: 'Angin', power: 18 },
-            { name: 'Badai Sayap', type: 'Angin', power: 24 }
-        ]
-    },
-    GLOOMIX: {
-        id: 'GLOOMIX', name: 'Gloomix', type: 'Bayangan', baseHp: 46, baseAtk: 17, desc: 'Hantu pixel misterius bermata kuning menyala.',
-        moves: [
-            { name: 'Cakar Bayang', type: 'Bayangan', power: 14 },
-            { name: 'Bola Gelap', type: 'Bayangan', power: 21 },
-            { name: 'Mimpi Buruk', type: 'Bayangan', power: 27 }
-        ]
-    },
-    DRAGOREX: {
-        id: 'DRAGOREX', name: 'Dragorex', type: 'Naga', baseHp: 64, baseAtk: 20, desc: 'Naga pixel hijau-emas legendaris yang sangat kuat.',
-        moves: [
-            { name: 'Cakar Naga', type: 'Naga', power: 16 },
-            { name: 'Napas Api', type: 'Api', power: 22 },
-            { name: 'Amukan Naga', type: 'Naga', power: 30 }
-        ]
+    reset() {
+        try { localStorage.removeItem(Config.SAVE_KEY); } catch (e) {}
+        location.reload();
     }
 };
 
-function createMonInstance(speciesId, level) {
-    const sp = SPECIES[speciesId];
-    const maxHp = Math.floor(sp.baseHp + (level - 1) * 7);
-    const atk = Math.floor(sp.baseAtk + (level - 1) * 2.6);
-    return {
-        uid: Math.random().toString(36).slice(2, 9),
-        id: speciesId,
-        name: sp.name,
-        type: sp.type,
-        level: level,
-        hp: maxHp,
-        maxHp: maxHp,
-        atk: atk,
-        exp: 0,
-        maxExp: level * 28
-    };
-}
-
-// --- 4. PETA OVERWORLD PIXEL ART (28x22 TILES) ---
-// T=Pohon, .=Rumput, G=Rumput Tinggi Selatan, H=Rumput Tinggi Utara (Level Tinggi),
-// R=Jalan Tanah, W=Air, F=Bunga, S=Papan Tanda, C=Atap Merah (Pusat Penyembuhan),
-// B=Atap Biru (Gym), M=Atap Kuning (Toko), D=Dinding Bangunan
-const MAP_W = 28;
-const MAP_H = 22;
-const WORLD_MAP = [
-    'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-    'TTHHHHHHHTTTBBBBTTTTTHHHHHHT',
-    'TTHHHHHHHTTBBBBBBTTTTHHHHHHT',
-    'TTHHHHHHHTTDDDDDDTTTTHHHHHHT',
-    'TTHHHHHHHT..RRRR..TTTHHHHHHT',
-    'TT.......T..RRRR..TT.......T',
-    'TT.FFFFFF...RRRR....FFFFFF.T',
-    'TT..........RRRR...........T',
-    'TT..CCCC....RRRR....MMMM...T',
-    'TT..CCCC....RRRR....MMMM...T',
-    'TT..DDDD....RRRR....DDDD...T',
-    'TT...RR.....RRRR.....RR....T',
-    'TT...RRRRRRRRRRRRRRRRRR....T',
-    'TT..........RRRR..S........T',
-    'TT.GGGGGG...RRRR...GGGGGG..T',
-    'TT.GGGGGG...RRRR...GGGGGG..T',
-    'TT.GGGGGG...RRRR...GGGGGG..T',
-    'TT.GGGGGG..........GGGGGG..T',
-    'TT...FF...WWWWWWWW...FF....T',
-    'TT........WWWWWWWW.........T',
-    'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-    'TTTTTTTTTTTTTTTTTTTTTTTTTTTT'
-];
-
-// NPC di Overworld
-const WORLD_NPCS = [
-    { id: 'prof', name: 'Prof. Bima', sprite: 'prof', x: 11, y: 12, role: 'prof' },
-    { id: 'nurse', name: 'Perawat Sari', sprite: 'nurse', x: 5, y: 11, role: 'heal' },
-    { id: 'shop', name: 'Pedagang Tono', sprite: 'shop', x: 21, y: 11, role: 'shop' },
-    { id: 'gym', name: 'Ketua Gym Arya', sprite: 'gym', x: 13, y: 4, role: 'gym' }
-];
-
-// --- 5. STATUS PERMAINAN & PENYIMPANAN ---
-const SAVE_KEY = 'pixelmon_petualangan_v1';
-
-let state = {
-    started: false,
-    x: 13,
-    y: 12,
-    dir: 'down',
-    stepFrame: 0,
-    coins: 120,
-    badge: false,
-    bag: { ball: 6, potion: 3, superPotion: 0 },
-    team: [],
-    dex: {} // { FLARBY: 'caught' | 'seen' }
-};
-
-let gameMode = 'TITLE'; // TITLE, STARTER, OVERWORLD, DIALOG, TRANSITION, BATTLE, MENU, SHOP
-let dialogQueue = [];
-let dialogCallback = null;
-let transitionTimer = 0;
-
-function saveGame() {
-    try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch (e) {}
-}
-
-function hasSave() {
-    try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
-}
-
-function loadGame() {
-    try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (raw) {
-            state = JSON.parse(raw);
-            return true;
-        }
-    } catch (e) {}
-    return false;
-}
-
-// --- 6. RENDERER OVERWORLD (CANVAS 256x192, PIXEL PERFECT) ---
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-ctx.imageSmoothingEnabled = false;
-
-function drawTile(ch, px, py, frame) {
-    // Dasar rumput
-    ctx.fillStyle = '#52b788';
-    ctx.fillRect(px, py, 16, 16);
-
-    if (ch === '.') {
-        // Detail rumput kecil
-        ctx.fillStyle = '#40916c';
-        ctx.fillRect(px + 3, py + 4, 2, 1);
-        ctx.fillRect(px + 10, py + 11, 2, 1);
-    } else if (ch === 'R') {
-        // Jalan tanah
-        ctx.fillStyle = '#d4a373';
-        ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#bc8a5f';
-        ctx.fillRect(px + 2, py + 3, 2, 2);
-        ctx.fillRect(px + 11, py + 10, 2, 2);
-    } else if (ch === 'G' || ch === 'H') {
-        // Rumput tinggi bergoyang (G = Selatan, H = Utara lebih gelap)
-        ctx.fillStyle = ch === 'G' ? '#2d6a4f' : '#1b4332';
-        ctx.fillRect(px, py, 16, 16);
-        const sway = (frame % 2 === 0) ? 0 : 1;
-        ctx.fillStyle = ch === 'G' ? '#74c69d' : '#52b788';
-        for (let i = 0; i < 3; i++) {
-            const bx = px + 2 + i * 5 + sway;
-            ctx.fillRect(bx, py + 3, 2, 6);
-            ctx.fillRect(bx - 1, py + 9, 3, 5);
-        }
-    } else if (ch === 'T') {
-        // Pohon pixel 16x16
-        ctx.fillStyle = '#1b4332';
-        ctx.fillRect(px + 2, py + 1, 12, 11);
-        ctx.fillStyle = '#2d6a4f';
-        ctx.fillRect(px + 3, py + 2, 10, 8);
-        ctx.fillStyle = '#40916c';
-        ctx.fillRect(px + 4, py + 3, 6, 4);
-        ctx.fillStyle = '#713f12';
-        ctx.fillRect(px + 6, py + 12, 4, 4);
-    } else if (ch === 'W') {
-        // Air beranimasi
-        ctx.fillStyle = '#2563eb';
-        ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#60a5fa';
-        const wave = (frame % 2 === 0) ? 0 : 2;
-        ctx.fillRect(px + 2 + wave, py + 4, 5, 2);
-        ctx.fillRect(px + 7 - wave, py + 11, 5, 2);
-    } else if (ch === 'F') {
-        // Bunga pixel
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(px + 4, py + 4, 3, 3);
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(px + 10, py + 9, 3, 3);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(px + 5, py + 5, 1, 1);
-        ctx.fillRect(px + 11, py + 10, 1, 1);
-    } else if (ch === 'S') {
-        // Papan tanda
-        ctx.fillStyle = '#713f12';
-        ctx.fillRect(px + 7, py + 10, 2, 5);
-        ctx.fillStyle = '#d97706';
-        ctx.fillRect(px + 2, py + 3, 12, 8);
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(px + 4, py + 5, 8, 1);
-        ctx.fillRect(px + 4, py + 8, 6, 1);
-    } else if (ch === 'C' || ch === 'B' || ch === 'M') {
-        // Atap Bangunan (C=Merah Pusat Penyembuhan, B=Biru Gym, M=Kuning Toko)
-        ctx.fillStyle = ch === 'C' ? '#dc2626' : (ch === 'B' ? '#1d4ed8' : '#d97706');
-        ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.fillRect(px, py + 2, 16, 3);
-        ctx.fillStyle = 'rgba(0,0,0,0.25)';
-        ctx.fillRect(px, py + 13, 16, 3);
-    } else if (ch === 'D') {
-        // Dinding bangunan dengan jendela
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(px, py + 13, 16, 3);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(px + 4, py + 4, 8, 6);
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(px + 7, py + 4, 2, 6);
-    }
-}
-
-function renderOverworld(time) {
-    const animFrame = Math.floor(time / 450);
-    // Kamera mengikuti pemain, dibatasi ukuran peta
-    let camX = Math.max(0, Math.min(MAP_W - 16, state.x - 8));
-    let camY = Math.max(0, Math.min(MAP_H - 12, state.y - 6));
-
-    for (let ty = 0; ty < 12; ty++) {
-        for (let tx = 0; tx < 16; tx++) {
-            const mx = camX + tx;
-            const my = camY + ty;
-            if (my < MAP_H && mx < MAP_W) {
-                drawTile(WORLD_MAP[my][mx], tx * 16, ty * 16, animFrame);
-            }
-        }
-    }
-
-    // Gambar NPC
-    WORLD_NPCS.forEach(npc => {
-        const sx = (npc.x - camX) * 16;
-        const sy = (npc.y - camY) * 16;
-        if (sx >= -16 && sx < 256 && sy >= -16 && sy < 192) {
-            drawPixelMatrix(ctx, NPC_SPRITES[npc.sprite], sx, sy, 1, false);
-        }
-    });
-
-    // Gambar Pemain
-    const px = (state.x - camX) * 16;
-    const py = (state.y - camY) * 16;
-    const flip = state.dir === 'right';
-    const dirKey = state.dir === 'right' ? 'left' : state.dir;
-    const sprite = PLAYER_SPRITES[dirKey][state.stepFrame % 2];
-    drawPixelMatrix(ctx, sprite, px, py, 1, flip);
-
-    // Efek transisi kilatan encounter
-    if (gameMode === 'TRANSITION') {
-        transitionTimer++;
-        if (Math.floor(transitionTimer / 4) % 2 === 0) {
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, 256, 192);
-        } else {
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, 256, 192);
-        }
-        if (transitionTimer > 28) {
-            gameMode = 'BATTLE';
-            document.getElementById('battleUI').classList.add('active');
-        }
-    }
-}
-
-// --- 7. SISTEM PERTARUNGAN TURN-BASED & ANIMASI PIXEL ---
-let battle = {
-    isTrainer: false,
-    trainerName: '',
-    enemyTeam: [],
-    enemyIdx: 0,
-    playerIdx: 0,
-    busy: false,
-    subMenu: 'main', // main, fight, bag, team
-    anim: {
-        playerOffX: 0,
-        enemyOffX: 0,
-        playerBlink: 0,
-        enemyBlink: 0,
-        particles: [],
-        ball: null // { x, y, targetX, targetY, stage, wobbleCount, timer }
-    }
-};
-
-function getAreaName() {
-    if (state.y <= 5) return 'Hutan Utara & Gym';
-    if (state.y >= 14) return 'Padang Rumput Selatan';
-    return 'Desa Awal';
-}
-
-function updateHudStrip() {
-    document.getElementById('hudArea').textContent = getAreaName();
-    document.getElementById('hudCoins').textContent = state.coins;
-    document.getElementById('hudBadge').textContent = state.badge ? '1/1 ★' : '0/1';
-}
-
-function startWildBattle(zoneType) {
-    const pool = zoneType === 'G'
-        ? ['FLARBY', 'AQUAFIN', 'LEAFY', 'FLUTTAR', 'SPARKIT']
-        : ['SPARKIT', 'PEBBLOR', 'GLOOMIX', 'FLUTTAR', 'DRAGOREX'];
-    let picked = pool[Math.floor(Math.random() * pool.length)];
-    // Dragorex sedikit lebih langka
-    if (picked === 'DRAGOREX' && Math.random() < 0.65) picked = 'GLOOMIX';
-
-    const lvl = zoneType === 'G' ? (3 + Math.floor(Math.random() * 3)) : (6 + Math.floor(Math.random() * 4));
-    const wildMon = createMonInstance(picked, lvl);
-    if (!state.dex[picked]) state.dex[picked] = 'seen';
-
-    setupBattle(false, '', [wildMon]);
-}
-
-function startGymBattle() {
-    const gymTeam = [
-        createMonInstance('PEBBLOR', 7),
-        createMonInstance('GLOOMIX', 8),
-        createMonInstance('DRAGOREX', 10)
-    ];
-    gymTeam.forEach(m => { if (!state.dex[m.id]) state.dex[m.id] = 'seen'; });
-    setupBattle(true, 'Ketua Gym Arya', gymTeam);
-}
-
-function setupBattle(isTrainer, trainerName, enemyTeam) {
-    const firstAlive = state.team.findIndex(m => m.hp > 0);
-    if (firstAlive === -1) return;
-
-    battle.isTrainer = isTrainer;
-    battle.trainerName = trainerName;
-    battle.enemyTeam = enemyTeam;
-    battle.enemyIdx = 0;
-    battle.playerIdx = firstAlive;
-    battle.busy = false;
-    battle.subMenu = 'main';
-    battle.anim = { playerOffX: 0, enemyOffX: 0, playerBlink: 0, enemyBlink: 0, particles: [], ball: null };
-
-    gameMode = 'TRANSITION';
-    transitionTimer = 0;
-    Audio8Bit.play('encounter');
-
-    const eMon = battle.enemyTeam[0];
-    setBattleMsg(isTrainer ? `${trainerName} mengirim ${eMon.name} Lv.${eMon.level}!` : `${eMon.name} liar Lv.${eMon.level} muncul!`);
-    renderBattleMenu();
-}
-
-function setBattleMsg(txt) {
-    document.getElementById('battleMsg').textContent = txt;
-}
-
-function renderBattleMenu() {
-    const menu = document.getElementById('battleMenu');
-    menu.innerHTML = '';
-
-    if (battle.busy) return;
-
-    if (battle.subMenu === 'main') {
-        const btns = [
-            { label: 'TARUNG', cls: 'red', fn: () => { battle.subMenu = 'fight'; renderBattleMenu(); } },
-            { label: 'TAS', cls: 'yellow', fn: () => { battle.subMenu = 'bag'; renderBattleMenu(); } },
-            { label: 'TIM', cls: 'green', fn: () => { battle.subMenu = 'team'; renderBattleMenu(); } },
-            { label: 'KABUR', cls: 'blue', fn: tryFlee }
-        ];
-        btns.forEach(b => {
-            const el = document.createElement('button');
-            el.className = `b-btn ${b.cls}`;
-            el.textContent = b.label;
-            el.onclick = () => { Audio8Bit.play('blip'); b.fn(); };
-            menu.appendChild(el);
-        });
-    } else if (battle.subMenu === 'fight') {
-        const pMon = state.team[battle.playerIdx];
-        const moves = SPECIES[pMon.id].moves;
-        moves.forEach(mv => {
-            const el = document.createElement('button');
-            el.className = 'b-btn';
-            el.style.borderColor = TYPE_COLORS[mv.type];
-            el.innerHTML = `<span>${mv.name}</span><small style="color:${TYPE_COLORS[mv.type]}">${mv.type}</small>`;
-            el.onclick = () => executePlayerMove(mv);
-            menu.appendChild(el);
-        });
-        const back = document.createElement('button');
-        back.className = 'b-btn';
-        back.textContent = '↩ KEMBALI';
-        back.onclick = () => { battle.subMenu = 'main'; renderBattleMenu(); };
-        menu.appendChild(back);
-    } else if (battle.subMenu === 'bag') {
-        const items = [
-            { label: `Pixel Ball (${state.bag.ball})`, cls: 'red', disabled: state.bag.ball <= 0 || battle.isTrainer, fn: usePixelBall },
-            { label: `Ramuan HP (${state.bag.potion})`, cls: 'green', disabled: state.bag.potion <= 0, fn: () => useBattlePotion('potion', 35) },
-            { label: `Ramuan Super (${state.bag.superPotion})`, cls: 'blue', disabled: state.bag.superPotion <= 0, fn: () => useBattlePotion('superPotion', 80) },
-            { label: '↩ KEMBALI', cls: '', disabled: false, fn: () => { battle.subMenu = 'main'; renderBattleMenu(); } }
-        ];
-        items.forEach(it => {
-            const el = document.createElement('button');
-            el.className = `b-btn ${it.cls}`;
-            el.textContent = it.label;
-            el.disabled = it.disabled;
-            el.onclick = it.fn;
-            menu.appendChild(el);
-        });
-    } else if (battle.subMenu === 'team') {
-        state.team.forEach((m, idx) => {
-            const el = document.createElement('button');
-            el.className = 'b-btn';
-            el.textContent = `${m.name} (${m.hp}/${m.maxHp})`;
-            el.disabled = m.hp <= 0 || idx === battle.playerIdx;
-            el.onclick = () => switchBattleMon(idx);
-            menu.appendChild(el);
-        });
-        const back = document.createElement('button');
-        back.className = 'b-btn';
-        back.textContent = '↩ KEMBALI';
-        back.onclick = () => { battle.subMenu = 'main'; renderBattleMenu(); };
-        menu.appendChild(back);
-    }
-}
-
-function spawnParticles(x, y, type) {
-    const color = TYPE_COLORS[type] || '#facc15';
-    for (let i = 0; i < 14; i++) {
-        battle.anim.particles.push({
-            x: x + (Math.random() - 0.5) * 20,
-            y: y + (Math.random() - 0.5) * 20,
-            vx: (Math.random() - 0.5) * 3,
-            vy: (Math.random() - 0.5) * 3,
-            color: i % 2 === 0 ? color : '#ffffff',
-            life: 18 + Math.floor(Math.random() * 10)
-        });
-    }
-}
-
-function executePlayerMove(move) {
-    battle.busy = true;
-    battle.subMenu = 'main';
-    renderBattleMenu();
-
-    const pMon = state.team[battle.playerIdx];
-    const eMon = battle.enemyTeam[battle.enemyIdx];
-    const mult = getEffectiveness(move.type, eMon.type);
-    const dmg = Math.max(3, Math.floor(((pMon.atk * 0.55 + move.power * 0.65) * mult) * (0.9 + Math.random() * 0.2)));
-
-    battle.anim.playerOffX = 14;
-    spawnParticles(192, 52, move.type);
-    battle.anim.enemyBlink = 18;
-    Audio8Bit.play(mult > 1 ? 'super' : 'hit');
-
-    eMon.hp = Math.max(0, eMon.hp - dmg);
-    let effText = mult > 1 ? ' Sangat efektif!' : (mult < 1 ? ' Kurang efektif...' : '');
-    setBattleMsg(`${pMon.name} memakai ${move.name}! (-${dmg} HP)${effText}`);
-
-    setTimeout(() => { battle.anim.playerOffX = 0; }, 220);
-
-    setTimeout(() => {
-        if (eMon.hp <= 0) {
-            handleEnemyFainted();
-        } else {
-            executeEnemyTurn();
-        }
-    }, 1050);
-}
-
-function executeEnemyTurn() {
-    const pMon = state.team[battle.playerIdx];
-    const eMon = battle.enemyTeam[battle.enemyIdx];
-    const moves = SPECIES[eMon.id].moves;
-    const move = moves[Math.floor(Math.random() * moves.length)];
-    const mult = getEffectiveness(move.type, pMon.type);
-    const dmg = Math.max(2, Math.floor(((eMon.atk * 0.5 + move.power * 0.52) * mult) * (0.9 + Math.random() * 0.2)));
-
-    battle.anim.enemyOffX = -14;
-    spawnParticles(56, 100, move.type);
-    battle.anim.playerBlink = 18;
-    Audio8Bit.play(mult > 1 ? 'super' : 'hit');
-
-    pMon.hp = Math.max(0, pMon.hp - dmg);
-    let effText = mult > 1 ? ' Sangat efektif!' : (mult < 1 ? ' Kurang efektif...' : '');
-    setBattleMsg(`${eMon.name} menyerang dengan ${move.name}! (-${dmg} HP)${effText}`);
-
-    setTimeout(() => { battle.anim.enemyOffX = 0; }, 220);
-
-    setTimeout(() => {
-        if (pMon.hp <= 0) {
-            const nextAlive = state.team.findIndex(m => m.hp > 0);
-            if (nextAlive === -1) {
-                setBattleMsg('Semua PixelMon pingsan! Kembali ke Pusat Penyembuhan...');
-                setTimeout(() => {
-                    healFullTeam();
-                    state.x = 5; state.y = 12; state.dir = 'down';
-                    endBattle();
-                }, 1400);
-            } else {
-                battle.playerIdx = nextAlive;
-                setBattleMsg(`${pMon.name} pingsan! Maju, ${state.team[nextAlive].name}!`);
-                setTimeout(() => { battle.busy = false; renderBattleMenu(); }, 900);
-            }
-        } else {
-            battle.busy = false;
-            renderBattleMenu();
-        }
-    }, 1050);
-}
-
-function handleEnemyFainted() {
-    const pMon = state.team[battle.playerIdx];
-    const eMon = battle.enemyTeam[battle.enemyIdx];
-    const expGain = eMon.level * 15;
-    const coinGain = eMon.level * (battle.isTrainer ? 25 : 10);
-
-    pMon.exp += expGain;
-    state.coins += coinGain;
-    let lvlMsg = '';
-
-    while (pMon.exp >= pMon.maxExp) {
-        pMon.exp -= pMon.maxExp;
-        pMon.level++;
-        pMon.maxExp = pMon.level * 28;
-        pMon.maxHp += 7;
-        pMon.hp = Math.min(pMon.maxHp, pMon.hp + 7);
-        pMon.atk += 3;
-        lvlMsg = ` ${pMon.name} naik ke Lv.${pMon.level}!`;
-        Audio8Bit.play('levelup');
-    }
-
-    setBattleMsg(`${eMon.name} kalah! +${expGain} EXP, +${coinGain} Koin.${lvlMsg}`);
-    updateHudStrip();
-    saveGame();
-
-    setTimeout(() => {
-        if (battle.enemyIdx + 1 < battle.enemyTeam.length) {
-            battle.enemyIdx++;
-            const nextE = battle.enemyTeam[battle.enemyIdx];
-            setBattleMsg(`${battle.trainerName} mengirim ${nextE.name} Lv.${nextE.level}!`);
-            setTimeout(() => { battle.busy = false; renderBattleMenu(); }, 1000);
-        } else {
-            if (battle.isTrainer) {
-                state.badge = true;
-                updateHudStrip();
-                saveGame();
-                endBattle();
-                openDialog([
-                    { speaker: 'Ketua Gym Arya', text: 'Pertarungan luar biasa! Kamu pantas menerima LENCANA PIXEL!' },
-                    { speaker: 'Sistem', text: 'Selamat! Kamu memenangkan Lencana Pixel! Terus lengkapi PixelDex-mu!' }
-                ]);
-            } else {
-                endBattle();
-            }
-        }
-    }, 1350);
-}
-
-function usePixelBall() {
-    battle.busy = true;
-    battle.subMenu = 'main';
-    renderBattleMenu();
-    state.bag.ball--;
-
-    const eMon = battle.enemyTeam[battle.enemyIdx];
-    Audio8Bit.play('throw');
-    setBattleMsg(`Kamu melempar Pixel Ball ke ${eMon.name}!`);
-
-    // Peluang tangkap lebih tinggi jika HP musuh rendah
-    const hpRatio = eMon.hp / eMon.maxHp;
-    const catchChance = Math.min(0.92, 0.32 + (1 - hpRatio) * 0.62);
-    const caught = Math.random() < catchChance;
-    const wobbles = caught ? 3 : (1 + Math.floor(Math.random() * 2));
-
-    battle.anim.ball = {
-        x: 52, y: 105, targetX: 192, targetY: 56,
-        stage: 'throw', timer: 0, wobbles: wobbles, currentWobble: 0, caught: caught
-    };
-}
-
-function useBattlePotion(key, amount) {
-    battle.busy = true;
-    battle.subMenu = 'main';
-    renderBattleMenu();
-    state.bag[key]--;
-
-    const pMon = state.team[battle.playerIdx];
-    pMon.hp = Math.min(pMon.maxHp, pMon.hp + amount);
-    Audio8Bit.play('heal');
-    setBattleMsg(`${pMon.name} dipulihkan +${amount} HP!`);
-    setTimeout(executeEnemyTurn, 1000);
-}
-
-function switchBattleMon(idx) {
-    battle.busy = true;
-    battle.subMenu = 'main';
-    renderBattleMenu();
-    battle.playerIdx = idx;
-    setBattleMsg(`Maju, ${state.team[idx].name}!`);
-    setTimeout(executeEnemyTurn, 900);
-}
-
-function tryFlee() {
-    if (battle.isTrainer) {
-        setBattleMsg('Tidak bisa kabur dari pertarungan Pelatih Gym!');
-        return;
-    }
-    battle.busy = true;
-    renderBattleMenu();
-    setBattleMsg('Berhasil kabur dengan aman!');
-    Audio8Bit.play('step');
-    setTimeout(endBattle, 750);
-}
-
-function endBattle() {
-    document.getElementById('battleUI').classList.remove('active');
-    gameMode = 'OVERWORLD';
-    updateHudStrip();
-    saveGame();
-}
-
-// Render Layar Pertarungan ke Canvas 256x192
-function renderBattleCanvas(time) {
-    // Latar langit & arena retro
-    ctx.fillStyle = '#bae6fd';
-    ctx.fillRect(0, 0, 256, 130);
-    ctx.fillStyle = '#86efac';
-    ctx.fillRect(0, 72, 256, 62);
-
-    // Platform Musuh (Kanan Atas)
-    ctx.fillStyle = '#4ade80';
-    ctx.fillRect(156, 66, 72, 16);
-    ctx.fillStyle = '#16a34a';
-    ctx.fillRect(160, 78, 64, 5);
-
-    // Platform Pemain (Kiri Bawah)
-    ctx.fillStyle = '#4ade80';
-    ctx.fillRect(20, 114, 78, 16);
-    ctx.fillStyle = '#16a34a';
-    ctx.fillRect(24, 126, 70, 5);
-
-    const pMon = state.team[battle.playerIdx];
-    const eMon = battle.enemyTeam[battle.enemyIdx];
-
-    // Gambar Sprite Musuh (3x skala = 48x48 piksel tajam!)
-    const ball = battle.anim.ball;
-    const hideEnemy = ball && (ball.stage === 'wobble' || ball.stage === 'caught');
-    if (eMon && !hideEnemy) {
-        if (battle.anim.enemyBlink > 0) battle.anim.enemyBlink--;
-        if (battle.anim.enemyBlink % 4 < 2) {
-            const bob = Math.sin(time / 220) * 2;
-            drawPixelMatrix(ctx, MON_SPRITES[eMon.id], 168 + battle.anim.enemyOffX, 24 + bob, 3, false);
-        }
-    }
-
-    // Gambar Sprite Pemain (3x skala = 48x48 piksel tajam, hadap kanan!)
-    if (pMon) {
-        if (battle.anim.playerBlink > 0) battle.anim.playerBlink--;
-        if (battle.anim.playerBlink % 4 < 2) {
-            drawPixelMatrix(ctx, MON_SPRITES[pMon.id], 34 + battle.anim.playerOffX, 74, 3, true);
-        }
-    }
-
-    // Animasi Pixel Ball
-    if (ball) {
-        ball.timer++;
-        if (ball.stage === 'throw') {
-            const t = Math.min(1, ball.timer / 24);
-            ball.x = 52 + (ball.targetX - 52) * t;
-            ball.y = 105 + (ball.targetY - 105) * t - Math.sin(t * Math.PI) * 34;
-            drawPixelMatrix(ctx, PIXELBALL_SPRITE, ball.x - 8, ball.y - 8, 2, false);
-            if (t >= 1) {
-                ball.stage = 'wobble';
-                ball.timer = 0;
-                spawnParticles(ball.targetX, ball.targetY, 'Api');
-            }
-        } else if (ball.stage === 'wobble') {
-            const wobOffset = Math.sin(ball.timer * 0.45) * 3;
-            drawPixelMatrix(ctx, PIXELBALL_SPRITE, ball.targetX - 8 + wobOffset, ball.targetY - 2, 2, false);
-            if (ball.timer % 26 === 1) Audio8Bit.play('wobble');
-            if (ball.timer >= ball.wobbles * 26) {
-                if (ball.caught) {
-                    ball.stage = 'caught';
-                    ball.timer = 0;
-                    Audio8Bit.play('catch');
-                    spawnParticles(ball.targetX, ball.targetY, 'Listrik');
-                    state.dex[eMon.id] = 'caught';
-                    if (state.team.length < 6) {
-                        state.team.push(eMon);
-                        setBattleMsg(`Hore! ${eMon.name} berhasil ditangkap dan masuk Tim!`);
-                    } else {
-                        setBattleMsg(`Hore! ${eMon.name} ditangkap! (Tim penuh, dicatat di PixelDex)`);
-                    }
-                    saveGame();
-                    setTimeout(() => { battle.anim.ball = null; endBattle(); }, 1500);
-                } else {
-                    battle.anim.ball = null;
-                    setBattleMsg(`Yah! ${eMon.name} lepas dari Pixel Ball!`);
-                    setTimeout(executeEnemyTurn, 950);
+/* ============================================================================
+   MODUL 6: WORLD 3D (Overworld, Diorama Title, Podium Starter, Lighting)
+============================================================================ */
+const World3D = {
+    scene: null, camera: null, dirLight: null, hemiLight: null,
+    player: null, npcs: [], grassTufts: [], lamps: [], waterMesh: null,
+    chestGroup: null, fireflies: null,
+    dioramaGroup: null, starterGroup: null, starterModels: [],
+    // Grid 36x36: 0=Rumput, 1=Jalan, 2=Air, 3=Jembatan, 4=RumputTinggi, 5=RumputLangka, 6=Blokir(Pohon/Gedung)
+    grid: [],
+
+    init(renderer) {
+        this.scene = new THREE.Scene();
+        this.scene.fog = new THREE.FogExp2(0x87ceeb, 0.015);
+
+        this.camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 180);
+
+        this.hemiLight = new THREE.HemisphereLight(0xffffff, 0x3f6212, 0.78);
+        this.scene.add(this.hemiLight);
+
+        this.dirLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+        this.dirLight.position.set(28, 46, 24);
+        this.dirLight.castShadow = true;
+        this.dirLight.shadow.mapSize.set(1024, 1024);
+        this.dirLight.shadow.camera.near = 5;
+        this.dirLight.shadow.camera.far = 130;
+        const d = 42;
+        this.dirLight.shadow.camera.left = -d; this.dirLight.shadow.camera.right = d;
+        this.dirLight.shadow.camera.top = d; this.dirLight.shadow.camera.bottom = -d;
+        this.scene.add(this.dirLight);
+
+        this.buildMapGrid();
+        this.buildTerrain();
+        this.buildBuildingsAndProps();
+        this.buildNPCs();
+        this.buildPlayer();
+        this.buildFireflies();
+        this.buildTitleDiorama();
+        this.buildStarterPodiums();
+        this.applyTimePreset(0);
+    },
+
+    buildMapGrid() {
+        const S = Config.MAP_SIZE;
+        this.grid = Array.from({ length: S }, () => Array(S).fill(0));
+        for (let z = 0; z < S; z++) {
+            for (let x = 0; x < S; x++) {
+                // Batas hutan keliling
+                if (x <= 1 || x >= S - 2 || z <= 1 || z >= S - 2) { this.grid[z][x] = 6; continue; }
+                // Jalan utama Utara-Selatan & Timur-Barat
+                if (Math.abs(x - 18) <= 1 && z >= 6 && z <= 31) this.grid[z][x] = 1;
+                if (Math.abs(z - 23) <= 1 && x >= 7 && x <= 26) this.grid[z][x] = 1;
+                // Danau Kristal di Timur (x: 24..33, z: 14..29)
+                if (x >= 25 && x <= 33 && z >= 15 && z <= 28) this.grid[z][x] = 2;
+                // Pulau Kecil di tengah danau (x: 28..31, z: 20..24)
+                if (x >= 28 && x <= 31 && z >= 20 && z <= 24) this.grid[z][x] = 5;
+                // Jembatan Kayu menuju pulau (z: 22..23, x: 24..28)
+                if ((z === 22 || z === 23) && x >= 24 && x <= 28) this.grid[z][x] = 3;
+                // Padang Rumput Emas (Barat & Tengah)
+                if (x >= 4 && x <= 14 && z >= 13 && z <= 20) this.grid[z][x] = 4;
+                if (x >= 4 && x <= 12 && z >= 26 && z <= 32) this.grid[z][x] = 4;
+                // Hutan Mistis Utara (Rumput Level Tinggi)
+                if ((x >= 5 && x <= 14 && z >= 4 && z <= 10) || (x >= 22 && x <= 31 && z >= 4 && z <= 11)) {
+                    this.grid[z][x] = 5;
                 }
             }
-        } else if (ball.stage === 'caught') {
-            drawPixelMatrix(ctx, PIXELBALL_SPRITE, ball.targetX - 8, ball.targetY - 2, 2, false);
         }
-    }
+    },
 
-    // Partikel Pixel
-    for (let i = battle.anim.particles.length - 1; i >= 0; i--) {
-        const pt = battle.anim.particles[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.life--;
-        ctx.fillStyle = pt.color;
-        ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), 3, 3);
-        if (pt.life <= 0) battle.anim.particles.splice(i, 1);
-    }
+    tileToWorld(tx, tz) {
+        const half = (Config.MAP_SIZE * Config.TILE) / 2;
+        return { x: tx * Config.TILE - half + 1, z: tz * Config.TILE - half + 1 };
+    },
 
-    // Kotak Info Musuh (Kiri Atas)
-    if (eMon) drawBattleInfoBox(8, 8, eMon, false);
-    // Kotak Info Pemain (Kanan Bawah di atas menu)
-    if (pMon) drawBattleInfoBox(132, 86, pMon, true);
-}
+    worldToTile(wx, wz) {
+        const half = (Config.MAP_SIZE * Config.TILE) / 2;
+        return { tx: Math.floor((wx + half) / Config.TILE), tz: Math.floor((wz + half) / Config.TILE) };
+    },
 
-function drawBattleInfoBox(x, y, mon, showExp) {
-    const h = showExp ? 38 : 30;
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(x, y, 116, h);
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x, y, 116, h);
+    buildTerrain() {
+        const S = Config.MAP_SIZE;
+        const total = S * Config.TILE;
 
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 9px monospace';
-    ctx.fillText(`${mon.name}`, x + 5, y + 11);
-    ctx.fillText(`Lv${mon.level}`, x + 84, y + 11);
+        // Lantai rumput dasar
+        const gTex = PixelTextureFactory.cache.grass.clone();
+        gTex.needsUpdate = true; gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set(S, S);
+        const ground = new THREE.Mesh(
+            new THREE.PlaneGeometry(total, total),
+            new THREE.MeshStandardMaterial({ map: gTex, roughness: 0.9 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        this.scene.add(ground);
 
-    // HP Bar (Hijau / Kuning / Merah)
-    const ratio = Math.max(0, mon.hp / mon.maxHp);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(x + 20, y + 16, 88, 6);
-    ctx.fillStyle = ratio > 0.5 ? '#22c55e' : (ratio > 0.25 ? '#eab308' : '#ef4444');
-    ctx.fillRect(x + 20, y + 16, Math.floor(88 * ratio), 6);
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 7px monospace';
-    ctx.fillText('HP', x + 5, y + 22);
-
-    if (showExp) {
-        ctx.fillText(`${mon.hp}/${mon.maxHp}`, x + 68, y + 30);
-        const expRatio = Math.min(1, mon.exp / mon.maxExp);
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(x + 5, y + 32, 106, 3);
-        ctx.fillStyle = '#3b82f6';
-        ctx.fillRect(x + 5, y + 32, Math.floor(106 * expRatio), 3);
-    }
-}
-
-// --- 8. INTERAKSI OVERWORLD, DIALOG, TOKO & MENU ---
-function healFullTeam() {
-    state.team.forEach(m => { m.hp = m.maxHp; });
-    Audio8Bit.play('heal');
-    saveGame();
-}
-
-function openDialog(lines, cb = null) {
-    dialogQueue = [...lines];
-    dialogCallback = cb;
-    gameMode = 'DIALOG';
-    advanceDialog();
-}
-
-function advanceDialog() {
-    if (dialogQueue.length === 0) {
-        document.getElementById('dialogBox').classList.remove('active');
-        gameMode = 'OVERWORLD';
-        if (dialogCallback) {
-            const fn = dialogCallback;
-            dialogCallback = null;
-            fn();
-        }
-        return;
-    }
-    const line = dialogQueue.shift();
-    document.getElementById('dialogSpeaker').textContent = line.speaker;
-    document.getElementById('dialogText').textContent = line.text;
-    document.getElementById('dialogBox').classList.add('active');
-    Audio8Bit.play('blip');
-}
-
-function movePlayer(dx, dy, dir) {
-    if (gameMode !== 'OVERWORLD') return;
-    state.dir = dir;
-    const nx = state.x + dx;
-    const ny = state.y + dy;
-    if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) return;
-
-    const tile = WORLD_MAP[ny][nx];
-    const blockedTiles = ['T', 'W', 'C', 'B', 'M', 'D', 'S'];
-    if (blockedTiles.includes(tile)) return;
-    if (WORLD_NPCS.some(n => n.x === nx && n.y === ny)) return;
-
-    state.x = nx;
-    state.y = ny;
-    state.stepFrame++;
-    Audio8Bit.play('step');
-    updateHudStrip();
-
-    // Cek Wild Encounter di rumput tinggi (G atau H)
-    if ((tile === 'G' || tile === 'H') && Math.random() < 0.22) {
-        startWildBattle(tile);
-    }
-}
-
-function interactOverworld() {
-    if (gameMode === 'DIALOG') {
-        advanceDialog();
-        return;
-    }
-    if (gameMode !== 'OVERWORLD') return;
-
-    const offs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-    const [dx, dy] = offs[state.dir];
-    const tx = state.x + dx;
-    const ty = state.y + dy;
-
-    // Cek NPC di depan
-    const npc = WORLD_NPCS.find(n => n.x === tx && n.y === ty);
-    if (npc) {
-        if (npc.role === 'prof') {
-            openDialog([
-                { speaker: 'Prof. Bima', text: 'Selamat datang di dunia PixelMon! Jelajahi rumput tinggi di Selatan dan Utara untuk menangkap 8 spesies PixelMon.' },
-                { speaker: 'Prof. Bima', text: 'Jika timmu kuat, tantang Ketua Gym Arya di Arena Biru Utara untuk meraih Lencana Pixel!' }
-            ]);
-        } else if (npc.role === 'heal') {
-            healFullTeam();
-            openDialog([
-                { speaker: 'Perawat Sari', text: 'Selamat datang di Pusat Penyembuhan! Seluruh PixelMon di timmu sudah pulih 100%!' }
-            ]);
-        } else if (npc.role === 'shop') {
-            openShop();
-        } else if (npc.role === 'gym') {
-            if (state.badge) {
-                openDialog([
-                    { speaker: 'Ketua Gym Arya', text: 'Kamu sudah memiliki Lencana Pixel! Mau bertarung ulang melawanku?' }
-                ], () => startGymBattle());
-            } else {
-                openDialog([
-                    { speaker: 'Ketua Gym Arya', text: 'Aku Arya, Ketua Gym Pixel! Buktikan kekuatan tim PixelMon-mu!' }
-                ], () => startGymBattle());
-            }
-        }
-        return;
-    }
-
-    // Cek Papan Tanda
-    if (WORLD_MAP[ty] && WORLD_MAP[ty][tx] === 'S') {
-        openDialog([
-            { speaker: 'Papan Petunjuk', text: 'UTARA: Hutan Listrik & Arena Gym | BARAT: Pusat Penyembuhan | TIMUR: Toko PixelMart | SELATAN: Padang Rumput.' }
-        ]);
-    }
-}
-
-// --- 9. TOKO PIXELMART ---
-function openShop() {
-    gameMode = 'SHOP';
-    renderShop();
-    document.getElementById('shopModal').classList.add('active');
-}
-
-function renderShop() {
-    document.getElementById('shopCoins').textContent = `Koin: ${state.coins}`;
-    const body = document.getElementById('shopBody');
-    body.innerHTML = '';
-
-    const items = [
-        { key: 'ball', name: 'Pixel Ball', desc: 'Menangkap PixelMon liar', cost: 25 },
-        { key: 'potion', name: 'Ramuan HP', desc: 'Pulihkan 35 HP PixelMon', cost: 20 },
-        { key: 'superPotion', name: 'Ramuan Super', desc: 'Pulihkan 80 HP PixelMon', cost: 45 }
-    ];
-
-    items.forEach(it => {
-        const card = document.createElement('div');
-        card.className = 'list-card';
-        card.innerHTML = `
-            <div class="list-info">
-                <div class="list-title">${it.name} (Punya: ${state.bag[it.key]})</div>
-                <div class="list-sub">${it.desc}</div>
-            </div>
-            <button class="mini-btn" ${state.coins < it.cost ? 'disabled style="opacity:0.4"' : ''}>${it.cost} Koin</button>
-        `;
-        card.querySelector('button').onclick = () => {
-            if (state.coins >= it.cost) {
-                state.coins -= it.cost;
-                state.bag[it.key]++;
-                Audio8Bit.play('blip');
-                updateHudStrip();
-                saveGame();
-                renderShop();
-            }
-        };
-        body.appendChild(card);
-    });
-}
-
-document.getElementById('btnCloseShop').onclick = () => {
-    document.getElementById('shopModal').classList.remove('active');
-    gameMode = 'OVERWORLD';
-};
-
-// --- 10. MENU SAMPING (TIM SAYA, PIXELDEX, TAS, SIMPAN) ---
-let currentMenuTab = 'team';
-
-function openMainMenu() {
-    if (gameMode !== 'OVERWORLD') return;
-    gameMode = 'MENU';
-    document.getElementById('mainMenuModal').classList.add('active');
-    renderMenuTab(currentMenuTab);
-}
-
-function closeMainMenu() {
-    document.getElementById('mainMenuModal').classList.remove('active');
-    gameMode = 'OVERWORLD';
-}
-
-function makeSpriteCanvas(speciesId) {
-    const c = document.createElement('canvas');
-    c.width = 16;
-    c.height = 16;
-    const cctx = c.getContext('2d');
-    cctx.imageSmoothingEnabled = false;
-    drawPixelMatrix(cctx, MON_SPRITES[speciesId], 0, 0, 1, false);
-    return c;
-}
-
-function renderMenuTab(tab) {
-    currentMenuTab = tab;
-    document.querySelectorAll('#mainMenuModal .tab-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tab);
-    });
-    document.getElementById('menuFooterInfo').textContent = `Koin: ${state.coins} | Lencana: ${state.badge ? '1/1' : '0/1'}`;
-
-    const body = document.getElementById('menuBody');
-    body.innerHTML = '';
-
-    if (tab === 'team') {
-        state.team.forEach((m, idx) => {
-            const card = document.createElement('div');
-            card.className = 'list-card';
-            card.appendChild(makeSpriteCanvas(m.id));
-            const info = document.createElement('div');
-            info.className = 'list-info';
-            const pct = Math.max(0, (m.hp / m.maxHp) * 100);
-            info.innerHTML = `
-                <div class="list-title">${m.name} Lv.${m.level} ${idx === 0 ? '★' : ''}</div>
-                <div class="list-sub">HP: ${m.hp}/${m.maxHp} | ATK: ${m.atk} | ${m.type}</div>
-                <div class="hp-bar-mini"><div style="width:${pct}%"></div></div>
-            `;
-            card.appendChild(info);
-            if (idx > 0) {
-                const btn = document.createElement('button');
-                btn.className = 'mini-btn';
-                btn.textContent = 'UTAMA';
-                btn.onclick = () => {
-                    const tmp = state.team[0];
-                    state.team[0] = state.team[idx];
-                    state.team[idx] = tmp;
-                    Audio8Bit.play('blip');
-                    saveGame();
-                    renderMenuTab('team');
-                };
-                card.appendChild(btn);
-            }
-            body.appendChild(card);
+        const pathMat = new THREE.MeshStandardMaterial({ map: PixelTextureFactory.cache.path, roughness: 0.9 });
+        const woodMat = new THREE.MeshStandardMaterial({ map: PixelTextureFactory.cache.wood, roughness: 0.85 });
+        const tallMat = new THREE.MeshStandardMaterial({
+            map: PixelTextureFactory.cache.tallGrass, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide
         });
-    } else if (tab === 'dex') {
-        Object.keys(SPECIES).forEach(id => {
-            const sp = SPECIES[id];
-            const status = state.dex[id]; // 'caught', 'seen', undefined
-            const card = document.createElement('div');
-            card.className = 'list-card';
-            const sc = makeSpriteCanvas(id);
-            if (!status) sc.style.filter = 'brightness(0)';
-            card.appendChild(sc);
-            const info = document.createElement('div');
-            info.className = 'list-info';
-            const badge = status === 'caught' ? '🔴 TERTANGKAP' : (status === 'seen' ? '👁️ TERLIHAT' : '❓ BELUM DITEMUKAN');
-            info.innerHTML = `
-                <div class="list-title">${status ? sp.name : '???'} <span style="color:${TYPE_COLORS[sp.type]}">[${sp.type}]</span></div>
-                <div class="list-sub">${status ? sp.desc : 'Jelajahi rumput tinggi untuk menemukannya.'}</div>
-                <div style="font-size:0.85rem; color:#fde047;">${badge}</div>
-            `;
-            card.appendChild(info);
-            body.appendChild(card);
+        const rareMat = new THREE.MeshStandardMaterial({
+            map: PixelTextureFactory.cache.tallGrass, color: 0x38bdf8, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide
         });
-    } else if (tab === 'bag') {
-        const rows = [
-            { name: `Pixel Ball (x${state.bag.ball})`, desc: 'Gunakan saat bertarung untuk menangkap PixelMon liar.', btn: null },
-            { name: `Ramuan HP (x${state.bag.potion})`, desc: 'Pulihkan 35 HP ke PixelMon Utama.', btn: state.bag.potion > 0 ? () => useOverworldPotion('potion', 35) : null },
-            { name: `Ramuan Super (x${state.bag.superPotion})`, desc: 'Pulihkan 80 HP ke PixelMon Utama.', btn: state.bag.superPotion > 0 ? () => useOverworldPotion('superPotion', 80) : null }
+        const tileGeo = new THREE.PlaneGeometry(Config.TILE, Config.TILE);
+        const grassGeo = new THREE.PlaneGeometry(1.5, 1.3);
+
+        for (let z = 0; z < S; z++) {
+            for (let x = 0; x < S; x++) {
+                const t = this.grid[z][x];
+                const pos = this.tileToWorld(x, z);
+                if (t === 1) {
+                    const m = new THREE.Mesh(tileGeo, pathMat);
+                    m.rotation.x = -Math.PI / 2; m.position.set(pos.x, 0.02, pos.z); m.receiveShadow = true;
+                    this.scene.add(m);
+                } else if (t === 3) {
+                    const m = new THREE.Mesh(new THREE.BoxGeometry(Config.TILE, 0.25, Config.TILE), woodMat);
+                    m.position.set(pos.x, 0.12, pos.z); m.receiveShadow = true; m.castShadow = true;
+                    this.scene.add(m);
+                } else if (t === 4 || t === 5) {
+                    const mat = t === 5 ? rareMat : tallMat;
+                    const tuft = new THREE.Group();
+                    const p1 = new THREE.Mesh(grassGeo, mat); p1.rotation.y = Math.PI / 4;
+                    const p2 = new THREE.Mesh(grassGeo, mat); p2.rotation.y = -Math.PI / 4;
+                    tuft.add(p1, p2);
+                    tuft.position.set(pos.x, 0.62, pos.z);
+                    this.scene.add(tuft);
+                    this.grassTufts.push(tuft);
+                } else if (t === 6 && (x + z) % 2 === 0) {
+                    this.addTree(pos.x, pos.z);
+                }
+            }
+        }
+
+        // Danau Kristal (Air beranimasi)
+        const wTex = PixelTextureFactory.cache.water.clone();
+        wTex.needsUpdate = true; wTex.wrapS = wTex.wrapT = THREE.RepeatWrapping; wTex.repeat.set(8, 12);
+        this.waterMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(18, 28),
+            new THREE.MeshStandardMaterial({ map: wTex, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.88 })
+        );
+        const lakeCenter = this.tileToWorld(29, 21.5);
+        this.waterMesh.rotation.x = -Math.PI / 2;
+        this.waterMesh.position.set(lakeCenter.x, 0.04, lakeCenter.z);
+        this.scene.add(this.waterMesh);
+    },
+
+    addTree(x, z) {
+        const g = new THREE.Group();
+        VoxelModelBuilder.box(g, 0.7, 1.8, 0.7, 0, 0.9, 0, 0x713f12);
+        const leafMat = new THREE.MeshStandardMaterial({ map: PixelTextureFactory.cache.leaves, roughness: 0.8 });
+        const l1 = new THREE.Mesh(VoxelModelBuilder.unitBox, leafMat);
+        l1.scale.set(2.2, 1.5, 2.2); l1.position.y = 2.3; l1.castShadow = true; g.add(l1);
+        const l2 = new THREE.Mesh(VoxelModelBuilder.unitBox, leafMat);
+        l2.scale.set(1.4, 1.1, 1.4); l2.position.y = 3.4; l2.castShadow = true; g.add(l2);
+        g.position.set(x, 0, z);
+        this.scene.add(g);
+    },
+
+    addBuilding(tx, tz, wTiles, dTiles, roofTexKey, labelColor) {
+        const w = wTiles * Config.TILE, d = dTiles * Config.TILE;
+        const pos = this.tileToWorld(tx + (wTiles - 1) / 2, tz + (dTiles - 1) / 2);
+        const g = new THREE.Group();
+
+        const wall = new THREE.Mesh(VoxelModelBuilder.unitBox, new THREE.MeshStandardMaterial({ map: PixelTextureFactory.cache.wall }));
+        wall.scale.set(w, 3.2, d); wall.position.y = 1.6; wall.castShadow = true; wall.receiveShadow = true; g.add(wall);
+
+        const roof = new THREE.Mesh(VoxelModelBuilder.unitBox, new THREE.MeshStandardMaterial({ map: PixelTextureFactory.cache[roofTexKey] }));
+        roof.scale.set(w + 0.6, 1.1, d + 0.6); roof.position.y = 3.7; roof.castShadow = true; g.add(roof);
+
+        // Pintu & Simbol menyala
+        VoxelModelBuilder.box(g, 1.2, 1.8, 0.2, 0, 0.9, d / 2 + 0.05, 0x451a03);
+        VoxelModelBuilder.box(g, 0.8, 0.8, 0.15, 0, 2.5, d / 2 + 0.08, labelColor, labelColor, 0.7);
+
+        g.position.set(pos.x, 0, pos.z);
+        this.scene.add(g);
+
+        // Blokir grid bangunan
+        for (let z = tz; z < tz + dTiles; z++) {
+            for (let x = tx; x < tx + wTiles; x++) {
+                if (this.grid[z] && this.grid[z][x] !== undefined) this.grid[z][x] = 6;
+            }
+        }
+    },
+
+    buildBuildingsAndProps() {
+        // Pusat Penyembuhan (Atap Pink)
+        this.addBuilding(10, 21, 3, 2, 'roofPink', 0xf43f5e);
+        // Lab Prof. Bima (Atap Biru)
+        this.addBuilding(13, 27, 3, 2, 'roofBlue', 0x38bdf8);
+        // Toko Pedagang Tono (Atap Kuning)
+        this.addBuilding(20, 21, 3, 2, 'roofYellow', 0xfacc15);
+        // Arena Gym Utara (Atap Merah Megah)
+        this.addBuilding(16, 3, 4, 2, 'roofRed', 0xfacc15);
+
+        // Air Mancur Tengah Desa (x: 18, z: 26)
+        const fPos = this.tileToWorld(18, 26);
+        const fGroup = new THREE.Group();
+        VoxelModelBuilder.box(fGroup, 2.2, 0.5, 2.2, 0, 0.25, 0, 0x94a3b8);
+        VoxelModelBuilder.box(fGroup, 1.6, 0.6, 1.6, 0, 0.35, 0, 0x38bdf8, 0x38bdf8, 0.3);
+        VoxelModelBuilder.box(fGroup, 0.4, 1.4, 0.4, 0, 0.9, 0, 0xcbd5e1);
+        fGroup.position.set(fPos.x, 0, fPos.z);
+        this.scene.add(fGroup);
+        this.grid[26][18] = 6;
+
+        // Lampu Jalan (Menyala saat malam)
+        [[16, 22], [20, 24], [16, 14], [20, 8]].forEach(([tx, tz]) => {
+            const p = this.tileToWorld(tx, tz);
+            const lg = new THREE.Group();
+            VoxelModelBuilder.box(lg, 0.22, 2.6, 0.22, 0, 1.3, 0, 0x334155);
+            const bulb = VoxelModelBuilder.box(lg, 0.45, 0.45, 0.45, 0, 2.75, 0, 0xfef08a, 0xfacc15, 0.2);
+            const pl = new THREE.PointLight(0xfacc15, 0, 10);
+            pl.position.set(0, 2.8, 0); lg.add(pl);
+            lg.position.set(p.x, 0, p.z);
+            this.scene.add(lg);
+            this.lamps.push({ bulb, light: pl });
+        });
+
+        // Peti Harta Karun 3D di Pulau Danau Kristal (x: 30, z: 22)
+        const cPos = this.tileToWorld(30, 22);
+        this.chestGroup = new THREE.Group();
+        VoxelModelBuilder.box(this.chestGroup, 1.1, 0.7, 0.8, 0, 0.35, 0, 0xb45309);
+        VoxelModelBuilder.box(this.chestGroup, 1.15, 0.16, 0.85, 0, 0.7, 0, 0xfacc15, 0xfacc15, 0.3);
+        this.chestGroup.position.set(cPos.x, 0, cPos.z);
+        this.scene.add(this.chestGroup);
+    },
+
+    buildNPCs() {
+        const defs = [
+            { id: 'prof', name: 'Prof. Bima', tx: 14, tz: 30, shirt: 0xf8fafc, pants: 0x334155, hat: 0x94a3b8, role: 'prof' },
+            { id: 'nurse', name: 'Perawat Sari', tx: 11, tz: 24, shirt: 0xf472b6, pants: 0xffffff, hat: 0xec4899, role: 'heal' },
+            { id: 'shop', name: 'Pedagang Tono', tx: 21, tz: 24, shirt: 0x2563eb, pants: 0x1e293b, hat: 0xfacc15, role: 'shop' },
+            { id: 'gym', name: 'Ketua Gym Arya', tx: 18, tz: 6, shirt: 0x7e22ce, pants: 0x1e1b4b, hat: 0xfacc15, role: 'gym' }
         ];
-        rows.forEach(r => {
-            const card = document.createElement('div');
-            card.className = 'list-card';
-            card.innerHTML = `<div class="list-info"><div class="list-title">${r.name}</div><div class="list-sub">${r.desc}</div></div>`;
-            if (r.btn) {
-                const b = document.createElement('button');
-                b.className = 'mini-btn';
-                b.textContent = 'PAKAI';
-                b.onclick = r.btn;
-                card.appendChild(b);
-            }
-            body.appendChild(card);
+        defs.forEach(d => {
+            const m = VoxelModelBuilder.buildHuman({ ...d, isNpc: true });
+            const p = this.tileToWorld(d.tx, d.tz);
+            m.position.set(p.x, 0, p.z);
+            this.scene.add(m);
+            this.npcs.push({ ...d, mesh: m, wx: p.x, wz: p.z });
         });
-    } else if (tab === 'sys') {
-        const card = document.createElement('div');
-        card.className = 'list-card';
-        card.style.flexDirection = 'column';
-        card.style.alignItems = 'stretch';
-        card.innerHTML = `
-            <div class="list-title">PENYIMPANAN GAME</div>
-            <div class="list-sub">Progres otomatis tersimpan, atau simpan manual di sini.</div>
-            <div style="display:flex; gap:8px; margin-top:6px;">
-                <button class="retro-btn green" id="btnManualSave" style="flex:1;">SIMPAN</button>
-                <button class="retro-btn" id="btnResetGame" style="flex:1;">RESET DATA</button>
-            </div>
-        `;
-        body.appendChild(card);
-        card.querySelector('#btnManualSave').onclick = () => {
-            saveGame();
-            Audio8Bit.play('heal');
-            card.querySelector('.list-sub').textContent = 'Data berhasil disimpan ke browser!';
-        };
-        card.querySelector('#btnResetGame').onclick = () => {
-            localStorage.removeItem(SAVE_KEY);
-            location.reload();
-        };
-    }
-}
+    },
 
-function useOverworldPotion(key, amount) {
-    const lead = state.team[0];
-    if (!lead || lead.hp >= lead.maxHp) return;
-    state.bag[key]--;
-    lead.hp = Math.min(lead.maxHp, lead.hp + amount);
-    Audio8Bit.play('heal');
-    saveGame();
-    renderMenuTab('bag');
-}
+    buildPlayer() {
+        this.player = VoxelModelBuilder.buildHuman({ shirt: 0x2563eb, pants: 0x1e293b, hat: 0xef4444 });
+        const p = this.tileToWorld(GameState.data.px, GameState.data.pz);
+        this.player.position.set(p.x, 0, p.z);
+        this.scene.add(this.player);
+    },
 
-document.querySelectorAll('#mainMenuModal .tab-btn').forEach(b => {
-    b.onclick = () => { Audio8Bit.play('blip'); renderMenuTab(b.dataset.tab); };
-});
-document.getElementById('btnMenu').onclick = () => {
-    if (gameMode === 'MENU') closeMainMenu();
-    else openMainMenu();
-};
-document.getElementById('btnCloseMenu').onclick = closeMainMenu;
-
-// --- 11. LAYAR PEMBUKA & PILIHAN STARTER ---
-function initTitleAndStarter() {
-    // Pratinjau sprite di Layar Pembuka
-    const row = document.getElementById('titlePreviews');
-    ['FLARBY', 'AQUAFIN', 'LEAFY', 'SPARKIT'].forEach(id => {
-        const c = makeSpriteCanvas(id);
-        c.className = 'preview-canvas';
-        row.appendChild(c);
-    });
-
-    if (hasSave()) {
-        document.getElementById('btnContinue').style.display = 'inline-block';
-    }
-
-    document.getElementById('btnNewGame').onclick = () => {
-        Audio8Bit.play('blip');
-        document.getElementById('titleScreen').classList.remove('active');
-        document.getElementById('starterScreen').classList.add('active');
-        gameMode = 'STARTER';
-    };
-
-    document.getElementById('btnContinue').onclick = () => {
-        Audio8Bit.play('blip');
-        if (loadGame()) {
-            document.getElementById('titleScreen').classList.remove('active');
-            gameMode = 'OVERWORLD';
-            updateHudStrip();
+    buildFireflies() {
+        const geo = new THREE.BufferGeometry();
+        const count = 90;
+        const pos = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+            pos[i * 3] = (Math.random() - 0.5) * 60;
+            pos[i * 3 + 1] = 1 + Math.random() * 6;
+            pos[i * 3 + 2] = (Math.random() - 0.5) * 60;
         }
-    };
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const mat = new THREE.PointsMaterial({ color: 0xfef08a, size: 0.25, transparent: true, opacity: 0.75 });
+        this.fireflies = new THREE.Points(geo, mat);
+        this.scene.add(this.fireflies);
+    },
 
-    // Kartu Pilihan Starter
-    const grid = document.getElementById('starterGrid');
-    ['FLARBY', 'AQUAFIN', 'LEAFY'].forEach(id => {
-        const sp = SPECIES[id];
-        const card = document.createElement('div');
-        card.className = 'starter-card';
-        card.appendChild(makeSpriteCanvas(id));
-        const info = document.createElement('div');
-        info.innerHTML = `
-            <div class="starter-name">${sp.name}</div>
-            <div class="type-pill" style="background:${TYPE_COLORS[sp.type]}; margin-top:4px;">${sp.type}</div>
-        `;
-        card.appendChild(info);
-        card.onclick = () => {
+    buildTitleDiorama() {
+        this.dioramaGroup = new THREE.Group();
+        this.dioramaGroup.position.set(0, 60, 0);
+        // Pulau Voxel Melayang
+        VoxelModelBuilder.box(this.dioramaGroup, 6.5, 1.0, 6.5, 0, -0.5, 0, 0x4ea854);
+        VoxelModelBuilder.box(this.dioramaGroup, 5.2, 1.2, 5.2, 0, -1.6, 0, 0x8b5a2b);
+        const f = VoxelModelBuilder.buildPixelMon('FLARBY'); f.position.set(-1.8, 0, 0.6); f.rotation.y = 0.4;
+        const a = VoxelModelBuilder.buildPixelMon('AQUAFIN'); a.position.set(0, 0, -1.2);
+        const l = VoxelModelBuilder.buildPixelMon('LEAFY'); l.position.set(1.8, 0, 0.6); l.rotation.y = -0.4;
+        this.dioramaGroup.add(f, a, l);
+        this.dioramaGroup.userData.mons = [f, a, l];
+        this.scene.add(this.dioramaGroup);
+    },
+
+    buildStarterPodiums() {
+        this.starterGroup = new THREE.Group();
+        this.starterGroup.position.set(0, 95, 0);
+        ['FLARBY', 'AQUAFIN', 'LEAFY'].forEach((id, i) => {
+            const x = (i - 1) * 3.4;
+            VoxelModelBuilder.box(this.starterGroup, 2.0, 0.6, 2.0, x, -0.3, 0, 0x334155);
+            VoxelModelBuilder.box(this.starterGroup, 2.1, 0.12, 2.1, x, 0.02, 0, 0xfacc15, 0xfacc15, 0.35);
+            const mon = VoxelModelBuilder.buildPixelMon(id);
+            mon.position.set(x, 0.1, 0);
+            mon.scale.setScalar(1.15);
+            this.starterGroup.add(mon);
+            this.starterModels.push({ id, mesh: mon });
+        });
+        this.scene.add(this.starterGroup);
+    },
+
+    applyTimePreset(idx) {
+        GameState.timePreset = idx % 3;
+        const presets = [
+            { name: '☀️ Siang', sky: 0x7dd3fc, fog: 0x7dd3fc, dir: 0xfffbeb, di: 1.05, hemi: 0.78, lamp: 0 },
+            { name: '🌇 Senja', sky: 0xfb923c, fog: 0xfdba74, dir: 0xfde047, di: 0.9, hemi: 0.55, lamp: 0.6 },
+            { name: '🌙 Malam', sky: 0x0f172a, fog: 0x0f172a, dir: 0x93c5fd, di: 0.45, hemi: 0.32, lamp: 1.8 }
+        ];
+        const p = presets[GameState.timePreset];
+        this.scene.background = new THREE.Color(p.sky);
+        this.scene.fog.color.setHex(p.fog);
+        this.dirLight.color.setHex(p.dir);
+        this.dirLight.intensity = p.di;
+        this.hemiLight.intensity = p.hemi;
+        this.lamps.forEach(l => { l.light.intensity = p.lamp; l.bulb.material.emissiveIntensity = p.lamp > 0 ? 1.2 : 0.15; });
+        document.getElementById('btnTime').textContent = p.name;
+    },
+
+    isBlocked(wx, wz) {
+        const { tx, tz } = this.worldToTile(wx, wz);
+        if (tx < 0 || tz < 0 || tx >= Config.MAP_SIZE || tz >= Config.MAP_SIZE) return true;
+        const t = this.grid[tz][tx];
+        if (t === 2 || t === 6) return true;
+        for (const n of this.npcs) {
+            if (Math.hypot(wx - n.wx, wz - n.wz) < 1.35) return true;
+        }
+        return false;
+    },
+
+    getNearbyInteractable() {
+        const px = this.player.position.x, pz = this.player.position.z;
+        for (const n of this.npcs) {
+            if (Math.hypot(px - n.wx, pz - n.wz) < 2.8) return { type: 'npc', obj: n };
+        }
+        if (this.chestGroup && !GameState.data.chestOpened) {
+            if (Math.hypot(px - this.chestGroup.position.x, pz - this.chestGroup.position.z) < 2.6) {
+                return { type: 'chest', obj: this.chestGroup };
+            }
+        }
+        return null;
+    },
+
+    update(dt, t, input) {
+        // Animasi lingkungan
+        if (this.waterMesh) this.waterMesh.material.map.offset.x = (t * 0.12) % 1;
+        this.grassTufts.forEach((g, i) => { g.rotation.z = Math.sin(t * 2.5 + i) * 0.08; });
+        this.npcs.forEach(n => {
+            if (n.mesh.userData.marker) {
+                n.mesh.userData.marker.position.y = 2.45 + Math.sin(t * 3.5) * 0.15;
+                n.mesh.userData.marker.rotation.y = t * 2;
+            }
+        });
+        if (this.fireflies) this.fireflies.position.y = Math.sin(t * 1.2) * 0.4;
+
+        if (GameState.mode === 'TITLE') {
+            this.dioramaGroup.rotation.y = t * 0.35;
+            this.dioramaGroup.userData.mons.forEach(m => VoxelModelBuilder.animateMon(m, t));
+            this.camera.position.set(0, 63.2, 8.8);
+            this.camera.lookAt(0, 60.5, 0);
+            return;
+        }
+
+        if (GameState.mode === 'STARTER') {
+            this.starterModels.forEach(s => {
+                s.mesh.rotation.y = t * 0.9;
+                VoxelModelBuilder.animateMon(s.mesh, t);
+            });
+            this.camera.position.set(0, 97.6, 8.5);
+            this.camera.lookAt(0, 95.6, 0);
+            return;
+        }
+
+        // Gerak Pemain saat EXPLORE
+        let moving = false;
+        if (GameState.mode === 'EXPLORE') {
+            let dx = 0, dz = 0;
+            if (input.up) dz -= 1;
+            if (input.down) dz += 1;
+            if (input.left) dx -= 1;
+            if (input.right) dx += 1;
+
+            if (dx !== 0 || dz !== 0) {
+                moving = true;
+                const len = Math.hypot(dx, dz);
+                dx /= len; dz /= len;
+                const speed = 7.2 * dt;
+                const nx = this.player.position.x + dx * speed;
+                const nz = this.player.position.z + dz * speed;
+
+                if (!this.isBlocked(nx, this.player.position.z)) this.player.position.x = nx;
+                if (!this.isBlocked(this.player.position.x, nz)) this.player.position.z = nz;
+
+                const targetRot = Math.atan2(dx, dz);
+                this.player.rotation.y = targetRot;
+
+                // Cek Wild Encounter di rumput tinggi (4) atau rumput langka (5)
+                const { tx, tz } = this.worldToTile(this.player.position.x, this.player.position.z);
+                GameState.data.px = tx; GameState.data.pz = tz;
+                const tile = this.grid[tz] && this.grid[tz][tx];
+                if ((tile === 4 || tile === 5) && Math.random() < dt * 0.55) {
+                    Battle3D.startWild(tile === 5);
+                }
+            }
+        }
+
+        // Animasi ayunan tangan & kaki pemain
+        const u = this.player.userData;
+        const swing = moving ? Math.sin(t * 13) * 0.65 : 0;
+        u.leftArm.rotation.x = swing; u.rightArm.rotation.x = -swing;
+        u.leftLeg.rotation.x = -swing; u.rightLeg.rotation.x = swing;
+
+        // Kamera Third-Person Halus (3 Preset)
+        const camOffsets = [
+            { y: 11.5, z: 12.5 }, // Normal
+            { y: 16.5, z: 18.0 }, // Sinematik
+            { y: 6.8, z: 8.2 }    // Dekat
+        ];
+        const co = camOffsets[GameState.camPreset];
+        const desiredPos = new THREE.Vector3(this.player.position.x, co.y, this.player.position.z + co.z);
+        this.camera.position.lerp(desiredPos, 0.12);
+        this.camera.lookAt(this.player.position.x, 1.0, this.player.position.z);
+    }
+};
+
+/* ============================================================================
+   MODUL 7: BATTLE 3D (Panggung 3D, Partikel Elemen, Pixel Ball 3D, Turn Lock)
+============================================================================ */
+const Battle3D = {
+    scene: null, camera: null,
+    playerMesh: null, enemyMesh: null, ballMesh: null,
+    particles: [],
+    isTrainer: false, trainerName: '',
+    enemyTeam: [], enemyIdx: 0, playerIdx: 0,
+    isBusy: false, subMenu: 'main',
+    shakeTime: 0, atkBoost: 1,
+    ballAnim: null,
+
+    init() {
+        this.scene = new THREE.Scene();
+        this.scene.background = new THREE.Color(0x1e293b);
+        this.scene.fog = new THREE.FogExp2(0x1e293b, 0.025);
+
+        this.camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+        this.scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.9));
+        const dl = new THREE.DirectionalLight(0xfffbeb, 1.1);
+        dl.position.set(8, 16, 10); dl.castShadow = true;
+        this.scene.add(dl);
+
+        // Lantai Panggung Pertarungan 3D
+        const aTex = PixelTextureFactory.cache.arena.clone();
+        aTex.needsUpdate = true; aTex.wrapS = aTex.wrapT = THREE.RepeatWrapping; aTex.repeat.set(8, 8);
+        const floor = new THREE.Mesh(
+            new THREE.CylinderGeometry(11, 11.5, 0.8, 24),
+            new THREE.MeshStandardMaterial({ map: aTex, roughness: 0.85 })
+        );
+        floor.position.y = -0.4; floor.receiveShadow = true;
+        this.scene.add(floor);
+
+        // Lingkaran Podium Pemain & Musuh
+        const padGeo = new THREE.CylinderGeometry(2.1, 2.3, 0.14, 16);
+        const pPad = new THREE.Mesh(padGeo, VoxelModelBuilder.mat(0x3b82f6, 0x2563eb, 0.25));
+        pPad.position.set(-3.2, 0.07, 1.5); this.scene.add(pPad);
+        const ePad = new THREE.Mesh(padGeo, VoxelModelBuilder.mat(0xef4444, 0xdc2626, 0.25));
+        ePad.position.set(3.2, 0.07, -1.5); this.scene.add(ePad);
+    },
+
+    startWild(isRare) {
+        const pool = isRare
+            ? ['SPARKIT', 'PEBBLOR', 'GLOOMIX', 'GLACIBUN', 'VOLCRAX', 'DRAGOREX']
+            : ['FLARBY', 'AQUAFIN', 'LEAFY', 'FLUTTAR', 'SPARKIT'];
+        let id = pool[Math.floor(Math.random() * pool.length)];
+        if (id === 'DRAGOREX' && Math.random() < 0.65) id = 'VOLCRAX';
+        const lvl = isRare ? (6 + Math.floor(Math.random() * 4)) : (3 + Math.floor(Math.random() * 3));
+        if (!GameState.data.dex[id]) GameState.data.dex[id] = 'seen';
+        this.begin(false, '', [Config.createMon(id, lvl)]);
+    },
+
+    startGym() {
+        const team = [
+            Config.createMon('PEBBLOR', 7),
+            Config.createMon('VOLCRAX', 9),
+            Config.createMon('DRAGOREX', 11)
+        ];
+        team.forEach(m => { if (!GameState.data.dex[m.id]) GameState.data.dex[m.id] = 'seen'; });
+        this.begin(true, 'Ketua Gym Arya', team);
+    },
+
+    begin(isTrainer, trainerName, enemyTeam) {
+        const aliveIdx = GameState.data.team.findIndex(m => m.hp > 0);
+        if (aliveIdx === -1) return;
+
+        GameState.mode = 'BATTLE';
+        this.isTrainer = isTrainer;
+        this.trainerName = trainerName;
+        this.enemyTeam = enemyTeam;
+        this.enemyIdx = 0;
+        this.playerIdx = aliveIdx;
+        this.isBusy = false;
+        this.subMenu = 'main';
+        this.atkBoost = 1;
+        this.ballAnim = null;
+
+        this.spawnModels();
+        Audio8Bit.play('encounter');
+        UIController.showBattle(true);
+        this.updateCards();
+        const e = this.enemyTeam[0];
+        this.setLog(isTrainer ? `${trainerName} mengirim ${e.name} Lv.${e.level}!` : `${e.name} liar Lv.${e.level} muncul!`);
+        this.renderActions();
+    },
+
+    spawnModels() {
+        if (this.playerMesh) this.scene.remove(this.playerMesh);
+        if (this.enemyMesh) this.scene.remove(this.enemyMesh);
+        if (this.ballMesh) { this.scene.remove(this.ballMesh); this.ballMesh = null; }
+
+        const p = GameState.data.team[this.playerIdx];
+        const e = this.enemyTeam[this.enemyIdx];
+
+        this.playerMesh = VoxelModelBuilder.buildPixelMon(p.id);
+        this.playerMesh.position.set(-3.2, 0.15, 1.5);
+        this.playerMesh.rotation.y = Math.PI * 0.65;
+        this.playerMesh.scale.setScalar(1.35);
+        this.scene.add(this.playerMesh);
+
+        this.enemyMesh = VoxelModelBuilder.buildPixelMon(e.id);
+        this.enemyMesh.position.set(3.2, 0.15, -1.5);
+        this.enemyMesh.rotation.y = -Math.PI * 0.35;
+        this.enemyMesh.scale.setScalar(1.35);
+        this.scene.add(this.enemyMesh);
+    },
+
+    setLog(txt) { document.getElementById('battleLog').textContent = txt; },
+
+    updateCards() {
+        const p = GameState.data.team[this.playerIdx];
+        const e = this.enemyTeam[this.enemyIdx];
+        if (!p || !e) return;
+
+        document.getElementById('bEnemyName').textContent = e.name;
+        const et = document.getElementById('bEnemyType');
+        et.textContent = e.type; et.style.background = Config.TYPE_COLORS[e.type];
+        const ePct = Math.max(0, (e.hp / e.maxHp) * 100);
+        const eBar = document.getElementById('bEnemyHpBar');
+        eBar.style.width = `${ePct}%`;
+        eBar.style.background = ePct > 50 ? '#22c55e' : (ePct > 25 ? '#eab308' : '#ef4444');
+        document.getElementById('bEnemyHpText').textContent = `Lv.${e.level} • ${e.hp}/${e.maxHp}`;
+
+        document.getElementById('bPlayerName').textContent = p.name;
+        const pt = document.getElementById('bPlayerType');
+        pt.textContent = p.type; pt.style.background = Config.TYPE_COLORS[p.type];
+        const pPct = Math.max(0, (p.hp / p.maxHp) * 100);
+        const pBar = document.getElementById('bPlayerHpBar');
+        pBar.style.width = `${pPct}%`;
+        pBar.style.background = pPct > 50 ? '#22c55e' : (pPct > 25 ? '#eab308' : '#ef4444');
+        document.getElementById('bPlayerExpBar').style.width = `${Math.min(100, (p.exp / p.maxExp) * 100)}%`;
+        document.getElementById('bPlayerHpText').textContent = `Lv.${p.level} • ${p.hp}/${p.maxHp}`;
+    },
+
+    renderActions() {
+        const box = document.getElementById('battleActions');
+        box.innerHTML = '';
+        if (this.isBusy) return;
+
+        const addBtn = (label, sub, cls, disabled, fn) => {
+            const b = document.createElement('button');
+            b.className = `act-btn ${cls}`;
+            b.disabled = disabled;
+            b.innerHTML = `<span>${label}</span>${sub ? `<small style="opacity:0.8;font-size:0.7rem;">${sub}</small>` : ''}`;
+            b.onclick = () => { if (this.isBusy) return; Audio8Bit.play('blip'); fn(); };
+            box.appendChild(b);
+        };
+
+        if (this.subMenu === 'main') {
+            addBtn('⚔️ Tarung', '', 'red', false, () => { this.subMenu = 'fight'; this.renderActions(); });
+            addBtn('🎒 Tas', '', 'gold', false, () => { this.subMenu = 'bag'; this.renderActions(); });
+            addBtn('🐾 Tim', '', 'green', false, () => { this.subMenu = 'team'; this.renderActions(); });
+            addBtn('🏃 Kabur', '', 'blue', this.isTrainer, () => this.flee());
+        } else if (this.subMenu === 'fight') {
+            const p = GameState.data.team[this.playerIdx];
+            Config.SPECIES[p.id].moves.forEach(mv => {
+                const sub = mv.kind === 'atk' ? `${mv.type} • Pow ${mv.power}` : (mv.kind === 'heal' ? 'Pulihkan HP' : 'ATK +25%');
+                addBtn(mv.name, sub, '', false, () => this.doPlayerMove(mv));
+            });
+            addBtn('↩ Kembali', '', '', false, () => { this.subMenu = 'main'; this.renderActions(); });
+        } else if (this.subMenu === 'bag') {
+            const bag = GameState.data.bag;
+            addBtn(`🔴 Pixel Ball (${bag.ball})`, 'Tangkap', 'red', bag.ball <= 0 || this.isTrainer, () => this.throwBall(false));
+            addBtn(`🔵 Mega Ball (${bag.megaBall})`, 'Peluang 2x', 'blue', bag.megaBall <= 0 || this.isTrainer, () => this.throwBall(true));
+            addBtn(`❤️ Ramuan HP (${bag.potion})`, '+40 HP', 'green', bag.potion <= 0, () => this.usePotion('potion', 40));
+            addBtn(`✨ Ramuan Super (${bag.superPotion})`, '+90 HP', 'gold', bag.superPotion <= 0, () => this.usePotion('superPotion', 90));
+            addBtn('↩ Kembali', '', '', false, () => { this.subMenu = 'main'; this.renderActions(); });
+        } else if (this.subMenu === 'team') {
+            GameState.data.team.forEach((m, i) => {
+                addBtn(`${m.name} Lv.${m.level}`, `HP ${m.hp}/${m.maxHp}`, '', m.hp <= 0 || i === this.playerIdx, () => this.switchMon(i));
+            });
+            addBtn('↩ Kembali', '', '', false, () => { this.subMenu = 'main'; this.renderActions(); });
+        }
+    },
+
+    spawnElementParticles(pos, type) {
+        const hex = parseInt((Config.TYPE_COLORS[type] || '#facc15').replace('#', '0x'));
+        for (let i = 0; i < 20; i++) {
+            const m = new THREE.Mesh(VoxelModelBuilder.unitBox, VoxelModelBuilder.mat(hex, hex, 0.8));
+            const s = 0.16 + Math.random() * 0.22;
+            m.scale.set(s, s, s);
+            m.position.set(pos.x + (Math.random() - 0.5) * 1.6, pos.y + 0.8 + Math.random() * 1.2, pos.z + (Math.random() - 0.5) * 1.6);
+            m.userData = {
+                vx: (Math.random() - 0.5) * 6,
+                vy: 1.5 + Math.random() * 4,
+                vz: (Math.random() - 0.5) * 6,
+                life: 0.55 + Math.random() * 0.35
+            };
+            this.scene.add(m);
+            this.particles.push(m);
+        }
+    },
+
+    floatText(text, isEnemy, color) {
+        const layer = document.getElementById('floatingDmgLayer');
+        const el = document.createElement('div');
+        el.className = 'dmg-float';
+        el.textContent = text;
+        el.style.color = color;
+        el.style.left = isEnemy ? '66%' : '34%';
+        el.style.top = isEnemy ? '34%' : '46%';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+    },
+
+    doPlayerMove(mv) {
+        this.isBusy = true;
+        this.subMenu = 'main';
+        this.renderActions();
+
+        const p = GameState.data.team[this.playerIdx];
+        const e = this.enemyTeam[this.enemyIdx];
+
+        if (mv.kind === 'heal') {
+            const amt = Math.floor(p.maxHp * 0.45);
+            p.hp = Math.min(p.maxHp, p.hp + amt);
+            Audio8Bit.play('heal');
+            this.spawnElementParticles(this.playerMesh.position, mv.type);
+            this.floatText(`+${amt} HP`, false, '#4ade80');
+            this.setLog(`${p.name} memakai ${mv.name} dan memulihkan ${amt} HP!`);
+        } else if (mv.kind === 'buff') {
+            this.atkBoost = Math.min(2.0, this.atkBoost + 0.25);
+            Audio8Bit.play('buff');
+            this.spawnElementParticles(this.playerMesh.position, mv.type);
+            this.floatText('ATK NAIK!', false, '#facc15');
+            this.setLog(`${p.name} memakai ${mv.name}! Serangannya meningkat!`);
+        } else {
+            const eff = Config.getEff(mv.type, e.type);
+            const dmg = Math.max(4, Math.floor(((p.atk * this.atkBoost * 0.65 + mv.power * 0.7 - e.def * 0.25) * eff) * (0.9 + Math.random() * 0.2)));
+            e.hp = Math.max(0, e.hp - dmg);
+            this.playerMesh.position.x += 1.4;
+            setTimeout(() => { if (this.playerMesh) this.playerMesh.position.x = -3.2; }, 220);
+            this.shakeTime = 0.28;
+            this.spawnElementParticles(this.enemyMesh.position, mv.type);
+            Audio8Bit.play(eff > 1 ? 'super' : 'hit');
+            this.floatText(`-${dmg}`, true, eff > 1 ? '#facc15' : '#f87171');
+            const note = eff > 1 ? ' Sangat Efektif!' : (eff < 1 ? ' Kurang Efektif...' : '');
+            this.setLog(`${p.name} memakai ${mv.name}! (-${dmg} HP)${note}`);
+        }
+
+        this.updateCards();
+        setTimeout(() => {
+            if (e.hp <= 0) this.onEnemyDefeated();
+            else this.doEnemyTurn();
+        }, 1050);
+    },
+
+    doEnemyTurn() {
+        const p = GameState.data.team[this.playerIdx];
+        const e = this.enemyTeam[this.enemyIdx];
+        const moves = Config.SPECIES[e.id].moves.filter(m => m.kind === 'atk');
+        const mv = moves[Math.floor(Math.random() * moves.length)];
+        const eff = Config.getEff(mv.type, p.type);
+        const dmg = Math.max(3, Math.floor(((e.atk * 0.58 + mv.power * 0.55 - p.def * 0.25) * eff) * (0.9 + Math.random() * 0.2)));
+        p.hp = Math.max(0, p.hp - dmg);
+
+        this.enemyMesh.position.x -= 1.4;
+        setTimeout(() => { if (this.enemyMesh) this.enemyMesh.position.x = 3.2; }, 220);
+        this.shakeTime = 0.28;
+        this.spawnElementParticles(this.playerMesh.position, mv.type);
+        Audio8Bit.play(eff > 1 ? 'super' : 'hit');
+        this.floatText(`-${dmg}`, false, '#ef4444');
+        this.setLog(`${e.name} menyerang dengan ${mv.name}! (-${dmg} HP)`);
+        this.updateCards();
+
+        setTimeout(() => {
+            if (p.hp <= 0) {
+                const next = GameState.data.team.findIndex(m => m.hp > 0);
+                if (next === -1) {
+                    this.setLog('Semua PixelMon pingsan! Kembali ke Pusat Penyembuhan...');
+                    setTimeout(() => {
+                        GameState.data.team.forEach(m => m.hp = m.maxHp);
+                        const home = World3D.tileToWorld(11, 25);
+                        World3D.player.position.set(home.x, 0, home.z);
+                        this.finish();
+                    }, 1300);
+                } else {
+                    this.playerIdx = next;
+                    this.atkBoost = 1;
+                    this.spawnModels();
+                    this.updateCards();
+                    this.setLog(`${p.name} pingsan! Maju, ${GameState.data.team[next].name}!`);
+                    setTimeout(() => { this.isBusy = false; this.renderActions(); }, 800);
+                }
+            } else {
+                this.isBusy = false;
+                this.renderActions();
+            }
+        }, 1000);
+    },
+
+    onEnemyDefeated() {
+        const p = GameState.data.team[this.playerIdx];
+        const e = this.enemyTeam[this.enemyIdx];
+        const expGain = e.level * 18;
+        const coinGain = e.level * (this.isTrainer ? 35 : 14);
+        p.exp += expGain;
+        GameState.data.coins += coinGain;
+
+        let lvlText = '';
+        while (p.exp >= p.maxExp) {
+            p.exp -= p.maxExp;
+            p.level++;
+            p.maxExp = p.level * 30;
+            p.maxHp += 8; p.hp = Math.min(p.maxHp, p.hp + 8);
+            p.atk += 3; p.def += 2;
+            lvlText = ` ${p.name} NAIK KE LV.${p.level}!`;
+            Audio8Bit.play('levelup');
+        }
+        this.updateCards();
+        this.setLog(`${e.name} pingsan! +${expGain} EXP, +${coinGain} Koin.${lvlText}`);
+        GameState.save();
+
+        setTimeout(() => {
+            if (this.enemyIdx + 1 < this.enemyTeam.length) {
+                this.enemyIdx++;
+                this.spawnModels();
+                this.updateCards();
+                const ne = this.enemyTeam[this.enemyIdx];
+                this.setLog(`${this.trainerName} mengirim ${ne.name} Lv.${ne.level}!`);
+                setTimeout(() => { this.isBusy = false; this.renderActions(); }, 950);
+            } else {
+                const wonGym = this.isTrainer;
+                this.finish();
+                if (wonGym) {
+                    GameState.data.badge = true;
+                    GameState.save();
+                    UIController.updateExploreHUD();
+                    UIController.openDialog([
+                        { speaker: 'Ketua Gym Arya', text: 'Pertarungan 3D yang luar biasa! Kamu berhak menerima LENCANA PIXEL 3D!' },
+                        { speaker: 'Sistem', text: 'Selamat Juara! Terus jelajahi Dunia Voxel dan lengkapi seluruh 10 spesies di PixelDex!' }
+                    ]);
+                }
+            }
+        }, 1350);
+    },
+
+    throwBall(isMega) {
+        this.isBusy = true;
+        this.subMenu = 'main';
+        this.renderActions();
+        if (isMega) GameState.data.bag.megaBall--; else GameState.data.bag.ball--;
+
+        const e = this.enemyTeam[this.enemyIdx];
+        const hpRatio = e.hp / e.maxHp;
+        const chance = Math.min(0.95, (isMega ? 0.55 : 0.34) + (1 - hpRatio) * 0.58);
+        const caught = Math.random() < chance;
+
+        this.ballMesh = VoxelModelBuilder.buildPixelBall(isMega);
+        this.ballMesh.position.set(-2.6, 1.4, 1.2);
+        this.scene.add(this.ballMesh);
+
+        Audio8Bit.play('throw');
+        this.setLog(`Kamu melempar ${isMega ? 'Mega Ball' : 'Pixel Ball'} ke ${e.name}!`);
+        this.ballAnim = { stage: 'throw', t: 0, wobbles: caught ? 3 : 1 + Math.floor(Math.random() * 2), caught };
+    },
+
+    usePotion(key, amt) {
+        this.isBusy = true;
+        this.subMenu = 'main';
+        this.renderActions();
+        GameState.data.bag[key]--;
+        const p = GameState.data.team[this.playerIdx];
+        p.hp = Math.min(p.maxHp, p.hp + amt);
+        Audio8Bit.play('heal');
+        this.spawnElementParticles(this.playerMesh.position, 'Daun');
+        this.floatText(`+${amt} HP`, false, '#4ade80');
+        this.setLog(`${p.name} dipulihkan +${amt} HP!`);
+        this.updateCards();
+        setTimeout(() => this.doEnemyTurn(), 950);
+    },
+
+    switchMon(idx) {
+        this.isBusy = true;
+        this.subMenu = 'main';
+        this.renderActions();
+        this.playerIdx = idx;
+        this.atkBoost = 1;
+        this.spawnModels();
+        this.updateCards();
+        this.setLog(`Maju, ${GameState.data.team[idx].name}!`);
+        setTimeout(() => this.doEnemyTurn(), 900);
+    },
+
+    flee() {
+        this.isBusy = true;
+        this.renderActions();
+        this.setLog('Berhasil kabur dengan aman!');
+        Audio8Bit.play('step');
+        setTimeout(() => this.finish(), 700);
+    },
+
+    finish() {
+        UIController.showBattle(false);
+        GameState.mode = 'EXPLORE';
+        this.isBusy = false;
+        UIController.updateExploreHUD();
+        GameState.save();
+    },
+
+    update(dt, t) {
+        if (this.playerMesh) VoxelModelBuilder.animateMon(this.playerMesh, t);
+        if (this.enemyMesh && this.enemyMesh.visible) VoxelModelBuilder.animateMon(this.enemyMesh, t);
+
+        // Kamera dinamis mengorbit perlahan + efek getar saat hit
+        const camX = Math.sin(t * 0.35) * 1.8;
+        let sx = 0, sy = 0;
+        if (this.shakeTime > 0) {
+            this.shakeTime -= dt;
+            sx = (Math.random() - 0.5) * 0.5;
+            sy = (Math.random() - 0.5) * 0.5;
+        }
+        this.camera.position.set(camX + sx, 4.8 + sy, 9.8);
+        this.camera.lookAt(0, 1.1, 0);
+
+        // Update partikel 3D
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.position.x += p.userData.vx * dt;
+            p.position.y += p.userData.vy * dt;
+            p.position.z += p.userData.vz * dt;
+            p.userData.vy -= 9 * dt;
+            p.userData.life -= dt;
+            if (p.userData.life <= 0) { this.scene.remove(p); this.particles.splice(i, 1); }
+        }
+
+        // Animasi Lempar & Goyangan Pixel Ball 3D
+        if (this.ballAnim && this.ballMesh) {
+            const ba = this.ballAnim;
+            ba.t += dt;
+            if (ba.stage === 'throw') {
+                const p = Math.min(1, ba.t / 0.55);
+                this.ballMesh.position.x = -2.6 + (3.2 - (-2.6)) * p;
+                this.ballMesh.position.z = 1.2 + (-1.5 - 1.2) * p;
+                this.ballMesh.position.y = 1.4 + Math.sin(p * Math.PI) * 3.5;
+                this.ballMesh.rotation.x += dt * 10;
+                if (p >= 1) {
+                    ba.stage = 'wobble'; ba.t = 0;
+                    this.enemyMesh.visible = false;
+                    this.ballMesh.position.set(3.2, 0.45, -1.5);
+                    this.ballMesh.rotation.set(0, 0, 0);
+                    this.spawnElementParticles(this.ballMesh.position, 'Listrik');
+                }
+            } else if (ba.stage === 'wobble') {
+                const wobDur = 0.65;
+                this.ballMesh.rotation.z = Math.sin(ba.t * 14) * 0.45;
+                if (Math.floor((ba.t - dt) / wobDur) < Math.floor(ba.t / wobDur)) Audio8Bit.play('wobble');
+                if (ba.t >= ba.wobbles * wobDur) {
+                    const e = this.enemyTeam[this.enemyIdx];
+                    if (ba.caught) {
+                        ba.stage = 'done';
+                        this.ballMesh.rotation.z = 0;
+                        Audio8Bit.play('catch');
+                        this.spawnElementParticles(this.ballMesh.position, 'Naga');
+                        GameState.data.dex[e.id] = 'caught';
+                        if (GameState.data.team.length < 6) {
+                            GameState.data.team.push(e);
+                            this.setLog(`Hore! ${e.name} berhasil ditangkap dan masuk ke Tim!`);
+                        } else {
+                            this.setLog(`Hore! ${e.name} tertangkap dan dicatat di PixelDex!`);
+                        }
+                        GameState.save();
+                        setTimeout(() => { this.ballAnim = null; this.finish(); }, 1400);
+                    } else {
+                        this.ballAnim = null;
+                        this.scene.remove(this.ballMesh); this.ballMesh = null;
+                        this.enemyMesh.visible = true;
+                        this.setLog(`Yah! ${e.name} lepas dari bola!`);
+                        setTimeout(() => this.doEnemyTurn(), 900);
+                    }
+                }
+            }
+        }
+    }
+};
+
+/* ============================================================================
+   MODUL 8: UI CONTROLLER (Input, Mini-map, Dialog, Toko, Menu, Starter)
+============================================================================ */
+const UIController = {
+    input: { up: false, down: false, left: false, right: false },
+    selectedStarter: 'FLARBY',
+    dlgQueue: [], dlgCb: null,
+    menuTab: 'team',
+
+    init() {
+        if (GameState.hasSave()) document.getElementById('btnContinue').style.display = 'inline-block';
+
+        // Title Buttons
+        document.getElementById('btnNewGame').onclick = () => {
+            Audio8Bit.play('blip'); Audio8Bit.startBGM();
+            document.getElementById('titleOverlay').classList.remove('active');
+            document.getElementById('starterOverlay').classList.add('active');
+            GameState.mode = 'STARTER';
+            this.selectStarter('FLARBY');
+        };
+        document.getElementById('btnContinue').onclick = () => {
+            Audio8Bit.play('blip'); Audio8Bit.startBGM();
+            if (GameState.load()) {
+                const p = World3D.tileToWorld(GameState.data.px, GameState.data.pz);
+                World3D.player.position.set(p.x, 0, p.z);
+                document.getElementById('titleOverlay').classList.remove('active');
+                document.getElementById('exploreHUD').classList.add('active');
+                GameState.mode = 'EXPLORE';
+                this.updateExploreHUD();
+            }
+        };
+
+        // Starter Selection
+        document.querySelectorAll('.s-tab').forEach(btn => {
+            btn.onclick = () => { Audio8Bit.play('blip'); this.selectStarter(btn.dataset.id); };
+        });
+        document.getElementById('btnConfirmStarter').onclick = () => {
+            const id = this.selectedStarter;
             Audio8Bit.play('catch');
-            state = {
-                started: true, x: 13, y: 12, dir: 'down', stepFrame: 0,
-                coins: 120, badge: false,
-                bag: { ball: 6, potion: 3, superPotion: 0 },
-                team: [createMonInstance(id, 5)],
+            GameState.data = {
+                px: 18, pz: 24, coins: 150, badge: false, chestOpened: false,
+                bag: { ball: 6, megaBall: 1, potion: 3, superPotion: 1 },
+                team: [Config.createMon(id, 5)],
                 dex: { [id]: 'caught' }
             };
-            saveGame();
-            document.getElementById('starterScreen').classList.remove('active');
-            updateHudStrip();
-            openDialog([
-                { speaker: 'Prof. Bima', text: `Pilihan hebat! ${sp.name} sekarang menjadi partner pertamamu!` },
-                { speaker: 'Prof. Bima', text: 'Berjalanlah ke rumput tinggi di Selatan untuk berlatih & menangkap PixelMon liar. Semoga sukses!' }
+            const p = World3D.tileToWorld(18, 24);
+            World3D.player.position.set(p.x, 0, p.z);
+            GameState.save();
+            document.getElementById('starterOverlay').classList.remove('active');
+            document.getElementById('exploreHUD').classList.add('active');
+            this.updateExploreHUD();
+            this.openDialog([
+                { speaker: 'Prof. Bima', text: `Pilihan hebat! ${Config.SPECIES[id].name} kini menjadi partner pertamamu di Dunia Voxel!` },
+                { speaker: 'Prof. Bima', text: 'Jelajahi Padang Rumput Emas, seberangi Jembatan Danau Kristal, dan tantang Ketua Gym Arya di Utara!' }
             ]);
         };
-        grid.appendChild(card);
-    });
-}
 
-// --- 12. KONTROL KEYBOARD & TOMBOL VIRTUAL ---
-window.addEventListener('keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
-    const k = e.key.toLowerCase();
-
-    if (k === 'arrowup' || k === 'w') movePlayer(0, -1, 'up');
-    else if (k === 'arrowdown' || k === 's') movePlayer(0, 1, 'down');
-    else if (k === 'arrowleft' || k === 'a') movePlayer(-1, 0, 'left');
-    else if (k === 'arrowright' || k === 'd') movePlayer(1, 0, 'right');
-    else if (k === 'z' || k === 'enter' || k === ' ') interactOverworld();
-    else if (k === 'x' || k === 'escape') {
-        if (gameMode === 'OVERWORLD') openMainMenu();
-        else if (gameMode === 'MENU') closeMainMenu();
-        else if (gameMode === 'SHOP') {
+        // HUD Buttons
+        document.getElementById('btnTime').onclick = () => { Audio8Bit.play('blip'); World3D.applyTimePreset(GameState.timePreset + 1); };
+        document.getElementById('btnCam').onclick = () => {
+            Audio8Bit.play('blip');
+            GameState.camPreset = (GameState.camPreset + 1) % 3;
+            document.getElementById('btnCam').textContent = ['🎥 Normal', '🎥 Sinematik', '🎥 Dekat'][GameState.camPreset];
+        };
+        document.getElementById('btnAudio').onclick = () => {
+            Audio8Bit.enabled = !Audio8Bit.enabled;
+            document.getElementById('btnAudio').textContent = Audio8Bit.enabled ? '🔊 Suara' : '🔇 Bisu';
+        };
+        document.getElementById('btnOpenMenu').onclick = () => this.openMenu();
+        document.getElementById('touchMenu').onclick = () => this.openMenu();
+        document.getElementById('btnCloseMenu').onclick = () => this.closeMenu();
+        document.getElementById('btnCloseShop').onclick = () => {
             document.getElementById('shopModal').classList.remove('active');
-            gameMode = 'OVERWORLD';
+            GameState.mode = 'EXPLORE';
+        };
+        document.getElementById('dlgNextBtn').onclick = () => this.nextDialog();
+        document.getElementById('touchAct').onclick = () => this.handleAction();
+
+        document.querySelectorAll('#menuModal .m-tab').forEach(t => {
+            t.onclick = () => { Audio8Bit.play('blip'); this.renderMenuTab(t.dataset.tab); };
+        });
+
+        // Keyboard
+        window.addEventListener('keydown', e => {
+            const k = e.key.toLowerCase();
+            if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+            if (k === 'w' || k === 'arrowup') this.input.up = true;
+            if (k === 's' || k === 'arrowdown') this.input.down = true;
+            if (k === 'a' || k === 'arrowleft') this.input.left = true;
+            if (k === 'd' || k === 'arrowright') this.input.right = true;
+            if (k === 'e' || k === ' ' || k === 'enter') this.handleAction();
+            if (k === 'm') { if (GameState.mode === 'EXPLORE') this.openMenu(); else if (GameState.mode === 'MENU') this.closeMenu(); }
+            if (k === 'escape') {
+                if (GameState.mode === 'MENU') this.closeMenu();
+                else if (GameState.mode === 'SHOP') { document.getElementById('shopModal').classList.remove('active'); GameState.mode = 'EXPLORE'; }
+            }
+        });
+        window.addEventListener('keyup', e => {
+            const k = e.key.toLowerCase();
+            if (k === 'w' || k === 'arrowup') this.input.up = false;
+            if (k === 's' || k === 'arrowdown') this.input.down = false;
+            if (k === 'a' || k === 'arrowleft') this.input.left = false;
+            if (k === 'd' || k === 'arrowright') this.input.right = false;
+        });
+
+        // Touch D-Pad
+        document.querySelectorAll('.d-btn').forEach(b => {
+            const dir = b.dataset.k;
+            const on = e => { e.preventDefault(); this.input[dir] = true; };
+            const off = e => { e.preventDefault(); this.input[dir] = false; };
+            b.addEventListener('pointerdown', on);
+            b.addEventListener('pointerup', off);
+            b.addEventListener('pointerleave', off);
+            b.addEventListener('pointercancel', off);
+        });
+    },
+
+    selectStarter(id) {
+        this.selectedStarter = id;
+        document.querySelectorAll('.s-tab').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+        const sp = Config.SPECIES[id];
+        document.getElementById('starterInfoText').innerHTML = `
+            <strong style="color:${sp.color}; font-size:1.05rem;">${sp.icon} ${sp.name} (${sp.type})</strong>
+            <div style="font-size:0.84rem; color:#cbd5e1; margin:3px 0;">${sp.desc}</div>
+            <div style="font-size:0.78rem; color:#94a3b8;">HP: ${sp.hp} • ATK: ${sp.atk} • DEF: ${sp.def} • Jurus: ${sp.moves.map(m => m.name).join(', ')}</div>
+        `;
+    },
+
+    showBattle(show) {
+        document.getElementById('battleHUD').classList.toggle('active', show);
+        document.getElementById('exploreHUD').classList.toggle('active', !show);
+    },
+
+    handleAction() {
+        if (GameState.mode === 'DIALOG') { this.nextDialog(); return; }
+        if (GameState.mode !== 'EXPLORE') return;
+        const near = World3D.getNearbyInteractable();
+        if (!near) return;
+
+        if (near.type === 'chest') {
+            GameState.data.chestOpened = true;
+            GameState.data.coins += 120;
+            GameState.data.bag.megaBall += 2;
+            near.obj.visible = false;
+            Audio8Bit.play('catch');
+            GameState.save();
+            this.updateExploreHUD();
+            this.openDialog([{ speaker: 'Peti Harta Karun', text: 'Kamu menemukan 120 Koin dan 2 Mega Ball di Pulau Danau Kristal!' }]);
+        } else if (near.type === 'npc') {
+            const n = near.obj;
+            if (n.role === 'prof') {
+                this.openDialog([
+                    { speaker: 'Prof. Bima', text: 'Halo Pelatih! Ada 10 spesies PixelMon 3D tersebar di Padang Rumput, Pulau Danau, dan Hutan Utara.' },
+                    { speaker: 'Prof. Bima', text: 'Gunakan tombol Siang/Senja/Malam dan Kamera di pojok kanan atas untuk menikmati pemandangan Dunia Voxel!' }
+                ]);
+            } else if (n.role === 'heal') {
+                GameState.data.team.forEach(m => m.hp = m.maxHp);
+                Audio8Bit.play('heal');
+                GameState.save();
+                this.openDialog([{ speaker: 'Perawat Sari', text: 'Selamat datang di Pusat Penyembuhan! Seluruh PixelMon di timmu telah pulih 100%!' }]);
+            } else if (n.role === 'shop') {
+                this.openShop();
+            } else if (n.role === 'gym') {
+                this.openDialog([
+                    { speaker: 'Ketua Gym Arya', text: 'Aku Arya, Ketua Gym Dunia Voxel! Siap menghadapi Pebblor, Volcrax, dan Dragorex milikku?' }
+                ], () => Battle3D.startGym());
+            }
         }
+    },
+
+    openDialog(lines, cb = null) {
+        this.dlgQueue = [...lines]; this.dlgCb = cb;
+        GameState.mode = 'DIALOG';
+        this.nextDialog();
+    },
+
+    nextDialog() {
+        if (this.dlgQueue.length === 0) {
+            document.getElementById('dialogBox').classList.remove('active');
+            GameState.mode = 'EXPLORE';
+            if (this.dlgCb) { const fn = this.dlgCb; this.dlgCb = null; fn(); }
+            return;
+        }
+        const cur = this.dlgQueue.shift();
+        document.getElementById('dlgSpeaker').textContent = cur.speaker;
+        document.getElementById('dlgText').textContent = cur.text;
+        document.getElementById('dialogBox').classList.add('active');
+        Audio8Bit.play('blip');
+    },
+
+    openShop() {
+        GameState.mode = 'SHOP';
+        this.renderShop();
+        document.getElementById('shopModal').classList.add('active');
+    },
+
+    renderShop() {
+        document.getElementById('shopCoinsText').textContent = `Koin: ${GameState.data.coins}`;
+        const items = [
+            { k: 'ball', name: '🔴 Pixel Ball', desc: 'Menangkap PixelMon liar', cost: 25 },
+            { k: 'megaBall', name: '🔵 Mega Ball', desc: 'Peluang tangkap jauh lebih tinggi', cost: 60 },
+            { k: 'potion', name: '❤️ Ramuan HP', desc: 'Pulihkan 40 HP', cost: 20 },
+            { k: 'superPotion', name: '✨ Ramuan Super', desc: 'Pulihkan 90 HP', cost: 45 }
+        ];
+        const box = document.getElementById('shopContent');
+        box.innerHTML = '';
+        items.forEach(it => {
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `<div><strong>${it.name}</strong> <small style="color:#94a3b8;">(Punya: ${GameState.data.bag[it.k]})</small><div style="font-size:0.8rem;color:#cbd5e1;">${it.desc}</div></div>
+                <button class="hud-btn" ${GameState.data.coins < it.cost ? 'disabled style="opacity:0.4"' : ''}>${it.cost} Koin</button>`;
+            row.querySelector('button').onclick = () => {
+                if (GameState.data.coins >= it.cost) {
+                    GameState.data.coins -= it.cost; GameState.data.bag[it.k]++;
+                    Audio8Bit.play('blip'); GameState.save(); this.updateExploreHUD(); this.renderShop();
+                }
+            };
+            box.appendChild(row);
+        });
+    },
+
+    openMenu() {
+        if (GameState.mode !== 'EXPLORE') return;
+        GameState.mode = 'MENU';
+        document.getElementById('menuModal').classList.add('active');
+        this.renderMenuTab(this.menuTab);
+    },
+
+    closeMenu() {
+        document.getElementById('menuModal').classList.remove('active');
+        GameState.mode = 'EXPLORE';
+    },
+
+    renderMenuTab(tab) {
+        this.menuTab = tab;
+        document.querySelectorAll('#menuModal .m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.getElementById('menuFootInfo').textContent = `Koin: ${GameState.data.coins} • Lencana: ${GameState.data.badge ? '1/1 ★' : '0/1'}`;
+        const box = document.getElementById('menuContent');
+        box.innerHTML = '';
+
+        if (tab === 'team') {
+            GameState.data.team.forEach((m, i) => {
+                const sp = Config.SPECIES[m.id];
+                const row = document.createElement('div');
+                row.className = 'item-row';
+                row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;">
+                    <div class="swatch" style="background:${sp.color}">${sp.icon}</div>
+                    <div><strong>${m.name} Lv.${m.level} ${i === 0 ? '★' : ''}</strong>
+                    <div style="font-size:0.8rem;color:#cbd5e1;">HP ${m.hp}/${m.maxHp} • ATK ${m.atk} • DEF ${m.def} • ${m.type}</div></div></div>`;
+                if (i > 0) {
+                    const b = document.createElement('button'); b.className = 'hud-btn'; b.textContent = 'Jadikan Utama';
+                    b.onclick = () => { const tmp = GameState.data.team[0]; GameState.data.team[0] = m; GameState.data.team[i] = tmp; GameState.save(); this.renderMenuTab('team'); };
+                    row.appendChild(b);
+                }
+                box.appendChild(row);
+            });
+        } else if (tab === 'bag') {
+            const bag = GameState.data.bag;
+            const list = [
+                { k: 'ball', n: `🔴 Pixel Ball (x${bag.ball})`, d: 'Gunakan saat bertarung untuk menangkap PixelMon liar.' },
+                { k: 'megaBall', n: `🔵 Mega Ball (x${bag.megaBall})`, d: 'Bola tangkap peluang tinggi.' },
+                { k: 'potion', n: `❤️ Ramuan HP (x${bag.potion})`, d: 'Pulihkan 40 HP ke PixelMon utama.', heal: 40 },
+                { k: 'superPotion', n: `✨ Ramuan Super (x${bag.superPotion})`, d: 'Pulihkan 90 HP ke PixelMon utama.', heal: 90 }
+            ];
+            list.forEach(it => {
+                const row = document.createElement('div'); row.className = 'item-row';
+                row.innerHTML = `<div><strong>${it.n}</strong><div style="font-size:0.8rem;color:#cbd5e1;">${it.d}</div></div>`;
+                if (it.heal && bag[it.k] > 0) {
+                    const b = document.createElement('button'); b.className = 'hud-btn'; b.textContent = 'Pakai';
+                    b.onclick = () => {
+                        const lead = GameState.data.team[0];
+                        if (lead && lead.hp < lead.maxHp) {
+                            bag[it.k]--; lead.hp = Math.min(lead.maxHp, lead.hp + it.heal);
+                            Audio8Bit.play('heal'); GameState.save(); this.renderMenuTab('bag');
+                        }
+                    };
+                    row.appendChild(b);
+                }
+                box.appendChild(row);
+            });
+        } else if (tab === 'dex') {
+            Object.values(Config.SPECIES).forEach(sp => {
+                const st = GameState.data.dex[sp.id];
+                const row = document.createElement('div'); row.className = 'item-row';
+                row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;">
+                    <div class="swatch" style="background:${st ? sp.color : '#1e293b'}">${st ? sp.icon : '❓'}</div>
+                    <div><strong>${st ? sp.name : '???'}</strong> <span class="type-badge" style="background:${Config.TYPE_COLORS[sp.type]}">${sp.type}</span>
+                    <div style="font-size:0.8rem;color:#cbd5e1;">${st ? sp.desc : 'Belum ditemukan di Dunia Voxel.'}</div></div></div>
+                    <small style="color:var(--gold);font-weight:700;">${st === 'caught' ? '🔴 Tangkap' : (st === 'seen' ? '👁️ Lihat' : '—')}</small>`;
+                box.appendChild(row);
+            });
+        } else if (tab === 'sys') {
+            const row = document.createElement('div'); row.className = 'item-row';
+            row.style.flexDirection = 'column'; row.style.alignItems = 'stretch';
+            row.innerHTML = `<strong>Penyimpanan Lokal (Browser)</strong>
+                <div style="font-size:0.85rem;color:#cbd5e1;">Progres tersimpan otomatis setelah bertarung atau berbelanja.</div>
+                <div style="display:flex;gap:10px;margin-top:6px;">
+                    <button class="btn-primary green" id="btnSaveNow" style="flex:1;padding:10px;">Simpan</button>
+                    <button class="btn-primary" id="btnResetNow" style="flex:1;padding:10px;">Reset Data</button>
+                </div>`;
+            box.appendChild(row);
+            row.querySelector('#btnSaveNow').onclick = () => { GameState.save(); Audio8Bit.play('heal'); row.querySelector('div').textContent = 'Data berhasil disimpan!'; };
+            row.querySelector('#btnResetNow').onclick = () => GameState.reset();
+        }
+    },
+
+    updateExploreHUD() {
+        const { tx, tz } = World3D.worldToTile(World3D.player.position.x, World3D.player.position.z);
+        let area = 'DESA PIXEL';
+        if (tz <= 11) area = 'HUTAN MISTIS & GYM';
+        else if (tx >= 24) area = 'DANAU KRISTAL';
+        else if (tx <= 14) area = 'PADANG RUMPUT EMAS';
+        document.getElementById('hudArea').textContent = area;
+        document.getElementById('hudCoins').textContent = GameState.data.coins;
+        document.getElementById('hudBadge').textContent = GameState.data.badge ? '1/1 ★' : '0/1';
+        const caughtCount = Object.values(GameState.data.dex).filter(v => v === 'caught').length;
+        document.getElementById('hudDex').textContent = `${caughtCount}/10`;
+
+        const near = World3D.getNearbyInteractable();
+        const prompt = document.getElementById('interactPrompt');
+        if (near && GameState.mode === 'EXPLORE') {
+            prompt.textContent = near.type === 'chest' ? 'Tekan E / Aksi: Buka Peti Harta Karun' : `Tekan E / Aksi: Bicara dengan ${near.obj.name}`;
+            prompt.classList.add('active');
+        } else {
+            prompt.classList.remove('active');
+        }
+        this.drawMinimap(tx, tz);
+    },
+
+    drawMinimap(px, pz) {
+        const c = document.getElementById('minimapCanvas');
+        const ctx = c.getContext('2d');
+        const cols = ['#4ea854', '#c9a675', '#2563eb', '#8b5a2b', '#16a34a', '#0ea5e9', '#1e293b'];
+        for (let z = 0; z < Config.MAP_SIZE; z++) {
+            for (let x = 0; x < Config.MAP_SIZE; x++) {
+                ctx.fillStyle = cols[World3D.grid[z][x]] || '#4ea854';
+                ctx.fillRect(x, z, 1, 1);
+            }
+        }
+        ctx.fillStyle = '#facc15';
+        World3D.npcs.forEach(n => ctx.fillRect(n.tx, n.tz, 2, 2));
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(px - 1, pz - 1, 3, 3);
     }
-});
-
-document.querySelectorAll('.d-btn').forEach(btn => {
-    btn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        const d = btn.dataset.dir;
-        if (d === 'up') movePlayer(0, -1, 'up');
-        if (d === 'down') movePlayer(0, 1, 'down');
-        if (d === 'left') movePlayer(-1, 0, 'left');
-        if (d === 'right') movePlayer(1, 0, 'right');
-    });
-});
-
-document.getElementById('btnA').addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    interactOverworld();
-});
-
-document.getElementById('btnB').addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    if (gameMode === 'OVERWORLD') openMainMenu();
-    else if (gameMode === 'MENU') closeMainMenu();
-    else if (gameMode === 'SHOP') {
-        document.getElementById('shopModal').classList.remove('active');
-        gameMode = 'OVERWORLD';
-    }
-});
-
-document.getElementById('btnSound').onclick = () => {
-    Audio8Bit.enabled = !Audio8Bit.enabled;
-    document.getElementById('btnSound').textContent = Audio8Bit.enabled ? 'SUARA: ON' : 'SUARA: OFF';
 };
 
-// --- 13. LOOP UTAMA ---
-function mainLoop(time) {
-    if (gameMode === 'OVERWORLD' || gameMode === 'DIALOG' || gameMode === 'TRANSITION' || gameMode === 'MENU' || gameMode === 'SHOP') {
-        renderOverworld(time);
-    } else if (gameMode === 'BATTLE') {
-        renderBattleCanvas(time);
+/* ============================================================================
+   BOOTSTRAP UTAMA (WebGLRenderer & Animation Loop)
+============================================================================ */
+let renderer, clock;
+
+function onResize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h);
+    World3D.camera.aspect = w / h; World3D.camera.updateProjectionMatrix();
+    Battle3D.camera.aspect = w / h; Battle3D.camera.updateProjectionMatrix();
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, clock.getDelta());
+    const t = clock.elapsedTime;
+
+    if (GameState.mode === 'BATTLE') {
+        Battle3D.update(dt, t);
+        renderer.render(Battle3D.scene, Battle3D.camera);
+    } else {
+        World3D.update(dt, t, UIController.input);
+        if (GameState.mode === 'EXPLORE') UIController.updateExploreHUD();
+        renderer.render(World3D.scene, World3D.camera);
     }
-    requestAnimationFrame(mainLoop);
 }
 
 window.onload = function () {
-    initTitleAndStarter();
-    requestAnimationFrame(mainLoop);
+    PixelTextureFactory.initAll();
+    const canvas = document.getElementById('threeCanvas');
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    World3D.init(renderer);
+    Battle3D.init();
+    UIController.init();
+
+    clock = new THREE.Clock();
+    window.addEventListener('resize', onResize);
+    animate();
 };
 </script>
 </body>
