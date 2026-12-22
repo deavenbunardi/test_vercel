@@ -2,2466 +2,2132 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>KAMPUS BERHANTU: Malam Revisi - First Person Horror</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAMPUS ENIGMA — Game Teka-Teki 5 Lantai</title>
   <style>
+    :root {
+      --bg-1: #070b19;
+      --bg-2: #0f172a;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --accent-2: #818cf8;
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --card-border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: #050508;
-      color: #e2e8f0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 15%, #162244 0%, var(--bg-1) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 16px;
     }
 
-    /* Layar Utama Game */
-    #gameContainer {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      background: #000;
-      overflow: hidden;
-    }
-
-    #viewCanvas {
+    /* Latar Belakang HD Canvas (Tajam di Layar Retina/4K) */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Container Utama */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 920px;
+    }
+
+    .glass-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .screen.active {
       display: block;
-      image-rendering: pixelated;
-      cursor: crosshair;
     }
 
-    /* Efek Vinyet Horor & Bahaya */
-    #dangerVignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle, transparent 48%, rgba(185, 28, 28, 0) 100%);
-      transition: opacity 0.15s;
-      z-index: 4;
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Crosshair & Prompt Interaksi */
-    #crosshair {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 8px;
-      height: 8px;
-      margin: -4px 0 0 -4px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.75);
-      pointer-events: none;
-      z-index: 6;
-    }
-
-    #interactPrompt {
-      position: absolute;
-      top: 56%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #f59e0b;
-      color: #fef3c7;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
-      pointer-events: none;
-      z-index: 7;
-      display: none;
-      text-align: center;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
-    }
-
-    /* HUD */
-    #hud {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 8;
-      display: none;
-    }
-
-    .hud-top-left {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      background: rgba(9, 13, 24, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 10px;
-      padding: 10px 14px;
-      min-width: 225px;
-      backdrop-filter: blur(4px);
-    }
-
-    .hud-row {
+    /* Top Bar Global */
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
-      font-size: 13px;
+      margin-bottom: 16px;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .hud-row:last-child {
-      margin-bottom: 0;
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     }
 
-    .bar-track {
-      width: 110px;
+    .brand-dot {
+      width: 10px;
       height: 10px;
-      background: #1e293b;
-      border-radius: 99px;
-      overflow: hidden;
-      border: 1px solid #334155;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
     }
 
-    .bar-fill {
-      height: 100%;
-      width: 100%;
-      transition: width 0.1s;
-    }
-
-    #batteryFill { background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); }
-    #staminaFill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-
-    .hud-top-right {
-      position: absolute;
-      top: 14px;
-      right: 14px;
+    .audio-controls {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
       gap: 8px;
     }
 
-    #minimapWrap {
-      background: rgba(9, 13, 24, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 10px;
-      padding: 6px;
-    }
-
-    #minimap {
-      display: block;
-      width: 144px;
-      height: 144px;
-      border-radius: 4px;
-    }
-
-    .hud-controls {
-      pointer-events: auto;
-      display: flex;
-      gap: 6px;
-    }
-
-    .mini-btn {
-      background: rgba(15, 23, 42, 0.88);
-      color: #f8fafc;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px;
+    .pill-btn {
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
     }
 
-    .mini-btn:hover { background: #334155; }
+    .pill-btn:hover {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: var(--accent);
+    }
 
-    #toastMsg {
-      position: absolute;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(127, 29, 29, 0.92);
-      border: 1px solid #f87171;
-      color: #fee2e2;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
-      opacity: 0;
-      transition: opacity 0.3s;
-      z-index: 12;
+    /* MENU UTAMA */
+    .hero-head {
       text-align: center;
-      max-width: 90%;
-      pointer-events: none;
+      margin-bottom: 24px;
     }
 
-    #statusBadge {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      background: rgba(9, 13, 24, 0.82);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      color: #cbd5e1;
-      line-height: 1.5;
-    }
-
-    #dosenWarning {
-      position: absolute;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: #fca5a5;
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 1px;
-      text-shadow: 0 0 10px #dc2626;
-      display: none;
-    }
-
-    /* Overlay Menu, Game Over, Win */
-    .screen-overlay {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at top, rgba(30, 10, 15, 0.94), rgba(3, 5, 10, 0.98));
+    .hero-emblem {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 20;
-      padding: 16px;
-      overflow-y: auto;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.22);
     }
 
-    .screen-overlay.hidden { display: none; }
-
-    .menu-card {
-      width: 100%;
-      max-width: 780px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(220, 38, 38, 0.45);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(185, 28, 28, 0.15);
-    }
-
-    .menu-title {
-      text-align: center;
-      font-size: 28px;
+    .hero-title {
+      font-size: clamp(26px, 4vw, 38px);
       font-weight: 900;
-      color: #f87171;
-      letter-spacing: 1px;
-      text-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
-      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 50%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
     }
 
-    .menu-sub {
-      text-align: center;
-      font-size: 13px;
-      color: #94a3b8;
-      margin-bottom: 18px;
-      line-height: 1.5;
+    .hero-sub {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
     }
 
-    .section-label {
-      font-size: 13px;
+    .section-title {
+      font-size: 12px;
       font-weight: 800;
-      color: #fbbf24;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #cbd5e1;
+      margin: 20px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Kartu Kesulitan */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .diff-card {
+      position: relative;
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(148, 163, 184, 0.18);
+      border-radius: 18px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .diff-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .diff-card.selected {
+      background: rgba(30, 41, 59, 0.9);
+      transform: translateY(-3px);
+    }
+
+    .diff-card[data-diff="EASY"].selected {
+      border-color: #22c55e;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.2);
+    }
+
+    .diff-card[data-diff="NORMAL"].selected {
+      border-color: #f59e0b;
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.22);
+    }
+
+    .diff-card[data-diff="HARD"].selected {
+      border-color: #ef4444;
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.26);
+    }
+
+    .diff-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-easy { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .badge-normal { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .badge-hard { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+
+    .diff-card h3 {
+      font-size: 18px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .diff-stats {
+      list-style: none;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.75;
+    }
+
+    /* Preview 5 Lantai */
+    .tower-preview {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .tower-preview { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .floor-chip {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .floor-chip .f-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .floor-chip .f-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .cta-row {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      color: #fff;
+      border: none;
+      padding: 15px 34px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
+      transition: transform 0.16s, filter 0.16s, box-shadow 0.16s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(99, 102, 241, 0.42);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: #94a3b8;
+    }
+
+    /* PETA LEVEL (TOWER MAP) */
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .level-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 18px 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px solid rgba(148, 163, 184, 0.2);
+      text-align: center;
+      transition: all 0.22s;
+      cursor: pointer;
+    }
+
+    .level-card.unlocked:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 30px var(--accent-glow);
+    }
+
+    .level-card.locked {
+      opacity: 0.46;
+      cursor: not-allowed;
+      filter: grayscale(0.7);
+    }
+
+    .level-card.cleared {
+      border-color: rgba(34, 197, 94, 0.65);
+      background: rgba(20, 83, 45, 0.24);
+    }
+
+    .level-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .level-card h4 {
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .level-card p {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stars-row {
+      font-size: 15px;
+      letter-spacing: 2px;
+      min-height: 22px;
+    }
+
+    /* ARENA GAMEPLAY */
+    .game-hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    @media (max-width: 640px) {
+      .game-hud { grid-template-columns: 1fr auto; }
+      .hud-right { grid-column: 1 / -1; justify-content: space-between !important; }
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .level-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      margin: 14px 0 8px;
     }
 
-    .option-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    .q-progress {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .q-dot {
+      height: 6px;
+      width: 28px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      transition: all 0.3s;
+    }
+
+    .q-dot.done { background: var(--success); box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); }
+    .q-dot.current { background: var(--accent); box-shadow: 0 0 10px var(--accent); width: 40px; }
+    .q-dot.missed { background: var(--danger); }
+
+    /* Circular SVG Countdown Timer */
+    .timer-ring-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-svg {
+      transform: rotate(-90deg);
+      width: 78px;
+      height: 78px;
+    }
+
+    .timer-bg {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.18);
+      stroke-width: 6;
+    }
+
+    .timer-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke 0.2s;
+    }
+
+    .timer-text {
+      position: absolute;
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .timer-ring-wrap.urgent {
+      animation: urgentPulse 0.45s infinite alternate;
+    }
+
+    @keyframes urgentPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .combo-badge {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: none;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Visual Puzzle Clue Box */
+    .clue-stage {
+      background: linear-gradient(145deg, rgba(2, 6, 23, 0.82), rgba(15, 23, 42, 0.72));
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .clue-stage::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .visual-widget {
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
-    .choice-card {
-      background: #0f172a;
-      border: 2px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
-      cursor: pointer;
-      transition: all 0.15s;
+    .seq-tile {
+      min-width: 52px;
+      height: 52px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .seq-tile.mystery {
+      border-style: dashed;
+      border-color: #fbbf24;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .code-snippet {
+      width: 100%;
+      max-width: 540px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 13.5px;
+      color: #7dd3fc;
+      line-height: 1.65;
       text-align: left;
     }
 
-    .choice-card:hover {
-      border-color: #64748b;
+    .cipher-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--accent);
+    }
+
+    .cipher-word {
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #fde047;
+    }
+
+    .ledger-card {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 16px;
+    }
+
+    .question-text {
+      font-size: clamp(16px, 2.2vw, 20px);
+      font-weight: 700;
+      line-height: 1.55;
+      color: #f8fafc;
+      text-align: center;
+    }
+
+    /* Power-ups Bar */
+    .powerup-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .power-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .power-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(30, 41, 59, 0.95);
       transform: translateY(-1px);
     }
 
-    .choice-card.selected {
-      border-color: #ef4444;
-      background: rgba(127, 29, 29, 0.28);
-      box-shadow: 0 0 15px rgba(239, 68, 68, 0.25);
-    }
-
-    .choice-card h4 {
-      font-size: 14px;
-      color: #f8fafc;
-      margin-bottom: 4px;
-    }
-
-    .choice-card p {
-      font-size: 11px;
-      color: #94a3b8;
-      line-height: 1.4;
-    }
-
-    .btn-start {
-      width: 100%;
-      margin-top: 20px;
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #dc2626, #991b1b);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      cursor: pointer;
-      box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
-      transition: filter 0.15s, transform 0.1s;
-    }
-
-    .btn-start:hover { filter: brightness(1.12); }
-    .btn-start:active { transform: scale(0.99); }
-
-    /* Modal Puzzle */
-    #puzzleModal {
-      position: absolute;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 25;
-      padding: 16px;
-    }
-
-    .puzzle-box {
-      width: 100%;
-      max-width: 560px;
-      background: #0f172a;
-      border: 2px solid #f59e0b;
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
-    }
-
-    .puzzle-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #1e293b;
-      padding-bottom: 10px;
-    }
-
-    .puzzle-header h3 {
-      color: #fbbf24;
-      font-size: 17px;
-    }
-
-    .puzzle-desc {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 14px;
-      line-height: 1.4;
-    }
-
-    .puzzle-body {
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    /* TI Laptop Assembly Styles */
-    .laptop-frame {
-      background: #1e293b;
-      border: 2px solid #475569;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .laptop-title {
-      font-size: 12px;
-      color: #38bdf8;
-      margin-bottom: 8px;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .slots-grid, .parts-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .slot-btn, .part-btn {
-      padding: 10px 6px;
-      border-radius: 8px;
-      border: 2px dashed #64748b;
-      background: #0f172a;
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s;
-    }
-
-    .part-btn {
-      border-style: solid;
-      border-color: #38bdf8;
-      background: #0c4a6e;
-    }
-
-    .part-btn.active {
-      border-color: #fbbf24;
-      background: #78350f;
-      transform: scale(1.03);
-    }
-
-    .part-btn.used {
+    .power-btn:disabled {
       opacity: 0.35;
-      pointer-events: none;
+      cursor: not-allowed;
     }
 
-    .slot-btn.filled {
-      border-style: solid;
-      border-color: #22c55e;
-      background: rgba(22, 163, 74, 0.25);
-      color: #86efac;
-      pointer-events: none;
-    }
-
-    .slot-btn.wrong {
-      border-color: #ef4444;
-      background: rgba(220, 38, 38, 0.3);
-    }
-
-    /* SI Matching Styles */
-    .si-columns {
+    /* Pilihan Jawaban */
+    .options-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
 
-    .si-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    @media (max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr; }
     }
 
-    /* Ilkom Slider Styles */
-    .slider-item {
-      margin-bottom: 12px;
+    .opt-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    .slider-label {
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(51, 65, 85, 0.85);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+    }
+
+    .opt-key {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
       display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .opt-btn.correct {
+      border-color: #22c55e !important;
+      background: rgba(22, 163, 74, 0.26) !important;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.32);
+    }
+
+    .opt-btn.wrong {
+      border-color: #ef4444 !important;
+      background: rgba(220, 38, 38, 0.28) !important;
+      animation: shakeX 0.38s ease;
+    }
+
+    .opt-btn.eliminated {
+      opacity: 0.2;
+      pointer-events: none;
+      text-decoration: line-through;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    /* Feedback Pembahasan */
+    .feedback-box {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      display: none;
+      align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      gap: 14px;
+      flex-wrap: wrap;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .feedback-box.ok {
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+    }
+
+    .feedback-box.bad {
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+
+    .feedback-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #f1f5f9;
+      flex: 1;
+    }
+
+    /* Summary / Victory / Game Over */
+    .result-center {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .big-icon {
+      font-size: 56px;
+      margin-bottom: 10px;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .r-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .r-box span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
       margin-bottom: 4px;
     }
 
-    .slider-track-wrap {
-      position: relative;
-      padding: 6px 0;
-    }
-
-    .target-zone {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      height: 12px;
-      background: rgba(34, 197, 94, 0.38);
-      border: 1px solid #22c55e;
-      border-radius: 4px;
-      pointer-events: none;
-    }
-
-    .ilkom-range {
-      width: 100%;
-      position: relative;
-      z-index: 2;
-      cursor: pointer;
-    }
-
-    /* Manajemen Budget Styles */
-    .budget-target {
-      text-align: center;
-      font-size: 14px;
-      margin-bottom: 10px;
-      padding: 8px;
-      background: #0f172a;
-      border-radius: 8px;
-      border: 1px solid #334155;
-    }
-
-    .budget-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .budget-card {
-      padding: 10px;
-      border-radius: 8px;
-      border: 2px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
-      cursor: pointer;
-      text-align: left;
-      font-size: 12px;
-    }
-
-    .budget-card.picked {
-      border-color: #22c55e;
-      background: rgba(22, 163, 74, 0.25);
-    }
-
-    .puzzle-actions {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .btn-cancel {
-      background: #334155;
-      color: #f8fafc;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-submit {
-      background: #16a34a;
+    .r-box strong {
+      font-size: 20px;
       color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Jumpscare Overlay */
-    #jumpscareOverlay {
-      position: absolute;
-      inset: 0;
-      background: #000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      overflow: hidden;
-    }
-
-    #jumpscareCanvas {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* Kontrol Layar Sentuh (muncul di HP/Tablet) */
-    #touchControls {
-      position: absolute;
-      bottom: 16px;
-      right: 16px;
-      display: none;
-      gap: 6px;
-      z-index: 15;
-    }
-
-    @media (pointer: coarse) {
-      #touchControls { display: grid; grid-template-columns: repeat(3, 46px); }
-    }
-
-    .t-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid #64748b;
-      color: #fff;
-      font-size: 16px;
-      font-weight: bold;
     }
   </style>
 </head>
 <body>
-  <!-- OPSIONAL: Unggah lagu.mp3 di repositori GitHub dan ubah USE_CUSTOM_MP3 menjadi true -->
+  <!-- OPSIONAL: Unggah lagu.mp3 di repositori GitHub dan ubah USE_CUSTOM_MP3 = true -->
   <audio id="customBgm" src="lagu.mp3" loop></audio>
 
-  <div id="gameContainer">
-    <canvas id="viewCanvas" width="480" height="270"></canvas>
-    <div id="dangerVignette"></div>
-    <div id="crosshair"></div>
-    <div id="interactPrompt"></div>
-    <div id="toastMsg"></div>
+  <canvas id="bgCanvas"></canvas>
 
-    <!-- HUD -->
-    <div id="hud">
-      <div class="hud-top-left">
-        <div class="hud-row">
-          <span>Nyawa:</span>
-          <strong id="hudLives">❤️❤️❤️</strong>
-        </div>
-        <div class="hud-row">
-          <span>Tugas (<span id="hudMajor">TI</span>):</span>
-          <strong id="hudTasks" style="color:#fbbf24;">0 / 4</strong>
-        </div>
-        <div class="hud-row">
-          <span>Listrik Kampus:</span>
-          <strong id="hudPower" style="color:#4ade80;">⚡ NYALA</strong>
-        </div>
-        <div class="hud-row">
-          <span>🔦 Senter (<span id="hudFlashState">OFF</span>):</span>
-          <div class="bar-track"><div id="batteryFill" class="bar-fill"></div></div>
-        </div>
-        <div class="hud-row">
-          <span>🏃 Stamina:</span>
-          <div class="bar-track"><div id="staminaFill" class="bar-fill"></div></div>
-        </div>
+  <div class="app-shell">
+    <!-- Bar Global -->
+    <div class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span>KAMPUS ENIGMA</span>
+        <span id="topDiffLabel" style="color:var(--muted); font-weight:600; font-size:12px;"></span>
       </div>
-
-      <div class="hud-top-right">
-        <div id="minimapWrap">
-          <canvas id="minimap" width="144" height="144"></canvas>
-        </div>
-        <div class="hud-controls">
-          <button class="mini-btn" id="btnAudio">🔊 Audio: ON</button>
-          <button class="mini-btn" id="btnFlash">🔦 Senter (F)</button>
-          <button class="mini-btn" id="btnInteract">🖐️ Interaksi (E)</button>
-        </div>
-      </div>
-
-      <div id="statusBadge">
-        <strong>Kontrol:</strong> WASD Jalan • Mouse / ⬅️➡️ Tengok • Shift Lari • <strong>F</strong> Senter • <strong>E</strong> Interaksi / Panel Listrik ⚡<br>
-        <span style="color:#94a3b8;">Klik layar game untuk mengunci mouse (ESC untuk melepas).</span>
-      </div>
-
-      <div id="dosenWarning">👣 LANGKAH KAKI DOSEN KILLER SEMAKIN DEKAT!</div>
-    </div>
-
-    <!-- Kontrol sentuh untuk HP -->
-    <div id="touchControls">
-      <button class="t-btn" data-key="q">↺</button>
-      <button class="t-btn" data-key="w">▲</button>
-      <button class="t-btn" data-key="e_turn">↻</button>
-      <button class="t-btn" data-key="a">◀</button>
-      <button class="t-btn" data-key="s">▼</button>
-      <button class="t-btn" data-key="d">▶</button>
-    </div>
-
-    <!-- Menu Awal -->
-    <div class="screen-overlay" id="menuScreen">
-      <div class="menu-card">
-        <div class="menu-title">🕯️ KAMPUS BERHANTU: MALAM REVISI</div>
-        <div class="menu-sub">
-          Kamu terjebak di gedung kampus tengah malam! Kumpulkan 4 barang tugas sesuai jurusanmu, selesaikan puzzle di tiap barang, kelola listrik & senter, lalu kabur lewat Gerbang Utara (🟩) sambil menghindari <strong>Dosen Killer</strong> yang terus berpatroli.
-        </div>
-
-        <div class="section-label">1. Pilih Jurusan & Jenis Puzzle</div>
-        <div class="option-grid" id="majorGrid">
-          <div class="choice-card selected" data-major="TI">
-            <h4>💻 Teknik Informatika</h4>
-            <p>Kumpulkan perangkat kampus & selesaikan puzzle <strong>memasang komponen pada laptop</strong> (RAM, SSD, CPU, Baterai).</p>
-          </div>
-          <div class="choice-card" data-major="SI">
-            <h4>🗄️ Sistem Informasi</h4>
-            <p>Kumpulkan modul SIAKAD & selesaikan puzzle <strong>menghubungkan relasi database & alur sistem</strong>.</p>
-          </div>
-          <div class="choice-card" data-major="ILKOM">
-            <h4>🎥 Ilmu Komunikasi</h4>
-            <p>Kumpulkan alat studio & selesaikan puzzle <strong>kalibrasi sinyal audio-visual & siaran</strong>.</p>
-          </div>
-          <div class="choice-card" data-major="MANAJEMEN">
-            <h4>📊 Manajemen</h4>
-            <p>Kumpulkan berkas audit & selesaikan puzzle <strong>menyeimbangkan anggaran & kas kampus</strong>.</p>
-          </div>
-        </div>
-
-        <div class="section-label">2. Pilih Tingkat Kesulitan (Modifier Horor)</div>
-        <div class="option-grid" id="diffGrid">
-          <div class="choice-card" data-diff="EASY">
-            <h4>🟢 Mudah (Maba)</h4>
-            <p>Nyawa: 3 ❤️ • Koridor cukup terang • Baterai hemat • Listrik stabil • Dosen berhenti saat puzzle.</p>
-          </div>
-          <div class="choice-card selected" data-diff="NORMAL">
-            <h4>🟠 Normal (Skripsi)</h4>
-            <p>Nyawa: 3 ❤️ • Lebih gelap • Baterai sedang • Bisa mati lampu mendadak • Dosen tetap bergerak lambat saat puzzle.</p>
-          </div>
-          <div class="choice-card" data-diff="HARD">
-            <h4>🔴 Sulit (Dosen Killer)</h4>
-            <p>Nyawa: 2 ❤️ • Gelap pekat • Baterai sangat boros • Sering mati lampu • Dosen cepat & agresif!</p>
-          </div>
-        </div>
-
-        <button class="btn-start" id="startGameBtn">MASUK KE GEDUNG KAMPUS</button>
+      <div class="audio-controls">
+        <button class="pill-btn" id="btnHome" style="display:none;">🏠 Menu</button>
+        <button class="pill-btn" id="btnAudio">🔊 Musik: ON</button>
       </div>
     </div>
 
-    <!-- Modal Puzzle -->
-    <div id="puzzleModal">
-      <div class="puzzle-box">
-        <div class="puzzle-header">
-          <h3 id="puzzleTitle">Tugas Jurusan</h3>
-          <span id="puzzleStatus" style="font-size:12px; color:#f87171;"></span>
+    <div class="glass-panel" id="mainPanel">
+      <!-- LAYAR 1: MENU UTAMA -->
+      <section class="screen active" id="screenMenu">
+        <div class="hero-head">
+          <div class="hero-emblem">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <h1 class="hero-title">Menara Teka-Teki Kampus</h1>
+          <p class="hero-sub">
+            Pecahkan rangkaian teka-teki visual, logika, sandi, dan studi kasus dari <strong>5 Lantai Gedung Kampus</strong>. Semakin tinggi tingkat kesulitan, semakin cepat waktu berjalan dan semakin tajam soalnya!
+          </p>
         </div>
-        <div class="puzzle-desc" id="puzzleDesc"></div>
-        <div class="puzzle-body" id="puzzleBody"></div>
-        <div class="puzzle-actions">
-          <button class="btn-cancel" id="puzzleCancelBtn">Kabur / Batal (ESC)</button>
-          <button class="btn-submit" id="puzzleSubmitBtn" style="display:none;">Verifikasi Tugas</button>
+
+        <div class="section-title">⚡ Pilih Tingkat Kesulitan</div>
+        <div class="diff-grid" id="diffGrid">
+          <div class="diff-card" data-diff="EASY">
+            <span class="diff-badge badge-easy">MUDAH • MABA</span>
+            <h3>Santai & Dasar</h3>
+            <ul class="diff-stats">
+              <li>⏱️ Waktu: <strong>35 detik</strong> / soal</li>
+              <li>❤️ Nyawa: <strong>4 Nyawa</strong> (+1 tiap naik level)</li>
+              <li>🧩 Soal: <strong>Logika & dasar ringan</strong></li>
+              <li>✨ Bantuan: <strong>2x 50:50 & 2x Beku Waktu</strong></li>
+            </ul>
+          </div>
+
+          <div class="diff-card selected" data-diff="NORMAL">
+            <span class="diff-badge badge-normal">NORMAL • SKRIPSI</span>
+            <h3>Cepat & Menantang</h3>
+            <ul class="diff-stats">
+              <li>⏱️ Waktu: <strong>22 detik</strong> / soal</li>
+              <li>❤️ Nyawa: <strong>3 Nyawa</strong></li>
+              <li>🧩 Soal: <strong>Deduksi, SQL, sandi & BEP</strong></li>
+              <li>✨ Bantuan: <strong>1x 50:50 & 1x Beku Waktu</strong></li>
+            </ul>
+          </div>
+
+          <div class="diff-card" data-diff="HARD">
+            <span class="diff-badge badge-hard">SULIT • CUMLAUDE</span>
+            <h3>Kilat & Tingkat Tinggi</h3>
+            <ul class="diff-stats">
+              <li>⏱️ Waktu: <strong>14 detik</strong> / soal (Super Cepat!)</li>
+              <li>❤️ Nyawa: <strong>2 Nyawa</strong> (Tanpa pulih)</li>
+              <li>🧩 Soal: <strong>Kriptografi, algoritme & analisis berat</strong></li>
+              <li>✨ Bantuan: <strong>1x 50:50 saja</strong></li>
+            </ul>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Jumpscare -->
-    <div id="jumpscareOverlay">
-      <canvas id="jumpscareCanvas" width="640" height="480"></canvas>
-    </div>
+        <div class="section-title">🏛️ 5 Lantai yang Harus Ditaklukkan</div>
+        <div class="tower-preview">
+          <div class="floor-chip"><div class="f-num">LEVEL 1</div><div class="f-name">📚 Perpustakaan</div></div>
+          <div class="floor-chip"><div class="f-num">LEVEL 2</div><div class="f-name">💻 Lab TI</div></div>
+          <div class="floor-chip"><div class="f-num">LEVEL 3</div><div class="f-name">🗄️ Server SI</div></div>
+          <div class="floor-chip"><div class="f-num">LEVEL 4</div><div class="f-name">🎙️ Studio Ilkom</div></div>
+          <div class="floor-chip"><div class="f-num">LEVEL 5</div><div class="f-name">🏛️ Rektorat</div></div>
+        </div>
 
-    <!-- Game Over / Menang -->
-    <div class="screen-overlay hidden" id="endScreen">
-      <div class="menu-card" style="max-width:480px; text-align:center;">
-        <div class="menu-title" id="endTitle">DROP OUT!</div>
-        <p id="endSubtitle" style="color:#cbd5e1; margin:12px 0 18px; line-height:1.6;"></p>
-        <div id="endStats" style="background:#020617; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:18px; font-size:14px; line-height:1.8;"></div>
-        <button class="btn-start" id="backMenuBtn">KEMBALI KE MENU UTAMA</button>
-      </div>
+        <div class="cta-row">
+          <button class="btn-primary" id="btnEnterMap">Mulai Petualangan Teka-Teki →</button>
+        </div>
+      </section>
+
+      <!-- LAYAR 2: PETA 5 LEVEL -->
+      <section class="screen" id="screenMap">
+        <div class="map-header">
+          <div>
+            <h2 style="font-size:22px; font-weight:800;">Peta Menara Kampus</h2>
+            <p style="font-size:13px; color:var(--muted);">Selesaikan setiap lantai secara berurutan untuk membuka lantai berikutnya.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="stat-pill">❤️ <span id="mapLives">3</span></div>
+            <div class="stat-pill">🏆 <span id="mapScore">0</span></div>
+          </div>
+        </div>
+
+        <div class="map-grid" id="mapGrid"></div>
+
+        <div class="cta-row" style="margin-top:10px;">
+          <button class="btn-primary" id="btnPlayNextLevel">Mainkan Level Berikutnya</button>
+        </div>
+      </section>
+
+      <!-- LAYAR 3: ARENA SOAL & TEKA-TEKI -->
+      <section class="screen" id="screenPlay">
+        <div class="game-hud">
+          <div class="hud-left">
+            <div class="level-tag" id="hudLevelTitle">LEVEL 1 • PERPUSTAKAAN</div>
+            <div style="font-size:12px; color:var(--muted);" id="hudSubtitle">Teka-Teki 1 dari 3</div>
+            <div class="q-progress" id="qProgress"></div>
+          </div>
+
+          <div class="timer-ring-wrap" id="timerWrap">
+            <svg class="timer-svg" viewBox="0 0 80 80">
+              <circle class="timer-bg" cx="40" cy="40" r="34"></circle>
+              <circle class="timer-fg" id="timerCircle" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="timer-text" id="timerText">22</div>
+          </div>
+
+          <div class="hud-right">
+            <span class="combo-badge" id="comboBadge">🔥 COMBO x2</span>
+            <div class="stat-pill" id="hudLives">❤️❤️❤️</div>
+            <div class="stat-pill">🏆 <span id="hudScore">0</span></div>
+          </div>
+        </div>
+
+        <div class="clue-stage" id="clueStage">
+          <div class="visual-widget" id="visualWidget"></div>
+          <div class="question-text" id="questionText">Memuat teka-teki...</div>
+        </div>
+
+        <div class="powerup-bar">
+          <button class="power-btn" id="btnFifty">💡 50:50 (<span id="countFifty">1</span>)</button>
+          <button class="power-btn" id="btnFreeze">❄️ Bekukan Waktu 8d (<span id="countFreeze">1</span>)</button>
+        </div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <div class="feedback-box" id="feedbackBox">
+          <div class="feedback-text" id="feedbackText"></div>
+          <button class="btn-primary" id="btnNextQ" style="padding:10px 22px; font-size:14px;">Lanjut →</button>
+        </div>
+      </section>
+
+      <!-- LAYAR 4: SELESAI LEVEL / MENANG / GAME OVER -->
+      <section class="screen" id="screenResult">
+        <div class="result-center">
+          <div class="big-icon" id="resIcon">🏆</div>
+          <h2 id="resTitle" style="font-size:28px; font-weight:900; margin-bottom:8px;">Level Selesai!</h2>
+          <p id="resDesc" style="color:var(--muted); max-width:520px; margin:0 auto; line-height:1.6;"></p>
+
+          <div class="result-stats" id="resStats"></div>
+
+          <div class="cta-row">
+            <button class="btn-secondary" id="resBtnMenu">Ganti Kesulitan</button>
+            <button class="btn-primary" id="resBtnAction">Lanjut ke Peta Menara →</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // KONFIGURASI AUDIO & OPSIONAL MP3
+    // 1. MESIN GRAFIS HD CANVAS (HIGH-DPI RETINA + PARTIKEL REAKTIF)
     // =========================================================================
-    const USE_CUSTOM_MP3 = false; // Ubah ke true jika sudah upload "lagu.mp3" di GitHub
-    const customBgm = document.getElementById('customBgm');
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgW = 0, bgH = 0, dpr = 1;
+    let themeColorRGB = '56, 189, 248';
 
-    let audioCtx = null;
-    let audioEnabled = true;
-    let droneOsc = null;
-    let droneGain = null;
-    let horrorNoteTimer = null;
+    const bgOrbs = [];
+    const burstParticles = [];
 
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgW = window.innerWidth;
+      bgH = window.innerHeight;
+      bgCanvas.width = Math.floor(bgW * dpr);
+      bgCanvas.height = Math.floor(bgH * dpr);
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 42; i++) {
+      bgOrbs.push({
+        x: Math.random() * bgW,
+        y: Math.random() * bgH,
+        r: 1.5 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        alpha: 0.2 + Math.random() * 0.5
+      });
+    }
+
+    function spawnBurst(x, y, colorHex, count = 26) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const speed = 2.2 + Math.random() * 5.2;
+        burstParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          r: 2.2 + Math.random() * 3.5,
+          color: colorHex,
+          life: 1
+        });
       }
     }
 
-    function startHorrorMusic() {
-      stopHorrorMusic();
-      if (!audioEnabled) return;
+    function drawBgLoop() {
+      bgCtx.clearRect(0, 0, bgW, bgH);
+
+      // Efek aurora lembut di sudut
+      const g1 = bgCtx.createRadialGradient(bgW * 0.15, bgH * 0.2, 20, bgW * 0.15, bgH * 0.2, Math.max(bgW, bgH) * 0.55);
+      g1.addColorStop(0, `rgba(${themeColorRGB}, 0.18)`);
+      g1.addColorStop(1, 'rgba(0,0,0,0)');
+      bgCtx.fillStyle = g1;
+      bgCtx.fillRect(0, 0, bgW, bgH);
+
+      const g2 = bgCtx.createRadialGradient(bgW * 0.85, bgH * 0.85, 20, bgW * 0.85, bgH * 0.85, Math.max(bgW, bgH) * 0.48);
+      g2.addColorStop(0, 'rgba(129, 140, 248, 0.16)');
+      g2.addColorStop(1, 'rgba(0,0,0,0)');
+      bgCtx.fillStyle = g2;
+      bgCtx.fillRect(0, 0, bgW, bgH);
+
+      // Jaringan konstelasi tajam
+      for (let i = 0; i < bgOrbs.length; i++) {
+        const o = bgOrbs[i];
+        o.x += o.vx;
+        o.y += o.vy;
+        if (o.x < 0) o.x = bgW;
+        if (o.x > bgW) o.x = 0;
+        if (o.y < 0) o.y = bgH;
+        if (o.y > bgH) o.y = 0;
+
+        bgCtx.fillStyle = `rgba(${themeColorRGB}, ${o.alpha})`;
+        bgCtx.beginPath();
+        bgCtx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        bgCtx.fill();
+
+        for (let j = i + 1; j < bgOrbs.length; j++) {
+          const o2 = bgOrbs[j];
+          const dist = Math.hypot(o.x - o2.x, o.y - o2.y);
+          if (dist < 130) {
+            bgCtx.strokeStyle = `rgba(${themeColorRGB}, ${(1 - dist / 130) * 0.14})`;
+            bgCtx.lineWidth = 1;
+            bgCtx.beginPath();
+            bgCtx.moveTo(o.x, o.y);
+            bgCtx.lineTo(o2.x, o2.y);
+            bgCtx.stroke();
+          }
+        }
+      }
+
+      // Partikel ledakan saat menjawab benar / menang
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= 0.024;
+        if (p.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        bgCtx.globalAlpha = p.life;
+        bgCtx.fillStyle = p.color;
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+      bgCtx.globalAlpha = 1;
+
+      requestAnimationFrame(drawBgLoop);
+    }
+    drawBgLoop();
+
+    // =========================================================================
+    // 2. AUDIO & MUSIK LATAR DINAMIS (WEB AUDIO API + OPSIONAL MP3)
+    // =========================================================================
+    const USE_CUSTOM_MP3 = false; // Ubah true jika mengunggah lagu.mp3 ke GitHub
+    const customBgm = document.getElementById('customBgm');
+
+    let audioCtx = null;
+    let musicOn = true;
+    let bgmInterval = null;
+    let bgmStep = 0;
+
+    const bgmArp = [261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 293.66, 220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 293.66, 246.94];
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playNote(freq, dur, type = 'sine', vol = 0.05) {
+      if (!musicOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function startBgm(tempoMs = 280) {
+      stopBgm();
+      if (!musicOn) return;
       if (USE_CUSTOM_MP3) {
         customBgm.volume = 0.45;
         customBgm.play().catch(() => {});
         return;
       }
       initAudio();
-
-      // Drone horor rendah
-      droneOsc = audioCtx.createOscillator();
-      droneGain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-      droneOsc.type = 'sawtooth';
-      droneOsc.frequency.value = 46;
-      filter.type = 'lowpass';
-      filter.frequency.value = 120;
-      droneGain.gain.value = 0.055;
-      droneOsc.connect(filter);
-      filter.connect(droneGain);
-      droneGain.connect(audioCtx.destination);
-      droneOsc.start();
-
-      // Nada piano horor sporadis
-      const creepyScale = [261.63, 277.18, 311.13, 369.99, 392.00, 415.30, 523.25];
-      horrorNoteTimer = setInterval(() => {
-        if (!gameRunning || !audioEnabled || !audioCtx) return;
-        if (Math.random() < 0.55) {
-          const freq = creepyScale[Math.floor(Math.random() * creepyScale.length)];
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0005, audioCtx.currentTime + 2.4);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 2.45);
-        }
-      }, 2400);
+      bgmInterval = setInterval(() => {
+        if (!musicOn) return;
+        const f = bgmArp[bgmStep % bgmArp.length];
+        playNote(f, 0.24, 'triangle', 0.032);
+        if (bgmStep % 4 === 0) playNote(f * 0.5, 0.45, 'sine', 0.04);
+        bgmStep++;
+      }, tempoMs);
     }
 
-    function stopHorrorMusic() {
-      if (horrorNoteTimer) {
-        clearInterval(horrorNoteTimer);
-        horrorNoteTimer = null;
-      }
-      if (droneOsc) {
-        try { droneOsc.stop(); } catch (e) {}
-        droneOsc = null;
-      }
-      if (USE_CUSTOM_MP3) {
-        customBgm.pause();
-        customBgm.currentTime = 0;
+    function stopBgm() {
+      if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
+      if (USE_CUSTOM_MP3) { customBgm.pause(); customBgm.currentTime = 0; }
+    }
+
+    function playSfx(kind, comboCount = 1) {
+      if (!musicOn) return;
+      initAudio();
+      if (kind === 'correct') {
+        const boost = Math.min(comboCount * 30, 150);
+        playNote(523 + boost, 0.12, 'triangle', 0.12);
+        setTimeout(() => playNote(659 + boost, 0.14, 'triangle', 0.12), 70);
+        setTimeout(() => playNote(784 + boost, 0.22, 'triangle', 0.12), 140);
+      } else if (kind === 'wrong') {
+        playNote(210, 0.18, 'sawtooth', 0.1);
+        setTimeout(() => playNote(155, 0.28, 'sawtooth', 0.1), 110);
+      } else if (kind === 'tick') {
+        playNote(920, 0.045, 'square', 0.04);
+      } else if (kind === 'power') {
+        playNote(620, 0.09, 'sine', 0.11);
+        setTimeout(() => playNote(980, 0.16, 'sine', 0.11), 80);
+      } else if (kind === 'win') {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playNote(f, 0.25, 'triangle', 0.12), i * 100));
       }
     }
 
-    // Suara Langkah Kaki Dosen Killer (Spasial Kiri/Kanan + Skala Jarak)
-    function playDosenFootstep(dist, panValue) {
-      if (!audioEnabled || !audioCtx) return;
-      const maxHearDist = 11.5;
-      if (dist > maxHearDist) return;
-
-      const intensity = Math.pow(1 - dist / maxHearDist, 1.8);
-      const now = audioCtx.currentTime;
-
-      // Dentuman langkah sepatu berat
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(115 + Math.random() * 20, now);
-      osc.frequency.exponentialRampToValueAtTime(34, now + 0.14);
-
-      gain.gain.setValueAtTime(Math.min(0.65, intensity * 0.65), now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-
-      // Suara ketukan hak keras
-      const noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.06, audioCtx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / 350);
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = noiseBuf;
-      const nFilter = audioCtx.createBiquadFilter();
-      nFilter.type = 'bandpass';
-      nFilter.frequency.value = 650;
-      const nGain = audioCtx.createGain();
-      nGain.gain.value = Math.min(0.35, intensity * 0.35);
-
-      let destination = audioCtx.destination;
-      if (audioCtx.createStereoPanner) {
-        const panner = audioCtx.createStereoPanner();
-        panner.pan.value = Math.max(-1, Math.min(1, panValue));
-        panner.connect(audioCtx.destination);
-        destination = panner;
-      }
-
-      osc.connect(gain);
-      gain.connect(destination);
-      noise.connect(nFilter);
-      nFilter.connect(nGain);
-      nGain.connect(destination);
-
-      osc.start(now);
-      osc.stop(now + 0.17);
-      noise.start(now);
-    }
-
-    function playHeartbeat(intensity) {
-      if (!audioEnabled || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      [0, 0.16].forEach((offset, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(idx === 0 ? 58 : 48, now + offset);
-        osc.frequency.exponentialRampToValueAtTime(28, now + offset + 0.12);
-        gain.gain.setValueAtTime(intensity * 0.3, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + offset);
-        osc.stop(now + offset + 0.15);
-      });
-    }
-
-    function playSimpleSfx(type) {
-      if (!audioEnabled || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      if (type === 'click') {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'square';
-        o.frequency.setValueAtTime(820, now);
-        g.gain.setValueAtTime(0.07, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(now); o.stop(now + 0.05);
-      } else if (type === 'powerOff') {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(220, now);
-        o.frequency.exponentialRampToValueAtTime(25, now + 0.65);
-        g.gain.setValueAtTime(0.18, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(now); o.stop(now + 0.72);
-      } else if (type === 'powerOn') {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(60, now);
-        o.frequency.exponentialRampToValueAtTime(340, now + 0.35);
-        g.gain.setValueAtTime(0.14, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(now); o.stop(now + 0.42);
-      } else if (type === 'success') {
-        [523, 659, 784].forEach((f, i) => {
-          const o = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          o.type = 'triangle';
-          o.frequency.value = f;
-          g.gain.setValueAtTime(0.12, now + i * 0.08);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.2);
-          o.connect(g); g.connect(audioCtx.destination);
-          o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.22);
-        });
-      } else if (type === 'error') {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'sawtooth';
-        o.frequency.value = 150;
-        g.gain.setValueAtTime(0.14, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(now); o.stop(now + 0.22);
-      } else if (type === 'jumpscare') {
-        // Jeritan horor berlapis + noise
-        [190, 207, 610, 880, 1140].forEach(freq => {
-          const o = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          o.type = 'sawtooth';
-          o.frequency.setValueAtTime(freq, now);
-          o.frequency.linearRampToValueAtTime(freq * 1.35, now + 0.25);
-          o.frequency.linearRampToValueAtTime(freq * 0.65, now + 1.1);
-          g.gain.setValueAtTime(0.14, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
-          o.connect(g); g.connect(audioCtx.destination);
-          o.start(now); o.stop(now + 1.3);
-        });
-        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 1.1, audioCtx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
-        const n = audioCtx.createBufferSource();
-        n.buffer = buf;
-        const ng = audioCtx.createGain();
-        ng.gain.setValueAtTime(0.32, now);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
-        n.connect(ng); ng.connect(audioCtx.destination);
-        n.start(now);
-      }
-    }
+    document.getElementById('btnAudio').addEventListener('click', () => {
+      musicOn = !musicOn;
+      document.getElementById('btnAudio').textContent = musicOn ? '🔊 Musik: ON' : '🔇 Musik: OFF';
+      if (musicOn) startBgm(DIFFICULTIES[selectedDiff].bgmTempo);
+      else stopBgm();
+    });
 
     // =========================================================================
-    // PETA GEDUNG KAMPUS (16x16)
-    // 0 = Lantai, 1 = Dinding Koridor, 2 = Pintu Kelas, 3 = Panel Listrik, 4 = Gerbang Keluar
-    // =========================================================================
-    const MAP_W = 16;
-    const MAP_H = 16;
-    const campusMap = [
-      [1,1,1,1,1,1,1,4,4,1,1,1,1,1,1,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,1,1,2,1,1,0,0,1,1,2,1,1,0,1],
-      [1,0,1,0,0,0,1,0,0,1,0,0,0,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,1,0,0,0,1,0,0,1,0,0,0,1,0,1],
-      [1,0,1,1,0,1,1,0,0,1,1,0,1,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,0,0,0,0,0,3,0,0,0,0,0,0,0,1],
-      [1,0,1,1,0,1,1,0,0,1,1,0,1,1,0,1],
-      [1,0,1,0,0,0,1,0,0,1,0,0,0,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,1,0,0,0,1,0,0,1,0,0,0,1,0,1],
-      [1,0,1,1,2,1,1,0,0,1,1,2,1,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1]
-    ];
-
-    // =========================================================================
-    // KONFIGURASI JURUSAN & KESULITAN
+    // 3. KONFIGURASI KESULITAN & 5 LEVEL + BANK 45 TEKA-TEKI TERVERIFIKASI
     // =========================================================================
     const DIFFICULTIES = {
       EASY: {
         name: 'Mudah (Maba)',
-        lives: 3,
-        darknessPowerOff: 0.90,
-        darknessPowerOn: 0.25,
-        batteryDrain: 2.2,       // % per detik
-        dosenPatrolSpeed: 1.35,
-        dosenChaseSpeed: 2.15,
-        puzzleDosenMult: 0.0,    // Dosen berhenti saat puzzle
-        blackoutInterval: 9999   // Tidak mati lampu otomatis
+        timePerQ: 35,
+        lives: 4,
+        healOnLevelClear: true,
+        fiftyCount: 2,
+        freezeCount: 2,
+        scoreMult: 1,
+        bgmTempo: 320
       },
       NORMAL: {
-        name: 'Normal (Pejuang Skripsi)',
+        name: 'Normal (Skripsi)',
+        timePerQ: 22,
         lives: 3,
-        darknessPowerOff: 0.97,
-        darknessPowerOn: 0.42,
-        batteryDrain: 4.2,
-        dosenPatrolSpeed: 1.7,
-        dosenChaseSpeed: 2.75,
-        puzzleDosenMult: 0.25,
-        blackoutInterval: 45
+        healOnLevelClear: false,
+        fiftyCount: 1,
+        freezeCount: 1,
+        scoreMult: 1.5,
+        bgmTempo: 250
       },
       HARD: {
-        name: 'Sulit (Dosen Killer)',
+        name: 'Sulit (Cumlaude)',
+        timePerQ: 14,
         lives: 2,
-        darknessPowerOff: 0.995,
-        darknessPowerOn: 0.58,
-        batteryDrain: 7.5,
-        dosenPatrolSpeed: 2.05,
-        dosenChaseSpeed: 3.35,
-        puzzleDosenMult: 0.52,
-        blackoutInterval: 26
+        healOnLevelClear: false,
+        fiftyCount: 1,
+        freezeCount: 0,
+        scoreMult: 2.2,
+        bgmTempo: 195
       }
     };
 
-    const MAJORS = {
-      TI: {
-        label: 'Teknik Informatika',
-        short: 'TI',
-        itemNames: ['Laptop Lab Jaringan', 'Laptop Server Kampus', 'Laptop Praktikum', 'Laptop Sidang Skripsi']
+    const LEVELS = [
+      {
+        id: 0,
+        title: 'Lantai 1 • Perpustakaan Pusat',
+        short: 'Perpustakaan',
+        topic: 'Logika & Pola',
+        accent: '#38bdf8',
+        rgb: '56, 189, 248',
+        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+        questions: {
+          EASY: [
+            {
+              visual: { type: 'seq', items: ['2', '4', '8', '16', '?'] },
+              q: 'Nomor rak buku rahasia mengikuti pola di atas. Angka berapa yang membuka kunci berikutnya?',
+              options: ['32', '24', '30', '20'],
+              answer: '32',
+              explain: 'Setiap angka dikalikan 2: 16 × 2 = 32.'
+            },
+            {
+              visual: { type: 'cipher', label: 'TEKA-TEKI KLASIK', text: '📖 ? 📖' },
+              q: 'Aku memiliki banyak halaman tetapi tidak punya rumah, punya punggung tetapi tidak punya tulang. Apakah aku?',
+              options: ['Buku', 'Papan Tulis', 'Kalender Meja', 'Rak Besi'],
+              answer: 'Buku',
+              explain: 'Buku memiliki halaman (pages) dan punggung buku (spine).'
+            },
+            {
+              visual: { type: 'seq', items: ['HARI INI', '+1', '+2 = JUMAT'] },
+              q: 'Jika 2 hari lagi adalah hari Jumat, maka hari apakah sekarang?',
+              options: ['Rabu', 'Kamis', 'Selasa', 'Sabtu'],
+              answer: 'Rabu',
+              explain: 'Mundur 2 hari dari Jumat: Kamis (1), lalu Rabu (2).'
+            }
+          ],
+          NORMAL: [
+            {
+              visual: { type: 'seq', items: ['3', '6', '11', '18', '27', '?'] },
+              q: 'Kode akses katalog perpustakaan mengikuti deret berikut. Berapakah angka selanjutnya?',
+              options: ['38', '36', '40', '35'],
+              answer: '38',
+              explain: 'Selisihnya bilangan ganjil berurutan (+3, +5, +7, +9, +11): 27 + 11 = 38.'
+            },
+            {
+              visual: { type: 'code', lines: ['[Kiri]  Andi  ←  Budi', '[Kanan] Budi  →  Citra'] },
+              q: 'Di meja baca, Andi duduk di sebelah kiri Budi, dan Citra duduk di sebelah kanan Budi. Siapakah yang duduk di tengah?',
+              options: ['Budi', 'Andi', 'Citra', 'Tidak dapat ditentukan'],
+              answer: 'Budi',
+              explain: 'Urutan duduk dari kiri ke kanan adalah Andi — Budi — Citra.'
+            },
+            {
+              visual: { type: 'cipher', label: 'JAM DINDING PERPUSTAKAAN', text: '04 : 00' },
+              q: 'Pada pukul 03.00 sudut jarum jam adalah 90°. Berapakah sudut terkecil antara jarum jam dan menit tepat pukul 04.00?',
+              options: ['120°', '100°', '150°', '135°'],
+              answer: '120°',
+              explain: 'Setiap 1 jam bernilai 360° ÷ 12 = 30°. Untuk 4 jam: 4 × 30° = 120°.'
+            }
+          ],
+          HARD: [
+            {
+              visual: { type: 'seq', items: ['4', '9', '19', '39', '79', '?'] },
+              q: 'Pecahkan pola kunci brankas arsip langka berikut dalam waktu singkat!',
+              options: ['159', '149', '158', '161'],
+              answer: '159',
+              explain: 'Polanya (×2 + 1): 79 × 2 + 1 = 159.'
+            },
+            {
+              visual: { type: 'code', lines: ['Loker A: "Kunci di sini"', 'Loker B: "Kunci BUKAN di sini"', 'Loker C: "Kunci BUKAN di A"'] },
+              q: 'Hanya 1 loker berisi kunci, dan HANYA 1 label yang jujur. Di loker manakah kuncinya?',
+              options: ['Loker B', 'Loker A', 'Loker C', 'Semua kosong'],
+              answer: 'Loker B',
+              explain: 'Jika kunci di B: Label A salah, Label B salah, hanya Label C yang benar (tepat 1 pernyataan jujur).'
+            },
+            {
+              visual: { type: 'ledger', rows: [['5 Mesin Fotokopi', '5 Bundel = 5 Menit'], ['100 Mesin Fotokopi', '100 Bundel = ? Menit']] },
+              q: '5 mesin fotokopi butuh 5 menit untuk mencetak 5 bundel skripsi. Berapa menit waktu 100 mesin mencetak 100 bundel?',
+              options: ['5 menit', '100 menit', '20 menit', '1 menit'],
+              answer: '5 menit',
+              explain: 'Tiap 1 mesin mencetak 1 bundel dalam 5 menit secara paralel, jadi 100 mesin tetap butuh 5 menit.'
+            }
+          ]
+        }
       },
-      SI: {
-        label: 'Sistem Informasi',
-        short: 'SI',
-        itemNames: ['Server SIAKAD', 'Modul Database KRS', 'Arsip ERD Kampus', 'Terminal Presensi']
+      {
+        id: 1,
+        title: 'Lantai 2 • Lab Teknik Informatika',
+        short: 'Lab TI',
+        topic: 'Biner & Kode',
+        accent: '#22c55e',
+        rgb: '34, 197, 94',
+        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+        questions: {
+          EASY: [
+            {
+              visual: { type: 'code', lines: ['> Cek Perangkat Keras Laptop:', '> Memori kerja sementara (volatile)'] },
+              q: 'Komponen laptop manakah yang menyimpan data sementara saat aplikasi sedang berjalan?',
+              options: ['RAM', 'Power Supply', 'Monitor LCD', 'Heatsink'],
+              answer: 'RAM',
+              explain: 'RAM (Random Access Memory) adalah memori sementara untuk program yang aktif.'
+            },
+            {
+              visual: { type: 'seq', items: ['1', '0', '1', '→', '?'] },
+              q: 'Konversikan kode biner (basis 2) 101 menjadi angka desimal!',
+              options: ['5', '6', '3', '7'],
+              answer: '5',
+              explain: '(1×4) + (0×2) + (1×1) = 5.'
+            },
+            {
+              visual: { type: 'code', lines: ['let x = 10;', 'x = x + 5;', 'print(x);'] },
+              q: 'Berapakah output yang tampil di layar terminal dari potongan kode di atas?',
+              options: ['15', '10', '5', '105'],
+              answer: '15',
+              explain: 'Nilai awal x = 10 ditambah 5 menghasilkan 15.'
+            }
+          ],
+          NORMAL: [
+            {
+              visual: { type: 'code', lines: ['EVALUATE:', '(TRUE AND FALSE) OR TRUE'] },
+              q: 'Berapakah hasil akhir dari gerbang logika Boolean di atas?',
+              options: ['TRUE', 'FALSE', 'NULL', 'ERROR'],
+              answer: 'TRUE',
+              explain: '(TRUE AND FALSE) = FALSE, lalu FALSE OR TRUE menghasilkan TRUE.'
+            },
+            {
+              visual: { type: 'seq', items: ['1', '0', '1', '1', '0', '→ ?'] },
+              q: 'Ubah angka biner 10110 ke dalam bilangan desimal untuk membuka pintu Lab!',
+              options: ['22', '20', '26', '18'],
+              answer: '22',
+              explain: '16 + 0 + 4 + 2 + 0 = 22.'
+            },
+            {
+              visual: { type: 'code', lines: ['sum = 0', 'for i = 1 to 4:', '    sum = sum + i', 'output(sum)'] },
+              q: 'Berapakah nilai akhir variabel sum setelah perulangan selesai?',
+              options: ['10', '6', '12', '15'],
+              answer: '10',
+              explain: '1 + 2 + 3 + 4 = 10.'
+            }
+          ],
+          HARD: [
+            {
+              visual: { type: 'cipher', label: 'HEKSADESIMAL (BASIS 16)', text: '0x2F' },
+              q: 'Berapakah nilai desimal dari bilangan heksadesimal 2F?',
+              options: ['47', '45', '31', '52'],
+              answer: '47',
+              explain: '(2 × 16) + F(15) = 32 + 15 = 47.'
+            },
+            {
+              visual: { type: 'code', lines: ['Algorithm: Binary Search', 'Sorted Array Size: 1,024 items'] },
+              q: 'Berapa maksimal langkah pencarian Binary Search pada 1.024 data yang sudah terurut?',
+              options: ['10 langkah', '16 langkah', '512 langkah', '8 langkah'],
+              answer: '10 langkah',
+              explain: 'Binary Search membagi dua tiap langkah: log₂(1024) = 10.'
+            },
+            {
+              visual: { type: 'code', lines: ['a = 17; b = 5;', 'hasil = (a % b) * floor(a / b);'] },
+              q: 'Dengan % adalah sisa bagi (modulo), berapakah nilai akhir variabel hasil?',
+              options: ['6', '9', '10', '4'],
+              answer: '6',
+              explain: '17 % 5 = 2 dan floor(17 / 5) = 3, sehingga 2 × 3 = 6.'
+            }
+          ]
+        }
       },
-      ILKOM: {
-        label: 'Ilmu Komunikasi',
-        short: 'Ilkom',
-        itemNames: ['Mixer Audio Studio', 'Kamera Liputan', 'Pemancar Radio Kampus', 'Konsol Siaran Berita']
+      {
+        id: 2,
+        title: 'Lantai 3 • Ruang Server Sistem Informasi',
+        short: 'Server SI',
+        topic: 'Database & Sistem',
+        accent: '#a855f7',
+        rgb: '168, 85, 247',
+        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+        questions: {
+          EASY: [
+            {
+              visual: { type: 'ledger', rows: [['Kolom: NIM', '2026001 (Unik)'], ['Kolom: Nama', 'Raka Pratama']] },
+              q: 'Atribut unik (seperti NIM) yang membedakan setiap baris dalam tabel database disebut...',
+              options: ['Primary Key', 'Index Cache', 'Trigger', 'Backup Key'],
+              answer: 'Primary Key',
+              explain: 'Primary Key menjamin setiap baris data teridentifikasi secara unik.'
+            },
+            {
+              visual: { type: 'code', lines: ['_____ * FROM mahasiswa;'] },
+              q: 'Perintah SQL manakah yang tepat untuk mengambil dan menampilkan data dari tabel?',
+              options: ['SELECT', 'DELETE', 'DROP', 'ALTER'],
+              answer: 'SELECT',
+              explain: 'SELECT digunakan untuk membaca/mengambil data dari tabel database.'
+            },
+            {
+              visual: { type: 'code', lines: ['[Mahasiswa] ──(mengambil)── [Mata_Kuliah]'] },
+              q: 'Diagram yang memodelkan entitas data beserta hubungannya di database adalah...',
+              options: ['ERD', 'Gantt Chart', 'Pie Chart', 'Wireframe'],
+              answer: 'ERD',
+              explain: 'ERD (Entity Relationship Diagram) memetakan entitas dan relasinya.'
+            }
+          ],
+          NORMAL: [
+            {
+              visual: { type: 'code', lines: ['1 Mahasiswa  → Banyak Matkul', '1 Matkul     → Banyak Mahasiswa'] },
+              q: 'Jenis kardinalitas relasi database pada sistem KRS kampus di atas adalah...',
+              options: ['Many-to-Many (M:N)', 'One-to-One (1:1)', 'One-to-Many (1:N)', 'Zero-to-One'],
+              answer: 'Many-to-Many (M:N)',
+              explain: 'Kedua sisi sama-sama dapat terhubung dengan banyak baris di sisi lawan.'
+            },
+            {
+              visual: { type: 'code', lines: ['Tabel Nilai = [60, 75, 80, 90, 85]', 'SELECT COUNT(*) FROM Nilai WHERE skor >= 80;'] },
+              q: 'Berapakah angka yang dikembalikan oleh query SQL di atas?',
+              options: ['3', '2', '4', '5'],
+              answer: '3',
+              explain: 'Skor yang >= 80 ada tiga: 80, 90, dan 85.'
+            },
+            {
+              visual: { type: 'seq', items: ['Analisis', '→', 'Desain', '→', '?', '→', 'Uji'] },
+              q: 'Dalam siklus SDLC, tahap apa yang tepat mengisi tanda tanya sebelum Pengujian?',
+              options: ['Implementasi / Coding', 'Pensiun Sistem', 'Audit Pajak', 'Riset Pasar'],
+              answer: 'Implementasi / Coding',
+              explain: 'Urutan klasik SDLC: Analisis → Desain → Implementasi → Pengujian.'
+            }
+          ],
+          HARD: [
+            {
+              visual: { type: 'code', lines: ['Normalisasi Database: 1NF → 2NF → 3NF', 'A → B dan B → C (Non-Key)'] },
+              q: 'Syarat utama tabel memenuhi Bentuk Normal Ketiga (3NF) selain sudah 2NF adalah menghilangkan...',
+              options: ['Ketergantungan Transitif', 'Primary Key Tunggal', 'Semua Foreign Key', 'Tipe Data String'],
+              answer: 'Ketergantungan Transitif',
+              explain: '3NF melarang atribut non-key bergantung pada atribut non-key lainnya (transitif).'
+            },
+            {
+              visual: { type: 'ledger', rows: [['Tabel A (ID unik)', '4 baris'], ['Tabel B (ID unik)', '5 baris (2 cocok dengan A)']] },
+              q: 'Berapa jumlah baris yang dihasilkan oleh query A LEFT JOIN B berdasarkan ID unik tersebut?',
+              options: ['4 baris', '2 baris', '5 baris', '9 baris'],
+              answer: '4 baris',
+              explain: 'LEFT JOIN selalu mempertahankan seluruh baris tabel kiri (4 baris), dengan NULL untuk 2 baris yang tak cocok.'
+            },
+            {
+              visual: { type: 'code', lines: ["Username: admin' OR '1'='1 --", 'Status: Bypassed Auth!'] },
+              q: 'Teknik eksploitasi keamanan database dengan menyisipkan potongan perintah pada form login di atas disebut...',
+              options: ['SQL Injection', 'DDoS Flooding', 'ARP Spoofing', 'Man-in-the-Middle'],
+              answer: 'SQL Injection',
+              explain: 'SQL Injection memanipulasi query SQL lewat input yang tidak disanitasi.'
+            }
+          ]
+        }
       },
-      MANAJEMEN: {
-        label: 'Manajemen',
-        short: 'Manajemen',
-        itemNames: ['Buku Kas Fakultas', 'Laporan Audit BEM', 'Neraca Anggaran', 'Berkas Dana Riset']
+      {
+        id: 3,
+        title: 'Lantai 4 • Studio Ilmu Komunikasi',
+        short: 'Studio Ilkom',
+        topic: 'Sandi & Media',
+        accent: '#f59e0b',
+        rgb: '245, 158, 11',
+        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>`,
+        questions: {
+          EASY: [
+            {
+              visual: { type: 'seq', items: ['[ ? ]', '→ Pesan →', 'Media', '→ Audiens'] },
+              q: 'Dalam model komunikasi, pihak yang pertama kali menciptakan dan mengirim pesan disebut...',
+              options: ['Komunikator', 'Komunikan', 'Noise', 'Dekoder'],
+              answer: 'Komunikator',
+              explain: 'Komunikator adalah pengirim pesan, sedangkan komunikan adalah penerima.'
+            },
+            {
+              visual: { type: 'cipher', label: 'SANDI GESER +1 (A→B, B→C)', text: 'K A M P U S' },
+              q: 'Jika setiap huruf kata KAMPUS digeser maju +1 huruf dalam alfabet, menjadi kata sandi apakah?',
+              options: ['LBNQVT', 'LBMQUT', 'JZLOTA', 'LBNRWT'],
+              answer: 'LBNQVT',
+              explain: 'K→L, A→B, M→N, P→Q, U→V, S→T = LBNQVT.'
+            },
+            {
+              visual: { type: 'cipher', label: 'KODE RUANG REDAKSI', text: 'What • Who • Where...' },
+              q: 'Rumus standar kelengkapan informasi dalam penulisan berita jurnalistik dikenal sebagai...',
+              options: ['5W + 1H', '4P + 1C', '3R + 2S', 'SWOT'],
+              answer: '5W + 1H',
+              explain: 'What, Who, Where, When, Why, dan How.'
+            }
+          ],
+          NORMAL: [
+            {
+              visual: { type: 'cipher', label: 'DEKRIPSI CAESAR (MUNDUR -2 HURUF)', text: 'O G F K C' },
+              q: 'Geser mundur setiap huruf pada kode OGFKC sebanyak 2 langkah untuk menemukan kata aslinya!',
+              options: ['MEDIA', 'AUDIO', 'RADIO', 'BERITA'],
+              answer: 'MEDIA',
+              explain: 'O(-2)=M, G(-2)=E, F(-2)=D, K(-2)=I, C(-2)=A → MEDIA.'
+            },
+            {
+              visual: { type: 'code', lines: ['Headline TV & Portal Berita:', 'Menentukan topik apa yang', 'dianggap penting oleh publik.'] },
+              q: 'Kemampuan media massa memengaruhi prioritas isu yang dipikirkan masyarakat dijelaskan oleh teori...',
+              options: ['Agenda Setting', 'Uses & Gratifications', 'Spiral of Silence', 'Kultivasi'],
+              answer: 'Agenda Setting',
+              explain: 'Teori Agenda Setting (McCombs & Shaw) menyatakan media menentukan "what to think about".'
+            },
+            {
+              visual: { type: 'seq', items: ['Zona Intim', 'Zona Pribadi', 'Zona Sosial', 'Zona Publik'] },
+              q: 'Studi komunikasi nonverbal yang membahas penggunaan ruang dan jarak fisik antar pembicara disebut...',
+              options: ['Proksemika', 'Kinesika', 'Paralinguistik', 'Haptika'],
+              answer: 'Proksemika',
+              explain: 'Proksemika (Edward T. Hall) mengkaji ruang dan jarak dalam interaksi.'
+            }
+          ],
+          HARD: [
+            {
+              visual: { type: 'cipher', label: 'SANDI CERMIN ATBASH (A↔Z, B↔Y, C↔X)', text: 'K O D E' },
+              q: 'Enkripsikan kata KODE menggunakan sandi cermin alfabet Atbash (huruf ke-n ↔ huruf ke-27-n)!',
+              options: ['PLWV', 'PMWU', 'OLWV', 'PKXV'],
+              answer: 'PLWV',
+              explain: 'K(11)↔P(16), O(15)↔L(12), D(4)↔W(23), E(5)↔V(22) → PLWV.'
+            },
+            {
+              visual: { type: 'code', lines: ['Semiotika C.S. Peirce:', 'Asap Tebal  ⟹  Ada Api'] },
+              q: 'Hubungan tanda dengan objek secara sebab-akibat langsung (seperti asap menandakan api) disebut...',
+              options: ['Indeks', 'Ikon', 'Simbol', 'Metafora'],
+              answer: 'Indeks',
+              explain: 'Indeks memiliki hubungan kausal/eksistensial langsung, sedangkan Ikon kemiripan dan Simbol kesepakatan.'
+            },
+            {
+              visual: { type: 'code', lines: ['Filter Bubble Audiens:', 'Hanya percaya berita yang', 'sesuai keyakinan awalnya.'] },
+              q: 'Fenomena psikologi komunikasi di mana seseorang hanya mencari informasi yang membenarkan pendapatnya sendiri disebut...',
+              options: ['Confirmation Bias', 'Halo Effect', 'Framing Paradox', 'Third-Person Effect'],
+              answer: 'Confirmation Bias',
+              explain: 'Confirmation Bias membuat audiens selektif menerima informasi yang mendukung keyakinan awal.'
+            }
+          ]
+        }
+      },
+      {
+        id: 4,
+        title: 'Lantai 5 • Ruang Rektorat & Manajemen (BOSS)',
+        short: 'Rektorat',
+        topic: 'Strategi & Finansial',
+        accent: '#f43f5e',
+        rgb: '244, 63, 94',
+        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+        questions: {
+          EASY: [
+            {
+              visual: { type: 'seq', items: ['S', 'W', 'O', 'T'] },
+              q: 'Dalam analisis strategi bisnis SWOT, huruf O merupakan singkatan dari...',
+              options: ['Opportunities (Peluang)', 'Operations (Operasi)', 'Outputs (Keluaran)', 'Objectives (Tujuan)'],
+              answer: 'Opportunities (Peluang)',
+              explain: 'SWOT: Strengths, Weaknesses, Opportunities, Threats.'
+            },
+            {
+              visual: { type: 'ledger', rows: [['Modal / gelas', 'Rp8.000'], ['Harga Jual', 'Rp12.000'], ['Terjual', '10 gelas']] },
+              q: 'Berapakah total keuntungan bersih kedai kopi kampus dari penjualan 10 gelas tersebut?',
+              options: ['Rp40.000', 'Rp120.000', 'Rp80.000', 'Rp20.000'],
+              answer: 'Rp40.000',
+              explain: 'Laba per gelas = Rp4.000 × 10 gelas = Rp40.000.'
+            },
+            {
+              visual: { type: 'seq', items: ['Planning', 'Organizing', 'Actuating', '?'] },
+              q: 'Lengkapi fungsi dasar manajemen POAC menurut George R. Terry di atas!',
+              options: ['Controlling', 'Calculating', 'Creating', 'Consulting'],
+              answer: 'Controlling',
+              explain: 'POAC: Planning, Organizing, Actuating, Controlling.'
+            }
+          ],
+          NORMAL: [
+            {
+              visual: { type: 'ledger', rows: [['Biaya Tetap Acara', 'Rp1.000.000'], ['Harga Tiket', 'Rp50.000'], ['Biaya Variabel/Tiket', 'Rp30.000']] },
+              q: 'Berapa tiket minimal yang harus terjual agar acara mencapai Titik Impas (BEP)?',
+              options: ['50 tiket', '20 tiket', '40 tiket', '60 tiket'],
+              answer: '50 tiket',
+              explain: 'BEP = Biaya Tetap ÷ (Harga − Biaya Variabel) = 1.000.000 ÷ 20.000 = 50 tiket.'
+            },
+            {
+              visual: { type: 'ledger', rows: [['Harga Buku Awal', 'Rp100.000'], ['Diskon Bertingkat', '20% + 10%']] },
+              q: 'Buku Rp100.000 didiskon 20%, lalu harga setelah diskon dipotong lagi 10%. Berapa harga akhirnya?',
+              options: ['Rp72.000', 'Rp70.000', 'Rp75.000', 'Rp68.000'],
+              answer: 'Rp72.000',
+              explain: 'Rp100.000 − 20% = Rp80.000. Lalu Rp80.000 − 10% (Rp8.000) = Rp72.000.'
+            },
+            {
+              visual: { type: 'seq', items: ['Product', 'Price', 'Place', '?'] },
+              q: 'Dalam bauran pemasaran klasik 4P, unsur keempat yang melengkapi deret di atas adalah...',
+              options: ['Promotion', 'Profit', 'People', 'Process'],
+              answer: 'Promotion',
+              explain: '4P klasik pemasaran: Product, Price, Place, Promotion.'
+            }
+          ],
+          HARD: [
+            {
+              visual: { type: 'ledger', rows: [['Pendapatan (Revenue)', 'Rp200 juta'], ['HPP (COGS)', 'Rp120 juta'], ['Biaya Operasional', 'Rp30 juta']] },
+              q: 'Hitunglah persentase Net Profit Margin (Margin Laba Bersih) dari laporan startup kampus di atas!',
+              options: ['25%', '40%', '15%', '30%'],
+              answer: '25%',
+              explain: 'Laba bersih = 200 − 120 − 30 = 50 juta. Margin = (50 ÷ 200) × 100% = 25%.'
+            },
+            {
+              visual: { type: 'ledger', rows: [['Dana Awal', 'Rp10.000.000'], ['Bunga Majemuk', '10% / tahun'], ['Durasi', '2 Tahun']] },
+              q: 'Berapakah total saldo dana organisasi kampus setelah 2 tahun dengan bunga majemuk 10%/tahun?',
+              options: ['Rp12.100.000', 'Rp12.000.000', 'Rp12.200.000', 'Rp11.500.000'],
+              answer: 'Rp12.100.000',
+              explain: 'Tahun 1: 10jt × 1,1 = 11jt. Tahun 2: 11jt × 1,1 = Rp12.100.000.'
+            },
+            {
+              visual: { type: 'code', lines: ['Matriks Eisenhower:', 'Kuadran II = PENTING, tapi TIDAK MENDESAK'] },
+              q: 'Menurut Matriks Prioritas Eisenhower, tindakan manajemen waktu yang tepat untuk tugas Kuadran II adalah...',
+              options: ['Jadwalkan (Schedule)', 'Delegasikan (Delegate)', 'Eliminasi (Delete)', 'Kerjakan Panik Sekarang'],
+              answer: 'Jadwalkan (Schedule)',
+              explain: 'Kuadran I: Kerjakan Sekarang, Kuadran II: Jadwalkan, Kuadran III: Delegasikan, Kuadran IV: Eliminasi.'
+            }
+          ]
+        }
       }
-    };
-
-    // =========================================================================
-    // TEKSTUR PROSEDURAL DINDING & SPRITE (64x64 / 128x128)
-    // =========================================================================
-    function createTexture(drawFn, size = 64) {
-      const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
-      drawFn(c.getContext('2d'), size);
-      return c;
-    }
-
-    const texWall = createTexture((g, s) => {
-      g.fillStyle = '#8b8577';
-      g.fillRect(0, 0, s, s);
-      // Bawah dinding warna keramik kampus tua
-      g.fillStyle = '#475569';
-      g.fillRect(0, s * 0.65, s, s * 0.35);
-      g.fillStyle = '#334155';
-      g.fillRect(0, s * 0.62, s, 3);
-      // Garis ubin & noda horor
-      g.strokeStyle = 'rgba(0,0,0,0.22)';
-      for (let i = 0; i < s; i += 16) {
-        g.beginPath(); g.moveTo(i, 0); g.lineTo(i, s); g.stroke();
-      }
-      g.fillStyle = 'rgba(30,20,15,0.25)';
-      g.fillRect(10, 12, 18, 22);
-      g.fillRect(42, 4, 12, 30);
-    });
-
-    const texDoor = createTexture((g, s) => {
-      g.fillStyle = '#451a03';
-      g.fillRect(0, 0, s, s);
-      g.fillStyle = '#78350f';
-      g.fillRect(8, 6, s - 16, s - 6);
-      // Kaca jendela pintu kelas
-      g.fillStyle = '#1e293b';
-      g.fillRect(18, 12, s - 36, 20);
-      g.strokeStyle = '#92400e';
-      g.lineWidth = 2;
-      g.strokeRect(18, 12, s - 36, 20);
-      // Gagang pintu
-      g.fillStyle = '#fbbf24';
-      g.fillRect(s - 18, 38, 6, 4);
-    });
-
-    const texBreakerOn = createTexture((g, s) => {
-      g.fillStyle = '#64748b';
-      g.fillRect(0, 0, s, s);
-      g.fillStyle = '#1e293b';
-      g.fillRect(12, 10, s - 24, s - 20);
-      g.strokeStyle = '#94a3b8';
-      g.lineWidth = 2;
-      g.strokeRect(12, 10, s - 24, s - 20);
-      // Indikator HIJAU (Listrik ON)
-      g.fillStyle = '#22c55e';
-      g.beginPath(); g.arc(s / 2, 22, 6, 0, Math.PI * 2); g.fill();
-      // Simbol Petir
-      g.fillStyle = '#facc15';
-      g.font = 'bold 20px sans-serif';
-      g.textAlign = 'center';
-      g.fillText('⚡', s / 2, 48);
-    });
-
-    const texBreakerOff = createTexture((g, s) => {
-      g.fillStyle = '#475569';
-      g.fillRect(0, 0, s, s);
-      g.fillStyle = '#0f172a';
-      g.fillRect(12, 10, s - 24, s - 20);
-      g.strokeStyle = '#ef4444';
-      g.lineWidth = 2;
-      g.strokeRect(12, 10, s - 24, s - 20);
-      // Indikator MERAH (Listrik OFF)
-      g.fillStyle = '#ef4444';
-      g.beginPath(); g.arc(s / 2, 22, 6, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#f87171';
-      g.font = 'bold 20px sans-serif';
-      g.textAlign = 'center';
-      g.fillText('⚡', s / 2, 48);
-    });
-
-    const texExitLocked = createTexture((g, s) => {
-      g.fillStyle = '#1e293b';
-      g.fillRect(0, 0, s, s);
-      g.strokeStyle = '#dc2626';
-      g.lineWidth = 4;
-      for (let x = 8; x < s; x += 12) {
-        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, s); g.stroke();
-      }
-      g.fillStyle = '#991b1b';
-      g.fillRect(8, 22, s - 16, 18);
-      g.fillStyle = '#fff';
-      g.font = 'bold 10px sans-serif';
-      g.textAlign = 'center';
-      g.fillText('TERKUNCI', s / 2, 34);
-    });
-
-    const texExitOpen = createTexture((g, s) => {
-      g.fillStyle = '#052e16';
-      g.fillRect(0, 0, s, s);
-      g.strokeStyle = '#22c55e';
-      g.lineWidth = 3;
-      g.strokeRect(4, 4, s - 8, s - 8);
-      g.fillStyle = '#4ade80';
-      g.font = 'bold 11px sans-serif';
-      g.textAlign = 'center';
-      g.fillText('KELUAR', s / 2, 28);
-      g.fillText('🚪', s / 2, 48);
-    });
-
-    // Sprite Dosen Killer (128x128)
-    const spriteDosen = createTexture((g, s) => {
-      // Jas hitam dosen
-      g.fillStyle = '#0f172a';
-      g.fillRect(34, 58, 60, 68);
-      // Dasi merah darah
-      g.fillStyle = '#991b1b';
-      g.beginPath(); g.moveTo(64, 60); g.lineTo(57, 94); g.lineTo(64, 102); g.lineTo(71, 94); g.closePath(); g.fill();
-      // Kepala pucat seram
-      g.fillStyle = '#d6d3d1';
-      g.beginPath(); g.ellipse(64, 34, 21, 25, 0, 0, Math.PI * 2); g.fill();
-      // Rambut gelap
-      g.fillStyle = '#18181b';
-      g.beginPath(); g.arc(64, 24, 21, Math.PI, 0); g.fill();
-      // Kacamata & mata merah menyala
-      g.strokeStyle = '#000';
-      g.lineWidth = 3;
-      g.strokeRect(47, 27, 14, 10);
-      g.strokeRect(67, 27, 14, 10);
-      g.beginPath(); g.moveTo(61, 32); g.lineTo(67, 32); g.stroke();
-      g.fillStyle = '#ef4444';
-      g.beginPath(); g.arc(54, 32, 3.2, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.arc(74, 32, 3.2, 0, Math.PI * 2); g.fill();
-      // Mulut menyeringai horor
-      g.fillStyle = '#1c1917';
-      g.beginPath(); g.ellipse(64, 48, 12, 5, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#fef2f2';
-      for (let x = 55; x <= 71; x += 4) g.fillRect(x, 45, 2, 5);
-      // Tangan memegang berkas "REVISI" merah
-      g.fillStyle = '#b91c1c';
-      g.fillRect(92, 64, 24, 30);
-      g.fillStyle = '#fff';
-      g.font = 'bold 8px sans-serif';
-      g.textAlign = 'center';
-      g.fillText('REVISI', 104, 82);
-    }, 128);
-
-    // Sprite Item Tugas
-    const spriteTask = createTexture((g, s) => {
-      const grad = g.createRadialGradient(64, 64, 8, 64, 64, 52);
-      grad.addColorStop(0, 'rgba(250, 204, 21, 0.95)');
-      grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.35)');
-      grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, s, s);
-      g.fillStyle = '#1e293b';
-      g.fillRect(36, 40, 56, 42);
-      g.strokeStyle = '#fbbf24';
-      g.lineWidth = 4;
-      g.strokeRect(36, 40, 56, 42);
-      g.fillStyle = '#fef08a';
-      g.font = 'bold 28px sans-serif';
-      g.textAlign = 'center';
-      g.fillText('📦', 64, 71);
-    }, 128);
-
-    // Sprite Baterai Senter
-    const spriteBattery = createTexture((g, s) => {
-      const grad = g.createRadialGradient(64, 68, 6, 64, 68, 42);
-      grad.addColorStop(0, 'rgba(74, 222, 128, 0.8)');
-      grad.addColorStop(1, 'rgba(74, 222, 128, 0)');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, s, s);
-      g.fillStyle = '#22c55e';
-      g.fillRect(46, 44, 36, 48);
-      g.fillStyle = '#e2e8f0';
-      g.fillRect(56, 36, 16, 8);
-      g.fillStyle = '#052e16';
-      g.font = 'bold 24px sans-serif';
-      g.textAlign = 'center';
-      g.fillText('⚡', 64, 76);
-    }, 128);
-
-    // =========================================================================
-    // STATE GAME UTAMA
-    // =========================================================================
-    const viewCanvas = document.getElementById('viewCanvas');
-    const ctx = viewCanvas.getContext('2d');
-    const minimapCanvas = document.getElementById('minimap');
-    const mctx = minimapCanvas.getContext('2d');
-    const W = viewCanvas.width;
-    const H = viewCanvas.height;
-
-    let selectedMajor = 'TI';
-    let selectedDiff = 'NORMAL';
-    let diffConfig = DIFFICULTIES.NORMAL;
-
-    let gameRunning = false;
-    let puzzleOpen = false;
-    let jumpscareActive = false;
-    let activeTaskItem = null;
-
-    let lives = 3;
-    let tasksCompleted = 0;
-    let totalTasks = 4;
-    let powerOn = true;
-    let blackoutTimer = 0;
-    let flickerAmount = 0;
-    let startTimeStamp = 0;
-
-    // Pemain
-    const player = {
-      x: 7.5,
-      y: 14.5,
-      dirX: 0,
-      dirY: -1,
-      planeX: 0.66,
-      planeY: 0,
-      flashlightOn: false,
-      battery: 100,
-      stamina: 100,
-      bobPhase: 0,
-      invulnerable: 0
-    };
-
-    // Dosen Killer
-    const dosen = {
-      x: 1.5,
-      y: 1.5,
-      state: 'PATROL',
-      path: [],
-      pathTimer: 0,
-      patrolIndex: 0,
-      stepTimer: 0,
-      heartbeatTimer: 0
-    };
-
-    const patrolWaypoints = [
-      { x: 1.5, y: 1.5 },
-      { x: 14.5, y: 1.5 },
-      { x: 14.5, y: 7.5 },
-      { x: 11.5, y: 11.5 },
-      { x: 14.5, y: 14.5 },
-      { x: 1.5, y: 14.5 },
-      { x: 4.5, y: 11.5 },
-      { x: 1.5, y: 7.5 },
-      { x: 4.5, y: 4.5 },
-      { x: 8.5, y: 7.5 }
     ];
 
-    let items = [];
-    let batteries = [];
-    const keys = {};
-
     // =========================================================================
-    // UI MENU & PILIHAN
+    // 4. STATE GAME & NAVIGASI LAYAR
     // =========================================================================
-    document.querySelectorAll('#majorGrid .choice-card').forEach(card => {
-      card.addEventListener('click', () => {
-        document.querySelectorAll('#majorGrid .choice-card').forEach(c => c.classList.remove('selected'));
-        card.classList.add('selected');
-        selectedMajor = card.dataset.major;
-      });
-    });
+    let selectedDiff = 'NORMAL';
+    let unlockedLevel = 0;
+    let levelStars = [0, 0, 0, 0, 0];
+    let currentLevelIdx = 0;
+    let currentQIdx = 0;
+    let levelResults = []; // 'done' | 'missed'
 
-    document.querySelectorAll('#diffGrid .choice-card').forEach(card => {
+    let lives = 3;
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let fiftyLeft = 1;
+    let freezeLeft = 1;
+
+    let timeLeft = 22;
+    let timeMax = 22;
+    let freezeRemaining = 0;
+    let timerRunning = false;
+    let lastTickSec = -1;
+    let lastFrameTime = 0;
+    let questionLocked = false;
+    let activeQuestions = [];
+
+    const screens = {
+      menu: document.getElementById('screenMenu'),
+      map: document.getElementById('screenMap'),
+      play: document.getElementById('screenPlay'),
+      result: document.getElementById('screenResult')
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+      document.getElementById('btnHome').style.display = name === 'menu' ? 'none' : 'inline-flex';
+    }
+
+    function applyTheme(accent, rgb) {
+      document.documentElement.style.setProperty('--accent', accent);
+      document.documentElement.style.setProperty('--accent-glow', `rgba(${rgb}, 0.35)`);
+      themeColorRGB = rgb;
+    }
+
+    // Pilihan kesulitan di Menu
+    document.querySelectorAll('#diffGrid .diff-card').forEach(card => {
       card.addEventListener('click', () => {
-        document.querySelectorAll('#diffGrid .choice-card').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('#diffGrid .diff-card').forEach(c => c.classList.remove('selected'));
         card.classList.add('selected');
         selectedDiff = card.dataset.diff;
+        playSfx('tick');
       });
     });
 
-    let toastTimeout = null;
-    function showToast(msg, duration = 3000) {
-      const el = document.getElementById('toastMsg');
-      el.textContent = msg;
-      el.style.opacity = '1';
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => { el.style.opacity = '0'; }, duration);
-    }
+    document.getElementById('btnHome').addEventListener('click', () => {
+      timerRunning = false;
+      applyTheme('#38bdf8', '56, 189, 248');
+      document.getElementById('topDiffLabel').textContent = '';
+      showScreen('menu');
+    });
 
-    function updateHud() {
-      document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, diffConfig.lives - lives));
-      document.getElementById('hudMajor').textContent = MAJORS[selectedMajor].short;
-      document.getElementById('hudTasks').textContent = `${tasksCompleted} / ${totalTasks}`;
-      const pEl = document.getElementById('hudPower');
-      pEl.textContent = powerOn ? '⚡ NYALA' : '🌑 PADAM';
-      pEl.style.color = powerOn ? '#4ade80' : '#f87171';
-      document.getElementById('hudFlashState').textContent = player.flashlightOn ? 'ON' : 'OFF';
-      document.getElementById('batteryFill').style.width = `${Math.max(0, player.battery)}%`;
-      document.getElementById('staminaFill').style.width = `${Math.max(0, player.stamina)}%`;
-    }
-
-    // =========================================================================
-    // START & RESET GAME
-    // =========================================================================
-    function startGame() {
+    document.getElementById('btnEnterMap').addEventListener('click', () => {
       initAudio();
-      diffConfig = DIFFICULTIES[selectedDiff];
-      lives = diffConfig.lives;
-      tasksCompleted = 0;
-      powerOn = selectedDiff !== 'HARD'; // Di Hard, mulai langsung gelap!
-      blackoutTimer = diffConfig.blackoutInterval;
-      flickerAmount = 0;
-      puzzleOpen = false;
-      jumpscareActive = false;
-      startTimeStamp = performance.now();
+      const cfg = DIFFICULTIES[selectedDiff];
+      lives = cfg.lives;
+      score = 0;
+      combo = 0;
+      maxCombo = 0;
+      fiftyLeft = cfg.fiftyCount;
+      freezeLeft = cfg.freezeCount;
+      unlockedLevel = 0;
+      levelStars = [0, 0, 0, 0, 0];
 
-      player.x = 7.5;
-      player.y = 14.5;
-      player.dirX = 0;
-      player.dirY = -1;
-      player.planeX = 0.66;
-      player.planeY = 0;
-      player.flashlightOn = !powerOn;
-      player.battery = 100;
-      player.stamina = 100;
-      player.invulnerable = 2.0;
-
-      dosen.x = 1.5;
-      dosen.y = 1.5;
-      dosen.state = 'PATROL';
-      dosen.path = [];
-      dosen.patrolIndex = 1;
-      dosen.stepTimer = 0;
-
-      const names = MAJORS[selectedMajor].itemNames;
-      const spots = [
-        { x: 4.5, y: 4.5 },
-        { x: 11.5, y: 4.5 },
-        { x: 4.5, y: 11.5 },
-        { x: 11.5, y: 11.5 }
-      ];
-      items = spots.map((s, idx) => ({
-        id: idx,
-        x: s.x,
-        y: s.y,
-        name: names[idx],
-        collected: false
-      }));
-
-      batteries = [
-        { x: 1.5, y: 7.5, taken: false },
-        { x: 14.5, y: 7.5, taken: false },
-        { x: 8.5, y: 1.5, taken: false }
-      ];
-
-      document.getElementById('menuScreen').classList.add('hidden');
-      document.getElementById('endScreen').classList.add('hidden');
-      document.getElementById('hud').style.display = 'block';
-
-      gameRunning = true;
-      updateHud();
-      startHorrorMusic();
-      showToast(powerOn
-        ? `Kumpulkan 4 tugas ${MAJORS[selectedMajor].label}! Hati-hati Dosen Killer.`
-        : `⚡ Listrik padam! Nyalakan di Panel Listrik atau gunakan Senter (F).`, 4200);
-
-      lastFrame = performance.now();
-      requestAnimationFrame(loop);
-    }
-
-    document.getElementById('startGameBtn').addEventListener('click', startGame);
-    document.getElementById('backMenuBtn').addEventListener('click', () => {
-      document.getElementById('endScreen').classList.add('hidden');
-      document.getElementById('menuScreen').classList.remove('hidden');
-      document.getElementById('hud').style.display = 'none';
+      document.getElementById('topDiffLabel').textContent = `• ${cfg.name}`;
+      startBgm(cfg.bgmTempo);
+      renderMap();
+      showScreen('map');
     });
 
     // =========================================================================
-    // KONTROL KEYBOARD, MOUSE (POINTER LOCK) & TOMBOL
+    // 5. PETA 5 LEVEL
     // =========================================================================
-    viewCanvas.addEventListener('click', () => {
-      if (gameRunning && !puzzleOpen && !jumpscareActive && viewCanvas.requestPointerLock) {
-        viewCanvas.requestPointerLock();
-      }
-    });
+    function renderMap() {
+      document.getElementById('mapLives').textContent = `${lives} / ${DIFFICULTIES[selectedDiff].lives}`;
+      document.getElementById('mapScore').textContent = score;
 
-    document.addEventListener('mousemove', (e) => {
-      if (document.pointerLockElement === viewCanvas && gameRunning && !puzzleOpen && !jumpscareActive) {
-        rotatePlayer(e.movementX * 0.0028);
-      }
-    });
+      const grid = document.getElementById('mapGrid');
+      grid.innerHTML = '';
 
-    function rotatePlayer(angle) {
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      const oldDirX = player.dirX;
-      player.dirX = player.dirX * cos - player.dirY * sin;
-      player.dirY = oldDirX * sin + player.dirY * cos;
-      const oldPlaneX = player.planeX;
-      player.planeX = player.planeX * cos - player.planeY * sin;
-      player.planeY = oldPlaneX * sin + player.planeY * cos;
-    }
-
-    window.addEventListener('keydown', (e) => {
-      const k = e.key.toLowerCase();
-      keys[k] = true;
-      if (!gameRunning || jumpscareActive) return;
-
-      if (puzzleOpen) {
-        if (e.key === 'Escape') closePuzzle(false);
-        return;
-      }
-
-      if (k === 'f') toggleFlashlight();
-      if (k === 'e') tryInteract();
-    });
-
-    window.addEventListener('keyup', (e) => {
-      keys[e.key.toLowerCase()] = false;
-    });
-
-    // Kontrol sentuh HP
-    document.querySelectorAll('.t-btn').forEach(btn => {
-      const k = btn.dataset.key;
-      const start = (ev) => { ev.preventDefault(); keys[k] = true; };
-      const end = (ev) => { ev.preventDefault(); keys[k] = false; };
-      btn.addEventListener('touchstart', start);
-      btn.addEventListener('touchend', end);
-      btn.addEventListener('mousedown', start);
-      btn.addEventListener('mouseup', end);
-    });
-
-    function toggleFlashlight() {
-      if (!player.flashlightOn && player.battery <= 0) {
-        showToast('🪫 Baterai senter habis! Cari baterai hijau (⚡) atau nyalakan listrik kampus.');
-        playSimpleSfx('error');
-        return;
-      }
-      player.flashlightOn = !player.flashlightOn;
-      playSimpleSfx('click');
-      updateHud();
-    }
-
-    document.getElementById('btnFlash').addEventListener('click', toggleFlashlight);
-    document.getElementById('btnInteract').addEventListener('click', () => {
-      if (gameRunning && !puzzleOpen && !jumpscareActive) tryInteract();
-    });
-    document.getElementById('btnAudio').addEventListener('click', () => {
-      audioEnabled = !audioEnabled;
-      document.getElementById('btnAudio').textContent = audioEnabled ? '🔊 Audio: ON' : '🔇 Audio: OFF';
-      if (audioEnabled && gameRunning) startHorrorMusic();
-      else stopHorrorMusic();
-    });
-
-    // =========================================================================
-    // INTERAKSI: ITEM PUZZLE, PANEL LISTRIK, BATERAI, GERBANG KELUAR
-    // =========================================================================
-    function getNearbyInteraction() {
-      // 1. Cek item tugas terdekat
-      for (const it of items) {
-        if (!it.collected && Math.hypot(it.x - player.x, it.y - player.y) < 1.35) {
-          return { type: 'task', target: it, label: `[E] Kerjakan Tugas: ${it.name}` };
-        }
-      }
-      // 2. Cek baterai terdekat
-      for (const bat of batteries) {
-        if (!bat.taken && Math.hypot(bat.x - player.x, bat.y - player.y) < 1.2) {
-          return { type: 'battery', target: bat, label: `[E] Ambil Baterai Senter (+55%)` };
-        }
-      }
-      // 3. Cek tile dinding di depan/sekitar pemain (Panel Listrik = 3, Exit = 4)
-      const checkX = Math.floor(player.x + player.dirX * 1.15);
-      const checkY = Math.floor(player.y + player.dirY * 1.15);
-      if (checkX >= 0 && checkX < MAP_W && checkY >= 0 && checkY < MAP_H) {
-        const tile = campusMap[checkY][checkX];
-        if (tile === 3) {
-          return {
-            type: 'breaker',
-            label: powerOn ? '[E] Matikan Listrik Kampus ⚡ (Lebih Sulit Dilihat Dosen)' : '[E] Nyalakan Listrik Kampus ⚡'
-          };
-        }
-        if (tile === 4) {
-          if (tasksCompleted >= totalTasks) {
-            return { type: 'exit', label: '[E] KABUR DARI KAMPUS! 🚪' };
-          } else {
-            return { type: 'exit_locked', label: `Gerbang Terkunci! Selesaikan ${totalTasks - tasksCompleted} tugas lagi.` };
-          }
-        }
-      }
-      return null;
-    }
-
-    function tryInteract() {
-      const inter = getNearbyInteraction();
-      if (!inter) return;
-
-      if (inter.type === 'task') {
-        openPuzzle(inter.target);
-      } else if (inter.type === 'battery') {
-        inter.target.taken = true;
-        player.battery = Math.min(100, player.battery + 55);
-        playSimpleSfx('success');
-        showToast('🔋 Baterai senter terisi!');
-        updateHud();
-      } else if (inter.type === 'breaker') {
-        powerOn = !powerOn;
-        if (powerOn) {
-          playSimpleSfx('powerOn');
-          blackoutTimer = diffConfig.blackoutInterval;
-          showToast('⚡ Listrik Kampus DINYALAKAN! Ruangan terang, tapi Dosen lebih mudah melihatmu.');
-        } else {
-          playSimpleSfx('powerOff');
-          showToast('🌑 Listrik Kampus DIMATIKAN! Jarak pandang Dosen berkurang.');
-        }
-        updateHud();
-      } else if (inter.type === 'exit') {
-        triggerEndScreen(true);
-      } else if (inter.type === 'exit_locked') {
-        playSimpleSfx('error');
-        showToast(inter.label);
-      }
-    }
-
-    // =========================================================================
-    // SISTEM PUZZLE UNIK PER JURUSAN (TI, SI, ILKOM, MANAJEMEN)
-    // =========================================================================
-    const puzzleModal = document.getElementById('puzzleModal');
-    const puzzleTitle = document.getElementById('puzzleTitle');
-    const puzzleDesc = document.getElementById('puzzleDesc');
-    const puzzleBody = document.getElementById('puzzleBody');
-    const puzzleStatus = document.getElementById('puzzleStatus');
-    const puzzleSubmitBtn = document.getElementById('puzzleSubmitBtn');
-
-    document.getElementById('puzzleCancelBtn').addEventListener('click', () => closePuzzle(false));
-
-    function openPuzzle(item) {
-      activeTaskItem = item;
-      puzzleOpen = true;
-      if (document.exitPointerLock) document.exitPointerLock();
-
-      puzzleTitle.textContent = `${MAJORS[selectedMajor].label} — ${item.name}`;
-      puzzleStatus.textContent = diffConfig.puzzleDosenMult > 0 ? '⚠️ Dosen tetap bergerak!' : '⏸️ Aman saat mengerjakan';
-      puzzleBody.innerHTML = '';
-      puzzleSubmitBtn.style.display = 'none';
-      puzzleSubmitBtn.onclick = null;
-
-      if (selectedMajor === 'TI') buildTIPuzzle(item.id);
-      else if (selectedMajor === 'SI') buildSIPuzzle(item.id);
-      else if (selectedMajor === 'ILKOM') buildIlkomPuzzle(item.id);
-      else buildManajemenPuzzle(item.id);
-
-      puzzleModal.style.display = 'flex';
-    }
-
-    function closePuzzle(solved) {
-      puzzleOpen = false;
-      puzzleModal.style.display = 'none';
-      if (solved && activeTaskItem) {
-        activeTaskItem.collected = true;
-        tasksCompleted++;
-        playSimpleSfx('success');
-        updateHud();
-        if (tasksCompleted >= totalTasks) {
-          showToast('🎓 SEMUA TUGAS SELESAI! Segera lari ke Gerbang Utara (🟩) untuk keluar!', 5000);
-        } else {
-          showToast(`✅ ${activeTaskItem.name} selesai! Sisa ${totalTasks - tasksCompleted} tugas lagi.`);
-        }
-      }
-      activeTaskItem = null;
-    }
-
-    // --- 1. PUZZLE TI: MEMASANGKAN KOMPONEN PADA PERANGKAT LAPTOP ---
-    function buildTIPuzzle(seed) {
-      puzzleDesc.textContent = 'Pilih komponen perangkat keras di bawah, lalu klik slot yang tepat pada motherboard laptop untuk memasangnya!';
-      const sets = [
-        [
-          { id: 'ram', name: 'RAM DDR5 16GB', slot: 'Slot Memori (DIMM)' },
-          { id: 'ssd', name: 'SSD NVMe 1TB', slot: 'Slot Storage M.2' },
-          { id: 'bat', name: 'Baterai Li-Ion', slot: 'Konektor Daya' }
-        ],
-        [
-          { id: 'cpu', name: 'Prosesor i7', slot: 'Soket CPU Utama' },
-          { id: 'fan', name: 'Kipas Heatsink', slot: 'Dudukan Pendingin' },
-          { id: 'wifi', name: 'Kartu Wi-Fi 6', slot: 'Slot Wireless Card' }
-        ],
-        [
-          { id: 'lcd', name: 'Kabel Flex LCD', slot: 'Port Layar Display' },
-          { id: 'kbd', name: 'Ribbon Keyboard', slot: 'Konektor Input' },
-          { id: 'cmos', name: 'Baterai CMOS', slot: 'Slot BIOS Clock' }
-        ],
-        [
-          { id: 'gpu', name: 'Thermal Paste', slot: 'Permukaan Chip GPU' },
-          { id: 'ram2', name: 'RAM Modul B', slot: 'Slot Dual-Channel' },
-          { id: 'usb', name: 'Board Port USB-C', slot: 'Slot I/O Samping' }
-        ]
-      ];
-      const parts = sets[seed % sets.length];
-      const shuffledParts = [...parts].sort(() => Math.random() - 0.5);
-      let selectedPartId = null;
-      let installed = 0;
-
-      const wrap = document.createElement('div');
-      wrap.innerHTML = `
-        <div class="laptop-frame">
-          <div class="laptop-title">💻 MOTHERBOARD LAPTOP — KLIK SLOT UNTUK MEMASANG</div>
-          <div class="slots-grid" id="tiSlots"></div>
-        </div>
-        <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;">Komponen Tersedia (Klik dulu):</div>
-        <div class="parts-grid" id="tiParts"></div>
-      `;
-      puzzleBody.appendChild(wrap);
-
-      const slotsEl = wrap.querySelector('#tiSlots');
-      const partsEl = wrap.querySelector('#tiParts');
-
-      parts.forEach(p => {
-        const sBtn = document.createElement('button');
-        sBtn.className = 'slot-btn';
-        sBtn.textContent = p.slot;
-        sBtn.dataset.expect = p.id;
-        sBtn.addEventListener('click', () => {
-          if (!selectedPartId) {
-            playSimpleSfx('error');
-            return;
-          }
-          if (selectedPartId === p.id) {
-            sBtn.classList.add('filled');
-            sBtn.textContent = `✅ ${p.name}`;
-            const pBtn = partsEl.querySelector(`[data-part="${selectedPartId}"]`);
-            if (pBtn) { pBtn.classList.remove('active'); pBtn.classList.add('used'); }
-            selectedPartId = null;
-            installed++;
-            playSimpleSfx('click');
-            if (installed === parts.length) setTimeout(() => closePuzzle(true), 280);
-          } else {
-            sBtn.classList.add('wrong');
-            playSimpleSfx('error');
-            setTimeout(() => sBtn.classList.remove('wrong'), 350);
-          }
-        });
-        slotsEl.appendChild(sBtn);
-      });
-
-      shuffledParts.forEach(p => {
-        const pBtn = document.createElement('button');
-        pBtn.className = 'part-btn';
-        pBtn.textContent = `🔧 ${p.name}`;
-        pBtn.dataset.part = p.id;
-        pBtn.addEventListener('click', () => {
-          partsEl.querySelectorAll('.part-btn').forEach(b => b.classList.remove('active'));
-          pBtn.classList.add('active');
-          selectedPartId = p.id;
-          playSimpleSfx('click');
-        });
-        partsEl.appendChild(pBtn);
-      });
-    }
-
-    // --- 2. PUZZLE SI: RELASI DATABASE & ALUR SISTEM ---
-    function buildSIPuzzle(seed) {
-      puzzleDesc.textContent = 'Hubungkan Primary Key / Atribut di kiri dengan Tabel Database yang tepat di sebelah kanan!';
-      const sets = [
-        [
-          { id: '1', left: 'NIM (Primary Key)', right: 'Tabel Mahasiswa' },
-          { id: '2', left: 'Kode_Matkul', right: 'Tabel Kurikulum' },
-          { id: '3', left: 'ID_Transaksi_KRS', right: 'Tabel Pengambilan SKS' }
-        ],
-        [
-          { id: '1', left: 'NIDN', right: 'Tabel Dosen' },
-          { id: '2', left: 'ID_Ruangan', right: 'Tabel Jadwal Kuliah' },
-          { id: '3', left: 'Token_Login', right: 'Tabel Sesi SIAKAD' }
-        ],
-        [
-          { id: '1', left: 'SELECT * FROM', right: 'Ambil Data Tabel' },
-          { id: '2', left: 'INNER JOIN', right: 'Gabung 2 Tabel Berelasi' },
-          { id: '3', left: 'BACKUP SQL', right: 'Cadangkan Database' }
-        ],
-        [
-          { id: '1', left: 'Diagram Use Case', right: 'Interaksi Aktor & Sistem' },
-          { id: '2', left: 'ERD (Entity)', right: 'Struktur Relasi Data' },
-          { id: '3', left: 'UAT Testing', right: 'Uji Terima Pengguna' }
-        ]
-      ];
-      const pairs = sets[seed % sets.length];
-      const rightShuffled = [...pairs].sort(() => Math.random() - 0.5);
-      let pickedLeft = null;
-      let matched = 0;
-
-      const wrap = document.createElement('div');
-      wrap.className = 'si-columns';
-      wrap.innerHTML = `<div class="si-col" id="siLeft"></div><div class="si-col" id="siRight"></div>`;
-      puzzleBody.appendChild(wrap);
-
-      const leftCol = wrap.querySelector('#siLeft');
-      const rightCol = wrap.querySelector('#siRight');
-
-      pairs.forEach(p => {
-        const btn = document.createElement('button');
-        btn.className = 'part-btn';
-        btn.textContent = `🔑 ${p.left}`;
-        btn.dataset.id = p.id;
-        btn.addEventListener('click', () => {
-          leftCol.querySelectorAll('.part-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          pickedLeft = p.id;
-          playSimpleSfx('click');
-        });
-        leftCol.appendChild(btn);
-      });
-
-      rightShuffled.forEach(p => {
-        const btn = document.createElement('button');
-        btn.className = 'slot-btn';
-        btn.textContent = `🗄️ ${p.right}`;
-        btn.addEventListener('click', () => {
-          if (!pickedLeft) return;
-          if (pickedLeft === p.id) {
-            btn.classList.add('filled');
-            btn.textContent = `✅ ${p.right}`;
-            const lBtn = leftCol.querySelector(`[data-id="${pickedLeft}"]`);
-            if (lBtn) { lBtn.classList.remove('active'); lBtn.classList.add('used'); }
-            pickedLeft = null;
-            matched++;
-            playSimpleSfx('click');
-            if (matched === pairs.length) setTimeout(() => closePuzzle(true), 280);
-          } else {
-            btn.classList.add('wrong');
-            playSimpleSfx('error');
-            setTimeout(() => btn.classList.remove('wrong'), 350);
-          }
-        });
-        rightCol.appendChild(btn);
-      });
-    }
-
-    // --- 3. PUZZLE ILKOM: KALIBRASI SINYAL & MIXER SIARAN ---
-    function buildIlkomPuzzle(seed) {
-      puzzleDesc.textContent = 'Geser ketiga tuas konsol siaran ke dalam zona HIJAU agar sinyal siaran kampus kembali jernih, lalu klik Verifikasi!';
-      const channels = [
-        { name: '🎙️ Mic Gain (dB)', min: 25 + (seed * 11) % 35, width: 18 },
-        { name: '📡 Frekuensi Pemancar', min: 45 + (seed * 17) % 30, width: 18 },
-        { name: '🎥 Fokus & ISO Kamera', min: 15 + (seed * 19) % 50, width: 18 }
-      ];
-
-      const inputs = [];
-      channels.forEach(ch => {
-        const max = ch.min + ch.width;
-        const item = document.createElement('div');
-        item.className = 'slider-item';
-        item.innerHTML = `
-          <div class="slider-label">
-            <span>${ch.name}</span>
-            <strong class="val-disp">0</strong>
-          </div>
-          <div class="slider-track-wrap">
-            <div class="target-zone" style="left:${ch.min}%; width:${ch.width}%;"></div>
-            <input type="range" class="ilkom-range" min="0" max="100" value="${(ch.min + 45) % 90}">
-          </div>
+      LEVELS.forEach((lvl, idx) => {
+        const isUnlocked = idx <= unlockedLevel;
+        const isCleared = levelStars[idx] > 0;
+        const card = document.createElement('div');
+        card.className = `level-card ${isUnlocked ? 'unlocked' : 'locked'} ${isCleared ? 'cleared' : ''}`;
+        card.innerHTML = `
+          <div class="level-icon">${lvl.svg}</div>
+          <div style="font-size:11px; font-weight:800; color:${lvl.accent}; margin-bottom:2px;">LEVEL ${idx + 1}</div>
+          <h4>${lvl.short}</h4>
+          <p>${lvl.topic}</p>
+          <div class="stars-row">${isCleared ? '⭐'.repeat(levelStars[idx]) + '☆'.repeat(3 - levelStars[idx]) : (isUnlocked ? '🔓 Siap' : '🔒 Terkunci')}</div>
         `;
-        const range = item.querySelector('input');
-        const disp = item.querySelector('.val-disp');
-        const updateDisp = () => {
-          const v = Number(range.value);
-          const ok = v >= ch.min && v <= max;
-          disp.textContent = ok ? `${v} (OK ✓)` : `${v}`;
-          disp.style.color = ok ? '#4ade80' : '#f87171';
-        };
-        range.addEventListener('input', updateDisp);
-        updateDisp();
-        inputs.push({ range, min: ch.min, max });
-        puzzleBody.appendChild(item);
+        if (isUnlocked) {
+          card.addEventListener('click', () => startLevel(idx));
+        }
+        grid.appendChild(card);
       });
 
-      puzzleSubmitBtn.style.display = 'inline-block';
-      puzzleSubmitBtn.textContent = 'Kunci Sinyal Siaran';
-      puzzleSubmitBtn.onclick = () => {
-        const allOk = inputs.every(i => {
-          const v = Number(i.range.value);
-          return v >= i.min && v <= i.max;
-        });
-        if (allOk) closePuzzle(true);
-        else {
-          playSimpleSfx('error');
-          puzzleStatus.textContent = '❌ Masih ada saluran di luar zona hijau!';
-        }
-      };
+      const nextIdx = Math.min(unlockedLevel, LEVELS.length - 1);
+      const nextBtn = document.getElementById('btnPlayNextLevel');
+      nextBtn.textContent = `Mainkan Level ${nextIdx + 1}: ${LEVELS[nextIdx].short} →`;
+      nextBtn.onclick = () => startLevel(nextIdx);
     }
 
-    // --- 4. PUZZLE MANAJEMEN: AUDIT & SEIMBANGKAN ANGGARAN ---
-    function buildManajemenPuzzle(seed) {
-      puzzleDesc.textContent = 'Pilih kombinasi pos pengeluaran agar totalnya TEPAT sama dengan Target Anggaran Audit!';
-      const cases = [
-        { target: 450, items: [['Seminar', 200], ['Konsumsi', 150], ['Banner', 100], ['Transport', 180], ['ATK', 90]] },
-        { target: 600, items: [['Sewa Aula', 350], ['Sound System', 250], ['Sertifikat', 120], ['Dekorasi', 175], ['Dokumentasi', 220]] },
-        { target: 520, items: [['Riset Pasar', 240], ['Iklan Digital', 180], ['Cetak Modul', 100], ['Honor Tamu', 300], ['Logistik', 130]] },
-        { target: 750, items: [['Dana Hibah', 400], ['Inventaris', 250], ['Operasional', 100], ['Maintenance', 170], ['Pajak', 210]] }
-      ];
-      const data = cases[seed % cases.length];
-      const selectedIdx = new Set();
+    // =========================================================================
+    // 6. GAMEPLAY LEVEL & RENDER VISUAL PUZZLE
+    // =========================================================================
+    function startLevel(idx) {
+      currentLevelIdx = idx;
+      currentQIdx = 0;
+      levelResults = [];
+      const lvl = LEVELS[idx];
+      applyTheme(lvl.accent, lvl.rgb);
 
-      const targetDiv = document.createElement('div');
-      targetDiv.className = 'budget-target';
-      const grid = document.createElement('div');
-      grid.className = 'budget-grid';
+      // Ambil bank soal sesuai level & kesulitan
+      activeQuestions = lvl.questions[selectedDiff].map(q => ({ ...q }));
+      showScreen('play');
+      loadQuestion();
+    }
 
-      function calcTotal() {
-        let sum = 0;
-        selectedIdx.forEach(i => sum += data.items[i][1]);
-        return sum;
-      }
+    function renderVisualWidget(visual) {
+      const container = document.getElementById('visualWidget');
+      container.innerHTML = '';
+      if (!visual) return;
 
-      function renderBudgetHeader() {
-        const sum = calcTotal();
-        const match = sum === data.target;
-        targetDiv.innerHTML = `Target Audit: <strong style="color:#fbbf24;">Rp ${data.target}.000</strong> &nbsp;|&nbsp; Total Terpilih: <strong style="color:${match ? '#4ade80' : '#f87171'};">Rp ${sum}.000</strong>`;
-      }
-
-      data.items.forEach((it, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'budget-card';
-        btn.innerHTML = `<strong>${it[0]}</strong><br><span style="color:#94a3b8;">Rp ${it[1]}.000</span>`;
-        btn.addEventListener('click', () => {
-          if (selectedIdx.has(idx)) {
-            selectedIdx.delete(idx);
-            btn.classList.remove('picked');
-          } else {
-            selectedIdx.add(idx);
-            btn.classList.add('picked');
-          }
-          playSimpleSfx('click');
-          renderBudgetHeader();
+      if (visual.type === 'seq') {
+        visual.items.forEach(item => {
+          const tile = document.createElement('div');
+          tile.className = 'seq-tile' + (item.includes('?') ? ' mystery' : '');
+          tile.textContent = item;
+          container.appendChild(tile);
         });
+      } else if (visual.type === 'code') {
+        const pre = document.createElement('div');
+        pre.className = 'code-snippet';
+        pre.innerHTML = visual.lines.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+        container.appendChild(pre);
+      } else if (visual.type === 'cipher') {
+        const box = document.createElement('div');
+        box.className = 'cipher-box';
+        box.innerHTML = `
+          <span style="font-size:11px; font-weight:800; color:var(--accent); letter-spacing:1px;">${visual.label}</span>
+          <span class="cipher-word">${visual.text}</span>
+        `;
+        container.appendChild(box);
+      } else if (visual.type === 'ledger') {
+        const card = document.createElement('div');
+        card.className = 'ledger-card';
+        visual.rows.forEach(([k, v]) => {
+          card.innerHTML += `<span style="color:#94a3b8;">${k}</span><strong style="color:#fde047; text-align:right;">${v}</strong>`;
+        });
+        container.appendChild(card);
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function updatePlayHud() {
+      const lvl = LEVELS[currentLevelIdx];
+      const cfg = DIFFICULTIES[selectedDiff];
+      document.getElementById('hudLevelTitle').textContent = lvl.title;
+      document.getElementById('hudSubtitle').textContent = `Teka-Teki ${currentQIdx + 1} dari ${activeQuestions.length}`;
+      document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, cfg.lives - lives));
+      document.getElementById('hudScore').textContent = score;
+
+      const comboEl = document.getElementById('comboBadge');
+      if (combo >= 2) {
+        comboEl.style.display = 'inline-block';
+        comboEl.textContent = `🔥 COMBO x${combo}`;
+      } else {
+        comboEl.style.display = 'none';
+      }
+
+      // Indikator titik progres soal
+      const prog = document.getElementById('qProgress');
+      prog.innerHTML = '';
+      for (let i = 0; i < activeQuestions.length; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'q-dot';
+        if (i < levelResults.length) dot.classList.add(levelResults[i]);
+        else if (i === currentQIdx) dot.classList.add('current');
+        prog.appendChild(dot);
+      }
+
+      // Tombol power-up
+      document.getElementById('countFifty').textContent = fiftyLeft;
+      document.getElementById('countFreeze').textContent = freezeLeft;
+      document.getElementById('btnFifty').disabled = fiftyLeft <= 0 || questionLocked;
+      document.getElementById('btnFreeze').disabled = freezeLeft <= 0 || questionLocked || freezeRemaining > 0;
+    }
+
+    function loadQuestion() {
+      questionLocked = false;
+      freezeRemaining = 0;
+      const qObj = activeQuestions[currentQIdx];
+      const cfg = DIFFICULTIES[selectedDiff];
+
+      // Waktu sedikit lebih ketat tiap naik lantai agar makin seru
+      timeMax = Math.max(9, cfg.timePerQ - currentLevelIdx);
+      timeLeft = timeMax;
+      lastTickSec = Math.ceil(timeLeft);
+
+      renderVisualWidget(qObj.visual);
+      document.getElementById('questionText').textContent = qObj.q;
+      document.getElementById('feedbackBox').style.display = 'none';
+
+      // Acak urutan pilihan jawaban
+      const shuffled = [...qObj.options].sort(() => Math.random() - 0.5);
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      const labels = ['A', 'B', 'C', 'D'];
+
+      shuffled.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.dataset.val = optText;
+        btn.innerHTML = `<span class="opt-key">${labels[i]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', (e) => handleAnswer(optText, btn, e.clientX, e.clientY));
         grid.appendChild(btn);
       });
 
-      renderBudgetHeader();
-      puzzleBody.appendChild(targetDiv);
-      puzzleBody.appendChild(grid);
+      updatePlayHud();
+      updateTimerUI();
 
-      puzzleSubmitBtn.style.display = 'inline-block';
-      puzzleSubmitBtn.textContent = 'Setujui Neraca';
-      puzzleSubmitBtn.onclick = () => {
-        if (calcTotal() === data.target) closePuzzle(true);
-        else {
-          playSimpleSfx('error');
-          puzzleStatus.textContent = '❌ Neraca belum seimbang dengan target!';
-        }
-      };
+      timerRunning = true;
+      lastFrameTime = performance.now();
+      requestAnimationFrame(timerLoop);
     }
 
     // =========================================================================
-    // AI DOSEN KILLER (BFS PATHFINDING + PATROLI + KEJAR + LANGKAH KAKI)
+    // 7. TIMER LOOP & POWER-UPS
     // =========================================================================
-    function findPathBFS(sx, sy, tx, ty) {
-      const startX = Math.floor(sx), startY = Math.floor(sy);
-      const goalX = Math.floor(tx), goalY = Math.floor(ty);
-      if (startX === goalX && startY === goalY) return [];
+    const CIRCUMFERENCE = 2 * Math.PI * 34;
 
-      const queue = [[startX, startY]];
-      const visited = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(false));
-      const parent = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(null));
-      visited[startY][startX] = true;
+    function updateTimerUI() {
+      const circle = document.getElementById('timerCircle');
+      const textEl = document.getElementById('timerText');
+      const wrap = document.getElementById('timerWrap');
 
-      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
-      let found = false;
+      const ratio = Math.max(0, timeLeft / timeMax);
+      circle.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
+      textEl.textContent = freezeRemaining > 0 ? '❄️' : Math.ceil(timeLeft);
 
-      while (queue.length > 0) {
-        const [cx, cy] = queue.shift();
-        if (cx === goalX && cy === goalY) { found = true; break; }
-        for (const [dx, dy] of dirs) {
-          const nx = cx + dx, ny = cy + dy;
-          if (nx >= 0 && nx < MAP_W && ny >= 0 && ny < MAP_H && !visited[ny][nx] && campusMap[ny][nx] === 0) {
-            visited[ny][nx] = true;
-            parent[ny][nx] = [cx, cy];
-            queue.push([nx, ny]);
-          }
-        }
-      }
-      if (!found) return [];
-      const path = [];
-      let cur = [goalX, goalY];
-      while (cur && !(cur[0] === startX && cur[1] === startY)) {
-        path.push({ x: cur[0] + 0.5, y: cur[1] + 0.5 });
-        cur = parent[cur[1]][cur[0]];
-      }
-      return path.reverse();
-    }
-
-    function hasLineOfSight(x1, y1, x2, y2) {
-      const dist = Math.hypot(x2 - x1, y2 - y1);
-      const steps = Math.ceil(dist * 5);
-      for (let i = 1; i < steps; i++) {
-        const t = i / steps;
-        const gx = Math.floor(x1 + (x2 - x1) * t);
-        const gy = Math.floor(y1 + (y2 - y1) * t);
-        if (campusMap[gy][gx] !== 0) return false;
-      }
-      return true;
-    }
-
-    function updateDosen(dt) {
-      const distToPlayer = Math.hypot(player.x - dosen.x, player.y - dosen.y);
-
-      // Jarak deteksi dipengaruhi listrik kampus, senter, dan lari
-      let detectRange = powerOn ? 8.2 : 3.4;
-      if (player.flashlightOn) detectRange += 3.2;
-      if (keys['shift']) detectRange += 1.8;
-
-      const canSee = distToPlayer < detectRange && hasLineOfSight(dosen.x, dosen.y, player.x, player.y);
-      if (canSee || distToPlayer < 2.2) {
-        dosen.state = 'CHASE';
-      } else if (dosen.state === 'CHASE' && distToPlayer > detectRange + 3.0) {
-        dosen.state = 'PATROL';
-      }
-
-      // Hitung kecepatan
-      let speed = dosen.state === 'CHASE' ? diffConfig.dosenChaseSpeed : diffConfig.dosenPatrolSpeed;
-      if (puzzleOpen) speed *= diffConfig.puzzleDosenMult;
-
-      // Update pathfinding berkala
-      dosen.pathTimer -= dt;
-      if (dosen.pathTimer <= 0 || dosen.path.length === 0) {
-        dosen.pathTimer = 0.45;
-        if (dosen.state === 'CHASE') {
-          dosen.path = findPathBFS(dosen.x, dosen.y, player.x, player.y);
-        } else {
-          const wp = patrolWaypoints[dosen.patrolIndex];
-          if (Math.hypot(wp.x - dosen.x, wp.y - dosen.y) < 0.7) {
-            dosen.patrolIndex = (dosen.patrolIndex + 1) % patrolWaypoints.length;
-          }
-          const nextWp = patrolWaypoints[dosen.patrolIndex];
-          dosen.path = findPathBFS(dosen.x, dosen.y, nextWp.x, nextWp.y);
-        }
-      }
-
-      // Gerakkan Dosen mengikuti path
-      if (speed > 0 && dosen.path.length > 0) {
-        const target = dosen.path[0];
-        const dx = target.x - dosen.x;
-        const dy = target.y - dosen.y;
-        const d = Math.hypot(dx, dy);
-        if (d < 0.12) {
-          dosen.path.shift();
-        } else {
-          dosen.x += (dx / d) * speed * dt;
-          dosen.y += (dy / d) * speed * dt;
-        }
-
-        // Suara langkah kaki sesuai tempo jalan/kejar + posisi kiri/kanan (stereo pan)
-        dosen.stepTimer -= dt;
-        const stepInterval = dosen.state === 'CHASE' ? 0.34 : 0.56;
-        if (dosen.stepTimer <= 0) {
-          dosen.stepTimer = stepInterval;
-          const vx = dosen.x - player.x;
-          const vy = dosen.y - player.y;
-          // Dot product terhadap vektor kanan pemain (planeX, planeY) untuk stereo panning
-          const rightLen = Math.hypot(player.planeX, player.planeY) || 1;
-          const pan = ((vx * player.planeX + vy * player.planeY) / ((distToPlayer || 1) * rightLen));
-          playDosenFootstep(distToPlayer, pan);
-        }
-      }
-
-      // Efek detak jantung & peringatan visual saat Dosen sangat dekat
-      const warnEl = document.getElementById('dosenWarning');
-      const vigEl = document.getElementById('dangerVignette');
-      if (distToPlayer < 6.5) {
-        warnEl.style.display = 'block';
-        const danger = Math.max(0, 1 - distToPlayer / 6.5);
-        vigEl.style.background = `radial-gradient(circle, transparent ${55 - danger * 28}%, rgba(185, 28, 28, ${danger * 0.72}) 100%)`;
-        dosen.heartbeatTimer -= dt;
-        if (dosen.heartbeatTimer <= 0 && distToPlayer < 4.8) {
-          dosen.heartbeatTimer = Math.max(0.42, 0.95 - danger * 0.5);
-          playHeartbeat(danger);
-        }
+      if (freezeRemaining > 0) {
+        circle.style.stroke = '#38bdf8';
+        wrap.classList.remove('urgent');
+      } else if (timeLeft <= 5) {
+        circle.style.stroke = '#ef4444';
+        wrap.classList.add('urgent');
+      } else if (ratio < 0.45) {
+        circle.style.stroke = '#f59e0b';
+        wrap.classList.remove('urgent');
       } else {
-        warnEl.style.display = 'none';
-        vigEl.style.background = 'radial-gradient(circle, transparent 50%, rgba(185,28,28,0) 100%)';
-      }
-
-      // Cek tertangkap (Jumpscare!)
-      if (distToPlayer < 0.65 && player.invulnerable <= 0) {
-        triggerJumpscare();
+        circle.style.stroke = LEVELS[currentLevelIdx].accent;
+        wrap.classList.remove('urgent');
       }
     }
 
+    function timerLoop(now) {
+      if (!timerRunning) return;
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+      lastFrameTime = now;
+
+      if (freezeRemaining > 0) {
+        freezeRemaining = Math.max(0, freezeRemaining - dt);
+        if (freezeRemaining === 0) updatePlayHud();
+      } else {
+        timeLeft -= dt;
+        const sec = Math.ceil(timeLeft);
+        if (sec <= 5 && sec > 0 && sec !== lastTickSec) {
+          lastTickSec = sec;
+          playSfx('tick');
+        }
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateTimerUI();
+          handleTimeout();
+          return;
+        }
+      }
+
+      updateTimerUI();
+      requestAnimationFrame(timerLoop);
+    }
+
+    // Power-Up 50:50
+    document.getElementById('btnFifty').addEventListener('click', () => {
+      if (fiftyLeft <= 0 || questionLocked) return;
+      const correctAns = activeQuestions[currentQIdx].answer;
+      const wrongBtns = [...document.querySelectorAll('.opt-btn')].filter(b => b.dataset.val !== correctAns && !b.classList.contains('eliminated'));
+      if (wrongBtns.length < 2) return;
+
+      fiftyLeft--;
+      wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => b.classList.add('eliminated'));
+      playSfx('power');
+      updatePlayHud();
+    });
+
+    // Power-Up Bekukan Waktu
+    document.getElementById('btnFreeze').addEventListener('click', () => {
+      if (freezeLeft <= 0 || questionLocked || freezeRemaining > 0) return;
+      freezeLeft--;
+      freezeRemaining = 8;
+      playSfx('power');
+      updatePlayHud();
+      updateTimerUI();
+    });
+
     // =========================================================================
-    // JUMPSCARE & PENGURANGAN NYAWA
+    // 8. EVALUASI JAWABAN, PROGRES LEVEL, & HASIL AKHIR
     // =========================================================================
-    function triggerJumpscare() {
-      if (jumpscareActive) return;
-      jumpscareActive = true;
-      if (puzzleOpen) closePuzzle(false);
-      if (document.exitPointerLock) document.exitPointerLock();
+    function handleAnswer(val, btnEl, cx, cy) {
+      if (questionLocked) return;
+      questionLocked = true;
+      timerRunning = false;
 
-      playSimpleSfx('jumpscare');
-      const overlay = document.getElementById('jumpscareOverlay');
-      const jCanvas = document.getElementById('jumpscareCanvas');
-      const jCtx = jCanvas.getContext('2d');
-      overlay.style.display = 'flex';
+      const qObj = activeQuestions[currentQIdx];
+      const isRight = val === qObj.answer;
+      const allBtns = document.querySelectorAll('.opt-btn');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.val === qObj.answer) b.classList.add('correct');
+      });
 
-      let frame = 0;
-      const jsInterval = setInterval(() => {
-        frame++;
-        const flash = frame % 2 === 0;
-        jCtx.fillStyle = flash ? '#2b0000' : '#000000';
-        jCtx.fillRect(0, 0, jCanvas.width, jCanvas.height);
+      const fb = document.getElementById('feedbackBox');
+      const fbText = document.getElementById('feedbackText');
 
-        const shakeX = (Math.random() - 0.5) * 44;
-        const shakeY = (Math.random() - 0.5) * 44;
-        const scale = 2.8 + frame * 0.11;
+      if (isRight) {
+        combo++;
+        maxCombo = Math.max(maxCombo, combo);
+        const speedBonus = Math.round(timeLeft * 8);
+        const gained = Math.round((100 + speedBonus + combo * 25) * DIFFICULTIES[selectedDiff].scoreMult);
+        score += gained;
+        levelResults.push('done');
+        playSfx('correct', combo);
+        spawnBurst(cx || bgW / 2, cy || bgH / 2, '#22c55e', 28);
 
-        jCtx.save();
-        jCtx.translate(jCanvas.width / 2 + shakeX, jCanvas.height / 2 + shakeY);
-        jCtx.scale(scale, scale);
-        jCtx.drawImage(spriteDosen, -64, -44, 128, 128);
-        jCtx.restore();
-
-        // Teks "REVISI!" berkedip menyeramkan
-        jCtx.fillStyle = flash ? '#ef4444' : '#ffffff';
-        jCtx.font = '900 54px sans-serif';
-        jCtx.textAlign = 'center';
-        jCtx.fillText('REVISI TOTAL!!', jCanvas.width / 2 + shakeX * 0.5, jCanvas.height - 46);
-      }, 55);
-
-      setTimeout(() => {
-        clearInterval(jsInterval);
-        overlay.style.display = 'none';
-        jumpscareActive = false;
-
+        fb.className = 'feedback-box ok';
+        fbText.innerHTML = `<strong style="color:#4ade80;">✅ Tepat! (+${gained} poin)</strong><br>${qObj.explain}`;
+      } else {
+        btnEl.classList.add('wrong');
+        combo = 0;
         lives--;
-        updateHud();
+        levelResults.push('missed');
+        playSfx('wrong');
+        spawnBurst(cx || bgW / 2, cy || bgH / 2, '#ef4444', 18);
 
-        if (lives <= 0) {
-          triggerEndScreen(false);
-        } else {
-          // Respawn pemain di lobby, pindahkan Dosen ke sudut jauh
-          player.x = 7.5;
-          player.y = 14.5;
-          player.invulnerable = 3.2;
-          dosen.x = 1.5;
-          dosen.y = 1.5;
-          dosen.state = 'PATROL';
-          dosen.path = [];
-          showToast(`💀 Kamu tertangkap Dosen Killer! Sisa nyawa: ${lives} ❤️`, 4000);
-        }
-      }, 1400);
+        fb.className = 'feedback-box bad';
+        fbText.innerHTML = `<strong style="color:#f87171;">❌ Kurang tepat! (-1 Nyawa)</strong><br>Jawaban: <strong>${qObj.answer}</strong> — ${qObj.explain}`;
+      }
+
+      fb.style.display = 'flex';
+      document.getElementById('btnNextQ').textContent = lives <= 0 ? 'Lihat Hasil →' : (currentQIdx + 1 >= activeQuestions.length ? 'Selesaikan Lantai →' : 'Soal Berikutnya →');
+      updatePlayHud();
     }
 
-    function triggerEndScreen(won) {
-      gameRunning = false;
-      stopHorrorMusic();
-      if (document.exitPointerLock) document.exitPointerLock();
+    function handleTimeout() {
+      if (questionLocked) return;
+      questionLocked = true;
+      timerRunning = false;
 
-      const elapsed = Math.floor((performance.now() - startTimeStamp) / 1000);
-      const mins = Math.floor(elapsed / 60);
-      const secs = String(elapsed % 60).padStart(2, '0');
+      const qObj = activeQuestions[currentQIdx];
+      document.querySelectorAll('.opt-btn').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.val === qObj.answer) b.classList.add('correct');
+      });
 
-      const titleEl = document.getElementById('endTitle');
-      const subEl = document.getElementById('endSubtitle');
-      const statsEl = document.getElementById('endStats');
+      combo = 0;
+      lives--;
+      levelResults.push('missed');
+      playSfx('wrong');
 
-      if (won) {
-        titleEl.textContent = '🎓 SELAMAT! KAMU BERHASIL KABUR!';
-        titleEl.style.color = '#4ade80';
-        subEl.textContent = `Semua tugas jurusan ${MAJORS[selectedMajor].label} selesai dan kamu lolos dari kejaran Dosen Killer!`;
-        playSimpleSfx('success');
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box bad';
+      document.getElementById('feedbackText').innerHTML = `<strong style="color:#f87171;">⏰ Waktu Habis! (-1 Nyawa)</strong><br>Jawaban: <strong>${qObj.answer}</strong> — ${qObj.explain}`;
+      fb.style.display = 'flex';
+      document.getElementById('btnNextQ').textContent = lives <= 0 ? 'Lihat Hasil →' : (currentQIdx + 1 >= activeQuestions.length ? 'Selesaikan Lantai →' : 'Soal Berikutnya →');
+      updatePlayHud();
+    }
+
+    function advanceQuestion() {
+      if (lives <= 0) {
+        showResultScreen('gameover');
+        return;
+      }
+      currentQIdx++;
+      if (currentQIdx < activeQuestions.length) {
+        loadQuestion();
       } else {
-        titleEl.textContent = '💀 DROP OUT (GAME OVER)';
+        // Selesai 1 Level!
+        const correctCount = levelResults.filter(r => r === 'done').length;
+        const stars = Math.max(1, correctCount);
+        levelStars[currentLevelIdx] = Math.max(levelStars[currentLevelIdx], stars);
+
+        if (currentLevelIdx + 1 > unlockedLevel && currentLevelIdx + 1 < LEVELS.length) {
+          unlockedLevel = currentLevelIdx + 1;
+        }
+        if (DIFFICULTIES[selectedDiff].healOnLevelClear && lives < DIFFICULTIES[selectedDiff].lives) {
+          lives++;
+        }
+
+        playSfx('win');
+        spawnBurst(bgW * 0.5, bgH * 0.35, '#fbbf24', 45);
+
+        if (currentLevelIdx === LEVELS.length - 1) {
+          showResultScreen('victory');
+        } else {
+          showResultScreen('levelclear');
+        }
+      }
+    }
+
+    document.getElementById('btnNextQ').addEventListener('click', advanceQuestion);
+
+    // Shortcut keyboard (1-4 untuk jawaban, Enter untuk lanjut)
+    window.addEventListener('keydown', (e) => {
+      if (!screens.play.classList.contains('active')) return;
+      if (!questionLocked && ['1', '2', '3', '4'].includes(e.key)) {
+        const btns = document.querySelectorAll('.opt-btn');
+        const target = btns[Number(e.key) - 1];
+        if (target && !target.disabled && !target.classList.contains('eliminated')) {
+          const rect = target.getBoundingClientRect();
+          handleAnswer(target.dataset.val, target, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      } else if (questionLocked && e.key === 'Enter') {
+        advanceQuestion();
+      }
+    });
+
+    function showResultScreen(mode) {
+      timerRunning = false;
+      const iconEl = document.getElementById('resIcon');
+      const titleEl = document.getElementById('resTitle');
+      const descEl = document.getElementById('resDesc');
+      const statsEl = document.getElementById('resStats');
+      const actionBtn = document.getElementById('resBtnAction');
+
+      const correctInLvl = levelResults.filter(r => r === 'done').length;
+
+      if (mode === 'levelclear') {
+        iconEl.textContent = '⭐'.repeat(Math.max(1, correctInLvl));
+        titleEl.textContent = `${LEVELS[currentLevelIdx].short} Ditaklukkan!`;
+        titleEl.style.color = '#4ade80';
+        descEl.textContent = `Pintu menuju Lantai ${currentLevelIdx + 2} (${LEVELS[currentLevelIdx + 1].short}) kini terbuka!`;
+        actionBtn.textContent = `Ke Peta Menara (Lanjut Lantai ${currentLevelIdx + 2}) →`;
+        actionBtn.onclick = () => { renderMap(); showScreen('map'); };
+      } else if (mode === 'victory') {
+        iconEl.textContent = '🎓🏆';
+        titleEl.textContent = 'LULUS CUMLAUDE! SEMUA LANTAI SELESAI!';
+        titleEl.style.color = '#fbbf24';
+        descEl.textContent = `Luar biasa! Kamu berhasil menaklukkan seluruh 5 lantai Menara Teka-Teki Kampus pada mode ${DIFFICULTIES[selectedDiff].name}.`;
+        actionBtn.textContent = 'Main Lagi di Kesulitan Lain →';
+        actionBtn.onclick = () => {
+          applyTheme('#38bdf8', '56, 189, 248');
+          showScreen('menu');
+        };
+      } else {
+        iconEl.textContent = '💔';
+        titleEl.textContent = 'Nyawa Habis!';
         titleEl.style.color = '#f87171';
-        subEl.textContent = 'Nyawamu habis tertangkap Dosen Killer di gedung kampus yang gelap.';
+        descEl.textContent = `Kamu terhenti di ${LEVELS[currentLevelIdx].title}. Jangan menyerah—coba lagi atau atur strategi bantuanmu!`;
+        actionBtn.textContent = 'Coba Ulang dari Awal ↻';
+        actionBtn.onclick = () => document.getElementById('btnEnterMap').click();
       }
 
       statsEl.innerHTML = `
-        Jurusan: <strong>${MAJORS[selectedMajor].label}</strong><br>
-        Kesulitan: <strong>${diffConfig.name}</strong><br>
-        Tugas Selesai: <strong>${tasksCompleted} / ${totalTasks}</strong><br>
-        Sisa Nyawa: <strong>${lives} ❤️</strong> &nbsp;|&nbsp; Waktu: <strong>${mins}:${secs}</strong>
+        <div class="r-box"><span>Total Skor</span><strong>${score}</strong></div>
+        <div class="r-box"><span>Sisa Nyawa</span><strong>${lives} ❤️</strong></div>
+        <div class="r-box"><span>Combo Tertinggi</span><strong>x${maxCombo}</strong></div>
+        <div class="r-box"><span>Mode</span><strong style="font-size:15px;">${DIFFICULTIES[selectedDiff].name}</strong></div>
       `;
-      document.getElementById('endScreen').classList.remove('hidden');
-    }
 
-    // =========================================================================
-    // UPDATE PEMAIN & LISTRIK
-    // =========================================================================
-    function canWalk(x, y) {
-      const r = 0.24;
-      const checks = [[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]];
-      for (const [cx, cy] of checks) {
-        const gx = Math.floor(cx), gy = Math.floor(cy);
-        if (gx < 0 || gx >= MAP_W || gy < 0 || gy >= MAP_H || campusMap[gy][gx] !== 0) return false;
-      }
-      return true;
-    }
+      document.getElementById('resBtnMenu').onclick = () => {
+        applyTheme('#38bdf8', '56, 189, 248');
+        showScreen('menu');
+      };
 
-    function updatePlayer(dt) {
-      if (player.invulnerable > 0) player.invulnerable = Math.max(0, player.invulnerable - dt);
-
-      // Kontrol putar kamera via keyboard (panah / Q / E sentuh)
-      const rotSpeed = 2.3 * dt;
-      if (keys['arrowleft'] || keys['q']) rotatePlayer(-rotSpeed);
-      if (keys['arrowright'] || keys['e_turn']) rotatePlayer(rotSpeed);
-
-      if (puzzleOpen) return;
-
-      // Gerakan jalan & lari
-      let moveX = 0, moveY = 0;
-      if (keys['w'] || keys['arrowup']) { moveX += player.dirX; moveY += player.dirY; }
-      if (keys['s'] || keys['arrowdown']) { moveX -= player.dirX; moveY -= player.dirY; }
-      if (keys['d']) { moveX += player.planeX; moveY += player.planeY; }
-      if (keys['a']) { moveX -= player.planeX; moveY -= player.planeY; }
-
-      const isMoving = Math.hypot(moveX, moveY) > 0.01;
-      const isSprinting = isMoving && keys['shift'] && player.stamina > 5;
-      const speed = isSprinting ? 3.85 : 2.45;
-
-      if (isSprinting) {
-        player.stamina = Math.max(0, player.stamina - 28 * dt);
-      } else {
-        player.stamina = Math.min(100, player.stamina + 16 * dt);
-      }
-
-      if (isMoving) {
-        const len = Math.hypot(moveX, moveY);
-        const nx = player.x + (moveX / len) * speed * dt;
-        const ny = player.y + (moveY / len) * speed * dt;
-        if (canWalk(nx, player.y)) player.x = nx;
-        if (canWalk(player.x, ny)) player.y = ny;
-        player.bobPhase += dt * (isSprinting ? 13 : 8.5);
-      }
-
-      // Pengurangan baterai senter (sesuai modifier kesulitan)
-      if (player.flashlightOn) {
-        player.battery -= diffConfig.batteryDrain * dt;
-        if (player.battery <= 0) {
-          player.battery = 0;
-          player.flashlightOn = false;
-          playSimpleSfx('click');
-          showToast('🪫 Baterai senter habis!');
-        }
-      }
-
-      // Event mati lampu mendadak pada Normal & Sulit
-      if (powerOn && diffConfig.blackoutInterval < 9000) {
-        blackoutTimer -= dt;
-        if (blackoutTimer <= 2.2 && blackoutTimer > 0) {
-          flickerAmount = Math.random() * 0.45;
-        }
-        if (blackoutTimer <= 0) {
-          powerOn = false;
-          flickerAmount = 0;
-          playSimpleSfx('powerOff');
-          showToast('⚡ LISTRIK KAMPUS PADAM! Nyalakan di Panel Listrik (⚡) atau pakai Senter (F)!', 4200);
-        }
-      } else {
-        // Kedipan lampu neon horor ringan
-        flickerAmount = (powerOn && Math.random() < 0.03) ? 0.18 : 0;
-      }
-
-      // Tampilkan prompt interaksi di tengah layar
-      const inter = getNearbyInteraction();
-      const promptEl = document.getElementById('interactPrompt');
-      if (inter) {
-        promptEl.textContent = inter.label;
-        promptEl.style.display = 'block';
-      } else {
-        promptEl.style.display = 'none';
-      }
-
-      updateHud();
-    }
-
-    // =========================================================================
-    // RENDERER 3D FIRST-PERSON RAYCASTER + PENCAHAYAAN + SPRITE
-    // =========================================================================
-    const zBuffer = new Float32Array(W);
-
-    function render3D() {
-      const bobY = Math.sin(player.bobPhase) * 4;
-      const baseDark = powerOn ? Math.min(0.85, diffConfig.darknessPowerOn + flickerAmount) : diffConfig.darknessPowerOff;
-
-      // 1. Langit-langit & Lantai Kampus
-      const ceilLight = Math.floor((1 - baseDark) * 95);
-      const floorLight = Math.floor((1 - baseDark) * 75);
-
-      const ceilGrad = ctx.createLinearGradient(0, 0, 0, H / 2 + bobY);
-      ceilGrad.addColorStop(0, `rgb(${ceilLight},${ceilLight + 4},${ceilLight + 10})`);
-      ceilGrad.addColorStop(1, '#020408');
-      ctx.fillStyle = ceilGrad;
-      ctx.fillRect(0, 0, W, H / 2 + bobY);
-
-      const floorGrad = ctx.createLinearGradient(0, H / 2 + bobY, 0, H);
-      floorGrad.addColorStop(0, '#020408');
-      floorGrad.addColorStop(1, `rgb(${floorLight + 8},${floorLight + 6},${floorLight + 4})`);
-      ctx.fillStyle = floorGrad;
-      ctx.fillRect(0, H / 2 + bobY, W, H / 2 - bobY + 6);
-
-      // Cahaya senter pada lantai & langit-langit
-      if (player.flashlightOn && player.battery > 0) {
-        const flGrad = ctx.createRadialGradient(W / 2, H / 2 + bobY, 10, W / 2, H / 2 + bobY, H * 0.62);
-        flGrad.addColorStop(0, 'rgba(255, 248, 210, 0.24)');
-        flGrad.addColorStop(0.55, 'rgba(255, 240, 180, 0.08)');
-        flGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = flGrad;
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      // 2. Raycasting Dinding
-      for (let x = 0; x < W; x++) {
-        const cameraX = (2 * x) / W - 1;
-        const rayDirX = player.dirX + player.planeX * cameraX;
-        const rayDirY = player.dirY + player.planeY * cameraX;
-
-        let mapX = Math.floor(player.x);
-        let mapY = Math.floor(player.y);
-
-        const deltaDistX = rayDirX === 0 ? 1e30 : Math.abs(1 / rayDirX);
-        const deltaDistY = rayDirY === 0 ? 1e30 : Math.abs(1 / rayDirY);
-
-        let stepX, stepY, sideDistX, sideDistY;
-        if (rayDirX < 0) { stepX = -1; sideDistX = (player.x - mapX) * deltaDistX; }
-        else { stepX = 1; sideDistX = (mapX + 1.0 - player.x) * deltaDistX; }
-        if (rayDirY < 0) { stepY = -1; sideDistY = (player.y - mapY) * deltaDistY; }
-        else { stepY = 1; sideDistY = (mapY + 1.0 - player.y) * deltaDistY; }
-
-        let hit = 0, side = 0;
-        while (hit === 0) {
-          if (sideDistX < sideDistY) {
-            sideDistX += deltaDistX;
-            mapX += stepX;
-            side = 0;
-          } else {
-            sideDistY += deltaDistY;
-            mapY += stepY;
-            side = 1;
-          }
-          if (mapX < 0 || mapX >= MAP_W || mapY < 0 || mapY >= MAP_H) { hit = 1; break; }
-          if (campusMap[mapY][mapX] > 0) hit = campusMap[mapY][mapX];
-        }
-
-        const perpWallDist = Math.max(0.05, side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY));
-        zBuffer[x] = perpWallDist;
-
-        const lineHeight = Math.floor(H / perpWallDist);
-        const drawStart = Math.floor(-lineHeight / 2 + H / 2 + bobY);
-
-        let wallX = side === 0 ? player.y + perpWallDist * rayDirY : player.x + perpWallDist * rayDirX;
-        wallX -= Math.floor(wallX);
-        const texX = Math.floor(wallX * 64);
-
-        let tex = texWall;
-        if (hit === 2) tex = texDoor;
-        else if (hit === 3) tex = powerOn ? texBreakerOn : texBreakerOff;
-        else if (hit === 4) tex = tasksCompleted >= totalTasks ? texExitOpen : texExitLocked;
-
-        ctx.drawImage(tex, texX, 0, 1, 64, x, drawStart, 1, lineHeight);
-
-        // Hitung kegelapan (jarak + listrik + sorotan senter)
-        let shade = baseDark + perpWallDist * (powerOn ? 0.08 : 0.16) + (side === 1 ? 0.12 : 0);
-
-        // Panel listrik & Gerbang terbuka sedikit menyala dalam gelap
-        if (hit === 3 || (hit === 4 && tasksCompleted >= totalTasks)) {
-          shade -= 0.35;
-        }
-
-        if (player.flashlightOn && player.battery > 0) {
-          const centerDist = Math.abs(cameraX);
-          if (centerDist < 0.58 && perpWallDist < 9.5) {
-            const beam = (1 - centerDist / 0.58) * (1 - perpWallDist / 9.5);
-            shade -= beam * 0.92;
-          }
-        }
-
-        shade = Math.max(0.05, Math.min(0.985, shade));
-        ctx.fillStyle = `rgba(0, 0, 0, ${shade})`;
-        ctx.fillRect(x, drawStart, 1, lineHeight);
-      }
-
-      // 3. Render Sprite 3D (Dosen Killer, Item Tugas, Baterai)
-      const sprites = [];
-      sprites.push({ x: dosen.x, y: dosen.y, tex: spriteDosen, scale: 1.0, yOff: 0, glow: 0.15 });
-      for (const it of items) {
-        if (!it.collected) sprites.push({ x: it.x, y: it.y, tex: spriteTask, scale: 0.65, yOff: 26 + Math.sin(performance.now() * 0.005) * 8, glow: 0.45 });
-      }
-      for (const b of batteries) {
-        if (!b.taken) sprites.push({ x: b.x, y: b.y, tex: spriteBattery, scale: 0.5, yOff: 44, glow: 0.35 });
-      }
-
-      // Urutkan dari terjauh ke terdekat
-      sprites.sort((a, b) => {
-        const da = (player.x - a.x) ** 2 + (player.y - a.y) ** 2;
-        const db = (player.x - b.x) ** 2 + (player.y - b.y) ** 2;
-        return db - da;
-      });
-
-      const invDet = 1.0 / (player.planeX * player.dirY - player.dirX * player.planeY);
-
-      for (const sp of sprites) {
-        const sx = sp.x - player.x;
-        const sy = sp.y - player.y;
-        const transformX = invDet * (player.dirY * sx - player.dirX * sy);
-        const transformY = invDet * (-player.planeY * sx + player.planeX * sy);
-        if (transformY <= 0.18) continue;
-
-        const screenX = Math.floor((W / 2) * (1 + transformX / transformY));
-        const spHeight = Math.abs(Math.floor((H / transformY) * sp.scale));
-        const spWidth = spHeight;
-        const vMove = Math.floor(sp.yOff / transformY);
-
-        const drawStartY = Math.floor(-spHeight / 2 + H / 2 + bobY + vMove);
-        const drawStartX = Math.floor(-spWidth / 2 + screenX);
-        const drawEndX = Math.floor(spWidth / 2 + screenX);
-
-        // Kecerahan sprite berdasarkan jarak, listrik, dan senter
-        let brightness = 1 - (baseDark + transformY * (powerOn ? 0.08 : 0.15)) + sp.glow;
-        if (player.flashlightOn && player.battery > 0 && transformY < 9.5) {
-          const camX = (2 * screenX) / W - 1;
-          if (Math.abs(camX) < 0.6) {
-            brightness += (1 - Math.abs(camX) / 0.6) * (1 - transformY / 9.5) * 0.95;
-          }
-        }
-        const bPct = Math.max(8, Math.min(115, Math.floor(brightness * 100)));
-        ctx.filter = `brightness(${bPct}%)`;
-
-        const startStripe = Math.max(0, drawStartX);
-        const endStripe = Math.min(W - 1, drawEndX);
-        for (let stripe = startStripe; stripe <= endStripe; stripe++) {
-          if (transformY < zBuffer[stripe]) {
-            const texX = Math.floor(((stripe - drawStartX) * sp.tex.width) / spWidth);
-            ctx.drawImage(sp.tex, texX, 0, 1, sp.tex.height, stripe, drawStartY, 1, spHeight);
-          }
-        }
-        ctx.filter = 'none';
-      }
-    }
-
-    // =========================================================================
-    // MINI-DENAH KAMPUS (RADAR)
-    // =========================================================================
-    function renderMinimap() {
-      const cell = minimapCanvas.width / MAP_W;
-      mctx.fillStyle = '#020617';
-      mctx.fillRect(0, 0, minimapCanvas.width, minimapCanvas.height);
-
-      for (let y = 0; y < MAP_H; y++) {
-        for (let x = 0; x < MAP_W; x++) {
-          const t = campusMap[y][x];
-          if (t === 1) mctx.fillStyle = '#334155';
-          else if (t === 2) mctx.fillStyle = '#78350f';
-          else if (t === 3) mctx.fillStyle = powerOn ? '#facc15' : '#ef4444';
-          else if (t === 4) mctx.fillStyle = tasksCompleted >= totalTasks ? '#22c55e' : '#991b1b';
-          else continue;
-          mctx.fillRect(x * cell, y * cell, cell, cell);
-        }
-      }
-
-      // Titik item tugas (kuning)
-      mctx.fillStyle = '#fbbf24';
-      for (const it of items) {
-        if (!it.collected) {
-          mctx.beginPath(); mctx.arc(it.x * cell, it.y * cell, 3, 0, Math.PI * 2); mctx.fill();
-        }
-      }
-
-      // Titik baterai (hijau muda)
-      mctx.fillStyle = '#4ade80';
-      for (const b of batteries) {
-        if (!b.taken) {
-          mctx.fillRect(b.x * cell - 2, b.y * cell - 2, 4, 4);
-        }
-      }
-
-      // Dosen Killer (hanya terlihat di radar jika cukup dekat atau listrik nyala!)
-      const dist = Math.hypot(dosen.x - player.x, dosen.y - player.y);
-      if (dist < 5.5 || (powerOn && dist < 8)) {
-        mctx.fillStyle = '#ef4444';
-        mctx.beginPath(); mctx.arc(dosen.x * cell, dosen.y * cell, 3.5, 0, Math.PI * 2); mctx.fill();
-      }
-
-      // Pemain & arah pandang
-      mctx.fillStyle = '#38bdf8';
-      mctx.beginPath(); mctx.arc(player.x * cell, player.y * cell, 3.2, 0, Math.PI * 2); mctx.fill();
-      mctx.strokeStyle = '#38bdf8';
-      mctx.lineWidth = 1.5;
-      mctx.beginPath();
-      mctx.moveTo(player.x * cell, player.y * cell);
-      mctx.lineTo((player.x + player.dirX * 1.4) * cell, (player.y + player.dirY * 1.4) * cell);
-      mctx.stroke();
-    }
-
-    // =========================================================================
-    // MAIN LOOP
-    // =========================================================================
-    let lastFrame = 0;
-    function loop(ts) {
-      if (!gameRunning) return;
-      const dt = Math.min((ts - lastFrame) / 1000, 0.05);
-      lastFrame = ts;
-
-      if (!jumpscareActive) {
-        updatePlayer(dt);
-        updateDosen(dt);
-        render3D();
-        renderMinimap();
-      }
-
-      requestAnimationFrame(loop);
+      showScreen('result');
     }
   </script>
 </body>
