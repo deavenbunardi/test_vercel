@@ -1,1911 +1,724 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>IRON FIST: ARENA LEGENDA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <style>
-        :root {
-            --bg: #07090f;
-            --panel: rgba(12, 16, 28, 0.88);
-            --border: rgba(255, 255, 255, 0.16);
-            --gold: #f59e0b;
-            --gold-bright: #fde047;
-            --red: #ef4444;
-            --blue: #3b82f6;
-            --cyan: #06b6d4;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-        html, body {
-            width: 100%; height: 100%; overflow: hidden;
-            background: var(--bg); color: var(--text);
-            font-family: 'Inter', sans-serif;
-        }
-        .font-display { font-family: 'Chakra Petch', sans-serif; }
-        #app { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
-        canvas#gameCanvas { display: block; width: 100%; height: 100%; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Survival Mahasiswa - Campus Rush</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-        /* Overlay Screens */
-        .screen {
-            position: absolute; inset: 0; z-index: 20; display: none;
-            flex-direction: column; justify-content: space-between; align-items: center;
-            padding: 20px; pointer-events: none;
-        }
-        .screen.active { display: flex; }
-        .interactive { pointer-events: auto; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+    }
 
-        /* Title Screen */
-        #titleScreen {
-            background: radial-gradient(circle at 50% 45%, transparent 20%, rgba(5, 7, 14, 0.86) 100%);
-            padding: 36px 20px 44px;
-        }
-        .title-logo { text-align: center; }
-        .title-logo .eyebrow {
-            letter-spacing: 0.35em; font-size: 0.78rem; color: var(--gold-bright);
-            text-transform: uppercase; font-weight: 700; margin-bottom: 6px;
-        }
-        .title-logo h1 {
-            font-size: clamp(2.1rem, 6vw, 4.4rem); font-weight: 700; font-style: italic;
-            line-height: 1; letter-spacing: 0.04em;
-            background: linear-gradient(180deg, #ffffff 0%, #fde047 55%, #ea580c 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 6px 20px rgba(234, 88, 12, 0.55));
-        }
-        .title-logo p { margin-top: 10px; color: #cbd5e1; font-size: 0.95rem; letter-spacing: 0.08em; }
+    .game-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      background: #1e293b;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      border: 2px solid #334155;
+    }
 
-        .menu-stack { display: flex; flex-direction: column; gap: 12px; width: min(92vw, 340px); }
-        .btn-tekken {
-            position: relative; overflow: hidden;
-            background: linear-gradient(135deg, rgba(234, 88, 12, 0.92), rgba(185, 28, 28, 0.92));
-            color: #fff; border: 1px solid rgba(255, 255, 255, 0.35);
-            border-radius: 10px; padding: 14px 22px;
-            font-family: 'Chakra Petch', sans-serif; font-size: 1.05rem; font-weight: 700;
-            letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
-            transform: skewX(-8deg); transition: all 0.16s ease;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-        }
-        .btn-tekken span { display: inline-block; transform: skewX(8deg); }
-        .btn-tekken.secondary {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
-            border-color: rgba(148, 163, 184, 0.35);
-        }
-        .btn-tekken.cyan {
-            background: linear-gradient(135deg, rgba(8, 145, 178, 0.92), rgba(29, 78, 216, 0.92));
-        }
-        .btn-tekken:hover { transform: skewX(-8deg) translateY(-2px); filter: brightness(1.15); border-color: var(--gold-bright); }
-        .btn-tekken:active { transform: skewX(-8deg) translateY(1px); }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #0f172a;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+    }
 
-        /* Character Select Screen */
-        #selectScreen {
-            background: linear-gradient(180deg, rgba(7, 9, 15, 0.72) 0%, transparent 32%, transparent 62%, rgba(7, 9, 15, 0.92) 100%);
-            padding: 16px 18px 20px;
-        }
-        .select-top {
-            width: 100%; max-width: 1120px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-        }
-        .select-title { font-size: clamp(1.2rem, 3vw, 1.8rem); font-style: italic; color: var(--gold-bright); }
-        .select-options { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .pill-select {
-            background: var(--panel); color: var(--text); border: 1px solid var(--border);
-            border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-        }
-        .pill-select.active { border-color: var(--gold-bright); color: var(--gold-bright); background: rgba(245, 158, 11, 0.18); }
+    .lives {
+      font-size: 18px;
+      letter-spacing: 2px;
+    }
 
-        .select-mid {
-            width: 100%; max-width: 1120px; display: flex; justify-content: space-between; align-items: center;
-            pointer-events: none; flex: 1;
-        }
-        .fighter-info-panel {
-            width: min(320px, 44vw); background: var(--panel); backdrop-filter: blur(10px);
-            border: 1px solid var(--border); border-left: 4px solid var(--gold);
-            border-radius: 12px; padding: 14px 16px; pointer-events: auto;
-        }
-        .fighter-info-panel h2 { font-size: 1.35rem; font-style: italic; color: #fff; }
-        .fighter-info-panel .style-tag { font-size: 0.78rem; color: var(--gold-bright); font-weight: 700; margin-bottom: 10px; }
-        .stat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.78rem; }
-        .stat-row label { width: 76px; color: var(--muted); }
-        .stat-bar { flex: 1; height: 7px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
-        .stat-bar div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); border-radius: 4px; }
-        .skill-preview-list { margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; font-size: 0.76rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px; }
-        .skill-preview-list b { color: var(--gold-bright); }
+    .score-box {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
 
-        .select-bottom {
-            width: 100%; max-width: 1120px; display: flex; flex-direction: column; gap: 12px; align-items: center;
-        }
-        .roster-grid { display: grid; grid-template-columns: repeat(4, minmax(110px, 180px)); gap: 10px; width: 100%; justify-content: center; }
-        .roster-card {
-            background: var(--panel); border: 2px solid var(--border); border-radius: 12px;
-            padding: 10px 12px; cursor: pointer; text-align: left; transition: all 0.15s;
-        }
-        .roster-card:hover { border-color: #cbd5e1; transform: translateY(-2px); }
-        .roster-card.selected { border-color: var(--gold-bright); background: rgba(245, 158, 11, 0.18); box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); }
-        .roster-card .r-name { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 0.98rem; color: #fff; }
-        .roster-card .r-sub { font-size: 0.72rem; color: var(--muted); }
-        .select-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .btn-audio {
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
 
-        /* Battle HUD */
-        #battleHUD { position: absolute; inset: 0; z-index: 15; display: none; pointer-events: none; }
-        #battleHUD.active { display: block; }
+    .btn-audio:hover {
+      background: #475569;
+    }
 
-        .hud-top {
-            position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-            width: min(96vw, 1100px); display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: start;
-        }
-        .fighter-hud { display: flex; flex-direction: column; gap: 5px; }
-        .fighter-hud.p2 { align-items: flex-end; }
-        .hud-name-row { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: space-between; }
-        .fighter-hud.p2 .hud-name-row { flex-direction: row-reverse; }
-        .hud-name { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: clamp(0.85rem, 2vw, 1.15rem); font-style: italic; text-shadow: 0 2px 6px #000; }
-        .round-dots { display: flex; gap: 6px; }
-        .r-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #94a3b8; background: rgba(15, 23, 42, 0.8); }
-        .r-dot.won { background: var(--gold-bright); border-color: #fff; box-shadow: 0 0 10px var(--gold); }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
 
-        .hp-shell {
-            width: 100%; height: 22px; background: rgba(9, 13, 24, 0.88);
-            border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 6px;
-            overflow: hidden; position: relative; transform: skewX(-14deg);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-        }
-        .fighter-hud.p2 .hp-shell { transform: skewX(14deg); }
-        .hp-trail {
-            position: absolute; top: 0; bottom: 0; background: #dc2626; transition: width 0.55s ease;
-        }
-        .hp-fill {
-            position: absolute; top: 0; bottom: 0;
-            background: linear-gradient(90deg, #eab308, #22c55e);
-            transition: width 0.12s linear;
-        }
-        .hp-fill.rage-low { background: linear-gradient(90deg, #ef4444, #f97316); animation: ragePulse 0.7s infinite; }
-        .fighter-hud.p1 .hp-trail, .fighter-hud.p1 .hp-fill { right: 0; }
-        .fighter-hud.p2 .hp-trail, .fighter-hud.p2 .hp-fill { left: 0; }
-        @keyframes ragePulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.45); } }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
 
-        .energy-shell {
-            width: 78%; height: 9px; background: rgba(9, 13, 24, 0.85);
-            border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 4px;
-            overflow: hidden; transform: skewX(-14deg); position: relative;
-        }
-        .fighter-hud.p2 .energy-shell { transform: skewX(14deg); }
-        .energy-fill {
-            height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8, #fde047);
-            transition: width 0.15s linear;
-        }
-        .rage-badge {
-            font-family: 'Chakra Petch', sans-serif; font-size: 0.7rem; font-weight: 700;
-            color: #fde047; letter-spacing: 0.08em; display: none; text-shadow: 0 0 8px #ef4444;
-        }
-        .rage-badge.active { display: inline-block; animation: ragePulse 0.6s infinite; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 10;
+      backdrop-filter: blur(4px);
+    }
 
-        .timer-box {
-            background: rgba(9, 13, 24, 0.9); border: 2px solid var(--gold);
-            border-radius: 12px; padding: 6px 14px; text-align: center; min-width: 74px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-        }
-        .timer-box .t-val { font-family: 'Chakra Petch', sans-serif; font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 700; color: #fff; line-height: 1; }
-        .timer-box .t-sub { font-size: 0.65rem; color: var(--gold-bright); letter-spacing: 0.1em; }
+    .overlay.hidden {
+      display: none;
+    }
 
-        /* Top-right utility buttons */
-        .hud-utils {
-            position: absolute; top: 82px; right: 14px; display: flex; gap: 6px; pointer-events: auto;
-        }
-        .util-btn {
-            background: rgba(15, 23, 42, 0.82); color: #e2e8f0; border: 1px solid var(--border);
-            border-radius: 8px; padding: 6px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
-        }
-        .util-btn:hover { border-color: var(--gold-bright); color: var(--gold-bright); }
+    .overlay h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      color: #38bdf8;
+    }
 
-        /* Combo Counter */
-        #comboBox {
-            position: absolute; top: 130px; left: 24px; opacity: 0; transform: scale(0.85);
-            transition: opacity 0.18s, transform 0.18s; pointer-events: none;
-        }
-        #comboBox.show { opacity: 1; transform: scale(1); }
-        #comboBox .c-num {
-            font-family: 'Chakra Petch', sans-serif; font-size: 2.8rem; font-weight: 700; font-style: italic;
-            color: var(--gold-bright); line-height: 1; text-shadow: 0 4px 16px rgba(234, 88, 12, 0.8);
-        }
-        #comboBox .c-label { font-family: 'Chakra Petch', sans-serif; font-size: 0.9rem; font-weight: 700; color: #fff; letter-spacing: 0.1em; }
+    .overlay p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
 
-        /* Center Announcements */
-        #bannerAnnounce {
-            position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
-            font-family: 'Chakra Petch', sans-serif; font-size: clamp(2rem, 6.5vw, 4.2rem);
-            font-weight: 700; font-style: italic; text-align: center;
-            color: #fff; text-shadow: 0 0 24px rgba(234, 88, 12, 0.9), 0 6px 0 #7c2d12;
-            opacity: 0; pointer-events: none; transition: all 0.2s ease; white-space: nowrap; z-index: 25;
-        }
-        #bannerAnnounce.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .legend {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      text-align: left;
+      font-size: 13px;
+      width: 100%;
+      max-width: 320px;
+    }
 
-        #rageFlash {
-            position: absolute; inset: 0; background: radial-gradient(circle, rgba(250, 204, 21, 0.45), rgba(220, 38, 38, 0.75));
-            opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 14;
-        }
-        #rageFlash.active { opacity: 1; }
+    .legend div {
+      margin: 5px 0;
+    }
 
-        /* Skill Bar Bottom */
-        .skill-bar {
-            position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-            display: flex; gap: 8px; pointer-events: auto; z-index: 16;
-        }
-        .skill-slot {
-            position: relative; width: 74px; height: 64px;
-            background: rgba(12, 16, 28, 0.9); border: 2px solid rgba(148, 163, 184, 0.4);
-            border-radius: 10px; padding: 6px; cursor: pointer; overflow: hidden;
-            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-            transition: all 0.15s;
-        }
-        .skill-slot:hover { border-color: var(--gold-bright); transform: translateY(-2px); }
-        .skill-slot.ready { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.3); }
-        .skill-slot.ultimate { width: 88px; border-color: #f59e0b; background: linear-gradient(135deg, rgba(124, 45, 18, 0.9), rgba(15, 23, 42, 0.95)); }
-        .skill-slot.ultimate.ready { border-color: #fde047; box-shadow: 0 0 18px rgba(234, 88, 12, 0.7); animation: ragePulse 0.8s infinite; }
-        .skill-slot .s-key { position: absolute; top: 3px; left: 5px; font-size: 0.65rem; font-weight: 800; color: var(--gold-bright); }
-        .skill-slot .s-cost { position: absolute; top: 3px; right: 5px; font-size: 0.62rem; color: #7dd3fc; font-weight: 700; }
-        .skill-slot .s-name { font-size: 0.66rem; font-weight: 700; text-align: center; line-height: 1.15; margin-top: 14px; color: #f8fafc; }
-        .skill-slot .s-cd {
-            position: absolute; inset: 0; background: rgba(7, 9, 15, 0.78);
-            display: none; align-items: center; justify-content: center;
-            font-family: 'Chakra Petch', sans-serif; font-size: 1.15rem; font-weight: 700; color: #f87171;
-        }
-        .skill-slot.on-cd .s-cd { display: flex; }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+      transition: transform 0.15s, filter 0.15s;
+    }
 
-        /* On-screen Touch Controls */
-        #touchPad {
-            position: absolute; bottom: 86px; left: 14px; right: 14px;
-            display: none; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 16;
-        }
-        #touchPad.show { display: flex; }
-        .t-group { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; max-width: 190px; }
-        .t-btn {
-            width: 52px; height: 48px; border-radius: 10px;
-            background: rgba(15, 23, 42, 0.8); border: 2px solid rgba(255,255,255,0.28);
-            color: #fff; font-weight: 800; font-size: 0.78rem; cursor: pointer; touch-action: manipulation;
-        }
-        .t-btn:active { background: var(--gold); color: #000; }
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
 
-        /* Modals */
-        .modal-bg {
-            position: absolute; inset: 0; background: rgba(5, 7, 14, 0.82); backdrop-filter: blur(6px);
-            z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px;
-        }
-        .modal-bg.active { display: flex; }
-        .modal-card {
-            background: #0f172a; border: 2px solid var(--gold); border-radius: 14px;
-            width: min(94vw, 560px); max-height: 86vh; overflow-y: auto; padding: 20px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-        }
-        .modal-card h3 { font-family: 'Chakra Petch', sans-serif; font-size: 1.35rem; color: var(--gold-bright); margin-bottom: 12px; }
-        .ctrl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 0.84rem; margin-bottom: 14px; }
-        .ctrl-item { background: rgba(30, 41, 59, 0.8); padding: 8px 10px; border-radius: 8px; display: flex; justify-content: space-between; }
-        .ctrl-item kbd { background: #334155; padding: 2px 6px; border-radius: 4px; color: var(--gold-bright); font-weight: 700; font-size: 0.78rem; }
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
 
-        @media (max-width: 720px) {
-            .roster-grid { grid-template-columns: repeat(2, 1fr); }
-            .fighter-info-panel { width: 92vw; }
-            .select-mid { justify-content: center; align-items: flex-end; padding-bottom: 8px; }
-            .skill-slot { width: 62px; height: 56px; }
-            .skill-slot.ultimate { width: 74px; }
-            .ctrl-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+    .stats-final {
+      margin-bottom: 18px;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .controls-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-    <canvas id="gameCanvas"></canvas>
-    <div id="rageFlash"></div>
-    <div id="bannerAnnounce">RONDE 1</div>
 
-    <!-- 1. LAYAR JUDUL -->
-    <div id="titleScreen" class="screen active">
-        <div class="title-logo interactive">
-            <div class="eyebrow">TURNAMEN BELA DIRI 3D</div>
-            <h1 class="font-display">IRON FIST</h1>
-            <p class="font-display">ARENA LEGENDA</p>
-        </div>
-        <div class="menu-stack interactive">
-            <button class="btn-tekken" id="btnModeVS"><span>⚔️ Pertarungan VS AI</span></button>
-            <button class="btn-tekken cyan" id="btnModePractice"><span>🥋 Mode Latihan</span></button>
-            <button class="btn-tekken secondary" id="btnShowMovesTitle"><span>📜 Daftar Jurus & Kontrol</span></button>
-        </div>
+  <!--
+    OPSIONAL: Jika ingin memakai lagu MP3 sendiri di GitHub,
+    unggah file "lagu.mp3" di folder yang sama dengan index.html,
+    lalu ubah USE_CUSTOM_MP3 di JavaScript menjadi true.
+  -->
+  <audio id="customBgm" src="lagu.mp3" loop></audio>
+
+  <div class="game-wrapper">
+    <div class="hud">
+      <div class="lives" id="livesDisplay">❤️❤️❤️</div>
+      <div class="score-box">
+        <span>Skor: <strong id="scoreDisplay">0</strong></span>
+        <button class="btn-audio" id="audioToggle">🔊 Lagu: ON</button>
+      </div>
     </div>
 
-    <!-- 2. LAYAR PILIH PETARUNG -->
-    <div id="selectScreen" class="screen">
-        <div class="select-top interactive">
-            <div class="select-title font-display" id="selectHeader">PILIH PETARUNG</div>
-            <div class="select-options">
-                <button class="pill-select active" data-arena="dojo">🏯 Kuil Senja</button>
-                <button class="pill-select" data-arena="neon">⚡ Neon Coliseum</button>
-                <span style="width:8px"></span>
-                <button class="pill-select" data-diff="easy">Mudah</button>
-                <button class="pill-select active" data-diff="normal">Normal</button>
-                <button class="pill-select" data-diff="hard">Sulit</button>
-            </div>
-        </div>
+    <div class="canvas-container">
+      <canvas id="gameCanvas" width="450" height="600"></canvas>
 
-        <div class="select-mid">
-            <div class="fighter-info-panel" id="fighterInfoPanel"></div>
+      <!-- Layar Awal -->
+      <div class="overlay" id="startScreen">
+        <h1>🎓 Survival Mahasiswa</h1>
+        <p>Bertahanlah di kerasnya kehidupan kampus! Kumpulkan item kuliah dan hindari rintangan agar nyawamu tidak habis.</p>
+        <div class="legend">
+          <div>☕ <strong>Kopi</strong> : +10 Skor</div>
+          <div>📚 <strong>Buku / Nilai A</strong> : +20 Skor</div>
+          <div>🎓 <strong>Toga Bonus</strong> : +50 Skor</div>
+          <div>💚 <strong>Libur Dadakan</strong> : +1 Nyawa (maks 3)</div>
+          <div>📝 <strong>Revisi Skripsi</strong> / ⏰ <strong>Telat</strong> : -1 Nyawa</div>
         </div>
+        <button class="btn-primary" id="startBtn">Mulai Kuliah</button>
+      </div>
 
-        <div class="select-bottom interactive">
-            <div class="roster-grid" id="rosterGrid"></div>
-            <div class="select-actions">
-                <button class="btn-tekken secondary" id="btnBackTitle"><span>↩ Kembali</span></button>
-                <button class="btn-tekken" id="btnStartMatch"><span>🔥 Mulai Pertarungan!</span></button>
-            </div>
+      <!-- Layar Game Over -->
+      <div class="overlay hidden" id="gameOverScreen">
+        <h1>Semester Berakhir!</h1>
+        <div class="stats-final">
+          <div>Skor Akhir: <strong id="finalScore">0</strong></div>
+          <div>Skor Tertinggi: <strong id="bestScore">0</strong></div>
+          <div class="badge" id="predikatBadge">Predikat: Mahasiswa Baru</div>
         </div>
+        <button class="btn-primary" id="restartBtn">Ulang Semester</button>
+      </div>
     </div>
 
-    <!-- 3. HUD PERTARUNGAN -->
-    <div id="battleHUD">
-        <div class="hud-top">
-            <!-- P1 -->
-            <div class="fighter-hud p1">
-                <div class="hud-name-row">
-                    <span class="hud-name" id="p1Name">RYUJI</span>
-                    <div class="round-dots" id="p1Rounds"><div class="r-dot"></div><div class="r-dot"></div></div>
-                </div>
-                <div class="hp-shell">
-                    <div class="hp-trail" id="p1HpTrail" style="width:100%"></div>
-                    <div class="hp-fill" id="p1HpFill" style="width:100%"></div>
-                </div>
-                <div class="energy-shell"><div class="energy-fill" id="p1EnergyFill"></div></div>
-                <span class="rage-badge" id="p1RageBadge">🔥 RAGE ART SIAP! [SPASI]</span>
-            </div>
-
-            <!-- Timer -->
-            <div class="timer-box">
-                <div class="t-val" id="timerVal">99</div>
-                <div class="t-sub" id="roundLabel">RONDE 1</div>
-            </div>
-
-            <!-- P2 -->
-            <div class="fighter-hud p2">
-                <div class="hud-name-row">
-                    <span class="hud-name" id="p2Name">GARUDA</span>
-                    <div class="round-dots" id="p2Rounds"><div class="r-dot"></div><div class="r-dot"></div></div>
-                </div>
-                <div class="hp-shell">
-                    <div class="hp-trail" id="p2HpTrail" style="width:100%"></div>
-                    <div class="hp-fill" id="p2HpFill" style="width:100%"></div>
-                </div>
-                <div class="energy-shell"><div class="energy-fill" id="p2EnergyFill"></div></div>
-                <span class="rage-badge" id="p2RageBadge">🔥 RAGE SIAP</span>
-            </div>
-        </div>
-
-        <div class="hud-utils">
-            <button class="util-btn" id="btnToggleTouch">🎮 Kontrol Sentuh</button>
-            <button class="util-btn" id="btnMute">🔊 Suara</button>
-            <button class="util-btn" id="btnMovesBattle">📜 Jurus</button>
-            <button class="util-btn" id="btnPause">⏸ Jeda</button>
-        </div>
-
-        <div id="comboBox">
-            <div class="c-num" id="comboNum">3 HITS!</div>
-            <div class="c-label" id="comboLabel">KOMBO HEBAT!</div>
-        </div>
-
-        <!-- Bar Skill + Rage Art -->
-        <div class="skill-bar" id="skillBar"></div>
-
-        <!-- Kontrol Sentuh Opsional -->
-        <div id="touchPad">
-            <div class="t-group">
-                <button class="t-btn" data-act="left">◀</button>
-                <button class="t-btn" data-act="right">▶</button>
-                <button class="t-btn" data-act="up">▲</button>
-                <button class="t-btn" data-act="down">▼</button>
-                <button class="t-btn" data-act="guard">🛡️</button>
-            </div>
-            <div class="t-group" style="justify-content:flex-end;">
-                <button class="t-btn" data-act="punch">J<br><small>Pukul</small></button>
-                <button class="t-btn" data-act="kick">K<br><small>Tendang</small></button>
-                <button class="t-btn" data-act="heavy">L<br><small>Berat</small></button>
-            </div>
-        </div>
+    <div class="controls-hint">
+      Gunakan tombol ⬅️ ➡️ / A D atau geser layar untuk bergerak
     </div>
+  </div>
 
-    <!-- 4. MODAL DAFTAR JURUS & KONTROL -->
-    <div id="movesModal" class="modal-bg">
-        <div class="modal-card">
-            <h3>📜 DAFTAR JURUS & KONTROL</h3>
-            <div class="ctrl-grid">
-                <div class="ctrl-item"><span>Gerak Kiri / Kanan</span><kbd>A / D</kbd></div>
-                <div class="ctrl-item"><span>Lompat / Jongkok</span><kbd>W / S</kbd></div>
-                <div class="ctrl-item"><span>Bertahan (Guard)</span><kbd>Shift / B</kbd></div>
-                <div class="ctrl-item"><span>Kombo Pukulan (3x)</span><kbd>J</kbd></div>
-                <div class="ctrl-item"><span>Kombo Tendangan (3x)</span><kbd>K</kbd></div>
-                <div class="ctrl-item"><span>Launcher / Sapuan (S+L)</span><kbd>L</kbd></div>
-                <div class="ctrl-item"><span>Skill Unik 1 / 2 / 3</span><kbd>U / I / O</kbd></div>
-                <div class="ctrl-item"><span>RAGE ART (Ultimate)</span><kbd>Spasi / P</kbd></div>
-            </div>
-            <p style="font-size:0.82rem; color:#cbd5e1; line-height:1.5; margin-bottom:14px;">
-                <b>Tips Kombo:</b> Tekan <b>J → J → J</b> untuk kombo pukulan beruntun, <b>K → K → K</b> untuk kombo tendangan memutar, atau <b>L</b> untuk melontarkan lawan ke udara lalu sambung dengan serangan udara! Saat Energi 100% atau HP di bawah 30%, tekan <b>Spasi</b> untuk melancarkan <b>RAGE ART</b> sinematik.
-            </p>
-            <button class="btn-tekken" id="btnCloseMoves" style="width:100%;"><span>Tutup</span></button>
-        </div>
-    </div>
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
 
-    <!-- 5. MODAL JEDA / HASIL PERTANDINGAN -->
-    <div id="pauseModal" class="modal-bg">
-        <div class="modal-card" style="text-align:center;">
-            <h3 id="pauseTitle">PERTANDINGAN DIJEDA</h3>
-            <p id="pauseSub" style="color:#cbd5e1; margin-bottom:16px; font-size:0.9rem;">Pilih tindakan selanjutnya.</p>
-            <div style="display:flex; flex-direction:column; gap:10px;">
-                <button class="btn-tekken" id="btnResume"><span>▶ Lanjutkan</span></button>
-                <button class="btn-tekken cyan" id="btnRematch"><span>🔄 Tanding Ulang</span></button>
-                <button class="btn-tekken secondary" id="btnToSelect"><span>🥋 Pilih Petarung</span></button>
-                <button class="btn-tekken secondary" id="btnToTitle"><span>🏠 Menu Utama</span></button>
-            </div>
-        </div>
-    </div>
-</div>
+    const livesDisplay = document.getElementById('livesDisplay');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const audioToggle = document.getElementById('audioToggle');
+    const startScreen = document.getElementById('startScreen');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const finalScoreEl = document.getElementById('finalScore');
+    const bestScoreEl = document.getElementById('bestScore');
+    const predikatBadge = document.getElementById('predikatBadge');
+    const customBgm = document.getElementById('customBgm');
 
-<script>
-/**
- * ============================================================================
- * IRON FIST: ARENA LEGENDA
- * Game Fighting 3D Bergaya Tekken — Three.js r128 (100% Valid API, Zero Error)
- * ============================================================================
- */
+    // Ubah ke true jika kamu menambahkan file "lagu.mp3" di repositori GitHub
+    const USE_CUSTOM_MP3 = false;
 
-/* ============================================================================
-   1. AUDIO ENGINE (Web Audio API Prosedural)
-============================================================================ */
-const AudioEngine = {
-    ctx: null,
-    muted: false,
-    init() {
-        if (!this.ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-    },
-    play(type) {
-        if (this.muted) return;
-        try {
-            this.init();
-            if (!this.ctx) return;
-            const t = this.ctx.currentTime;
-            if (type === 'whoosh') {
-                this._noise(t, 0.09, 900, 0.08);
-            } else if (type === 'hitLight') {
-                this._osc(t, 150, 45, 0.11, 'triangle', 0.22);
-                this._noise(t, 0.07, 1400, 0.16);
-            } else if (type === 'hitHeavy') {
-                this._osc(t, 110, 28, 0.22, 'sawtooth', 0.28);
-                this._noise(t, 0.14, 700, 0.24);
-            } else if (type === 'block') {
-                this._osc(t, 520, 280, 0.09, 'square', 0.12);
-                this._osc(t + 0.02, 820, 420, 0.07, 'triangle', 0.1);
-            } else if (type === 'skill') {
-                this._osc(t, 260, 780, 0.22, 'sawtooth', 0.15);
-                this._noise(t, 0.18, 2200, 0.15);
-            } else if (type === 'rage') {
-                [180, 270, 405, 540].forEach((f, i) => this._osc(t + i * 0.05, f, f * 1.4, 0.35, 'sawtooth', 0.14));
-                this._noise(t, 0.35, 600, 0.2);
-            } else if (type === 'ko') {
-                this._osc(t, 140, 24, 0.65, 'sawtooth', 0.3);
-                this._noise(t, 0.45, 450, 0.26);
-            } else if (type === 'ui') {
-                this._osc(t, 640, 880, 0.06, 'triangle', 0.08);
-            }
-        } catch (e) {}
-    },
-    _osc(t, f1, f2, dur, wave, vol) {
-        const o = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        o.type = wave;
-        o.frequency.setValueAtTime(f1, t);
-        o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        o.connect(g); g.connect(this.ctx.destination);
-        o.start(t); o.stop(t + dur);
-    },
-    _noise(t, dur, filterFreq, vol) {
-        const len = Math.floor(this.ctx.sampleRate * dur);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-        const flt = this.ctx.createBiquadFilter();
-        flt.type = 'bandpass'; flt.frequency.value = filterFreq;
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
-        src.start(t); src.stop(t + dur);
+    // --- AUDIO & MUSIK LATAR (WEB AUDIO API) ---
+    let audioCtx = null;
+    let musicEnabled = true;
+    let musicInterval = null;
+    let noteStep = 0;
+
+    // Melodi ceria bertema game retro kampus (frekuensi Hz)
+    const melodyNotes = [
+      523.25, 659.25, 783.99, 659.25,
+      880.00, 783.99, 659.25, 587.33,
+      523.25, 587.33, 659.25, 783.99,
+      659.25, 587.33, 523.25, 0
+    ];
+
+    const bassNotes = [
+      261.63, 261.63, 196.00, 196.00,
+      220.00, 220.00, 196.00, 196.00,
+      174.61, 174.61, 196.00, 196.00,
+      261.63, 196.00, 261.63, 0
+    ];
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
     }
-};
 
-/* ============================================================================
-   2. PROCEDURAL TEXTURE FACTORY (Kulit, Kain Gi, Karbon, Lantai Arena)
-============================================================================ */
-const TextureFactory = {
-    cache: {},
-    create(key, size, drawFn) {
-        if (this.cache[key]) return this.cache[key];
-        const c = document.createElement('canvas');
-        c.width = size; c.height = size;
-        drawFn(c.getContext('2d'), size);
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        this.cache[key] = tex;
-        return tex;
-    },
-    getSkin(baseHex) {
-        return this.create('skin_' + baseHex, 128, (ctx, s) => {
-            ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
-            for (let i = 0; i < 600; i++) {
-                ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.04)';
-                ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2);
-            }
-        });
-    },
-    getFabric(baseHex, accentHex, flame = false) {
-        return this.create(`fab_${baseHex}_${accentHex}_${flame}`, 128, (ctx, s) => {
-            ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
-            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-            for (let i = 0; i < s; i += 4) {
-                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(s, i); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, s); ctx.stroke();
-            }
-            if (flame) {
-                const g = ctx.createLinearGradient(0, s, 0, s * 0.35);
-                g.addColorStop(0, accentHex); g.addColorStop(1, 'transparent');
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.moveTo(0, s); ctx.lineTo(s * 0.25, s * 0.45); ctx.lineTo(s * 0.5, s * 0.78);
-                ctx.lineTo(s * 0.75, s * 0.38); ctx.lineTo(s, s); ctx.fill();
+    function playTone(freq, duration, type = 'square', volume = 0.05) {
+      if (!musicEnabled || !audioCtx || freq <= 0) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSfx(kind) {
+      if (!musicEnabled || !audioCtx) return;
+      if (kind === 'good') {
+        playTone(660, 0.08, 'triangle', 0.12);
+        setTimeout(() => playTone(880, 0.12, 'triangle', 0.12), 60);
+      } else if (kind === 'heal') {
+        playTone(523, 0.08, 'sine', 0.14);
+        setTimeout(() => playTone(659, 0.08, 'sine', 0.14), 70);
+        setTimeout(() => playTone(1046, 0.16, 'sine', 0.14), 140);
+      } else if (kind === 'hit') {
+        playTone(180, 0.18, 'sawtooth', 0.14);
+        setTimeout(() => playTone(120, 0.22, 'sawtooth', 0.14), 100);
+      } else if (kind === 'gameover') {
+        playTone(392, 0.15, 'sawtooth', 0.12);
+        setTimeout(() => playTone(311, 0.15, 'sawtooth', 0.12), 160);
+        setTimeout(() => playTone(261, 0.35, 'sawtooth', 0.12), 320);
+      }
+    }
+
+    function startMusic() {
+      stopMusic();
+      if (!musicEnabled) return;
+
+      if (USE_CUSTOM_MP3) {
+        customBgm.volume = 0.5;
+        customBgm.play().catch(() => {});
+        return;
+      }
+
+      initAudio();
+      noteStep = 0;
+      musicInterval = setInterval(() => {
+        if (!gameRunning || !musicEnabled) return;
+        const mFreq = melodyNotes[noteStep % melodyNotes.length];
+        const bFreq = bassNotes[noteStep % bassNotes.length];
+        playTone(mFreq, 0.15, 'square', 0.035);
+        playTone(bFreq, 0.18, 'triangle', 0.045);
+        noteStep++;
+      }, 210);
+    }
+
+    function stopMusic() {
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+      if (USE_CUSTOM_MP3) {
+        customBgm.pause();
+        customBgm.currentTime = 0;
+      }
+    }
+
+    audioToggle.addEventListener('click', () => {
+      musicEnabled = !musicEnabled;
+      audioToggle.textContent = musicEnabled ? '🔊 Lagu: ON' : '🔇 Lagu: OFF';
+      if (musicEnabled && gameRunning) {
+        startMusic();
+      } else {
+        stopMusic();
+      }
+    });
+
+    // --- STATE GAME ---
+    let gameRunning = false;
+    let score = 0;
+    let lives = 3;
+    const MAX_LIVES = 3;
+    let bestScore = Number(localStorage.getItem('campus_best_score') || 0);
+    let lastTime = 0;
+    let spawnTimer = 0;
+    let elapsedTime = 0;
+    let screenFlash = 0;
+
+    const player = {
+      x: canvas.width / 2 - 26,
+      y: canvas.height - 86,
+      width: 52,
+      height: 52,
+      speed: 340,
+      invulnerable: 0
+    };
+
+    const keys = { left: false, right: false };
+    let items = [];
+    let floatTexts = [];
+
+    const itemCatalog = [
+      { type: 'good', emoji: '☕', label: '+10', points: 10, weight: 32, speedMult: 1.0 },
+      { type: 'good', emoji: '📚', label: '+20', points: 20, weight: 22, speedMult: 1.1 },
+      { type: 'good', emoji: '🎓', label: '+50', points: 50, weight: 6, speedMult: 1.35 },
+      { type: 'heal', emoji: '💚', label: '+1 ❤️', points: 0, weight: 5, speedMult: 1.15 },
+      { type: 'bad', emoji: '📝', label: 'Revisi!', points: 0, weight: 20, speedMult: 1.15 },
+      { type: 'bad', emoji: '⏰', label: 'Telat!', points: 0, weight: 15, speedMult: 1.3 }
+    ];
+
+    function pickItemTemplate() {
+      const totalWeight = itemCatalog.reduce((acc, item) => acc + item.weight, 0);
+      let r = Math.random() * totalWeight;
+      for (const item of itemCatalog) {
+        if (r < item.weight) return item;
+        r -= item.weight;
+      }
+      return itemCatalog[0];
+    }
+
+    function updateHud() {
+      livesDisplay.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, MAX_LIVES - lives));
+      scoreDisplay.textContent = score;
+    }
+
+    function addFloatText(text, x, y, color) {
+      floatTexts.push({ text, x, y, color, alpha: 1, vy: -55 });
+    }
+
+    function spawnItem() {
+      const tpl = pickItemTemplate();
+      const size = 38;
+      const baseSpeed = 165 + Math.min(elapsedTime * 4.5, 220);
+      items.push({
+        ...tpl,
+        x: 24 + Math.random() * (canvas.width - 48 - size),
+        y: -size,
+        size,
+        speed: baseSpeed * tpl.speedMult
+      });
+    }
+
+    function getPredikat(finalScore) {
+      if (finalScore >= 500) return 'Predikat: Cumlaude (IPK 4.00) 🏆';
+      if (finalScore >= 300) return 'Predikat: Sangat Memuaskan 🎓';
+      if (finalScore >= 150) return 'Predikat: Lulus Tepat Waktu 📘';
+      return 'Predikat: Pejuang SKS ☕';
+    }
+
+    function startGame() {
+      initAudio();
+      score = 0;
+      lives = MAX_LIVES;
+      elapsedTime = 0;
+      spawnTimer = 0;
+      items = [];
+      floatTexts = [];
+      player.x = canvas.width / 2 - player.width / 2;
+      player.invulnerable = 0;
+      screenFlash = 0;
+      gameRunning = true;
+
+      updateHud();
+      startScreen.classList.add('hidden');
+      gameOverScreen.classList.add('hidden');
+      startMusic();
+
+      lastTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function endGame() {
+      gameRunning = false;
+      stopMusic();
+      playSfx('gameover');
+
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('campus_best_score', String(bestScore));
+      }
+
+      finalScoreEl.textContent = score;
+      bestScoreEl.textContent = bestScore;
+      predikatBadge.textContent = getPredikat(score);
+      gameOverScreen.classList.remove('hidden');
+    }
+
+    // --- KONTROL KEYBOARD & SENTUH ---
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = false;
+    });
+
+    function movePlayerToClientX(clientX) {
+      if (!gameRunning) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const targetX = (clientX - rect.left) * scaleX - player.width / 2;
+      player.x = Math.max(12, Math.min(canvas.width - player.width - 12, targetX));
+    }
+
+    canvas.addEventListener('pointerdown', (e) => movePlayerToClientX(e.clientX));
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.buttons > 0 || e.pointerType === 'touch') {
+        movePlayerToClientX(e.clientX);
+      }
+    });
+
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', startGame);
+
+    // --- RENDER LATAR KAMPUS ---
+    function drawCampusBackground() {
+      // Langit & Gedung Kampus di atas
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(0, 0, canvas.width, 110);
+
+      // Siluet Gedung Universitas
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(30, 45, 90, 65);
+      ctx.fillRect(150, 25, 150, 85);
+      ctx.fillRect(330, 50, 90, 60);
+
+      // Atap segitiga gedung utama
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(140, 25);
+      ctx.lineTo(225, 4);
+      ctx.lineTo(310, 25);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tulisan KAMPUS di gedung
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('UNIVERSITAS', 225, 48);
+
+      // Jendela gedung
+      ctx.fillStyle = '#fef08a';
+      for (let x = 166; x <= 276; x += 28) {
+        ctx.fillRect(x, 60, 14, 18);
+        ctx.fillRect(x, 85, 14, 16);
+      }
+
+      // Halaman paving blok kampus
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, 110, canvas.width, canvas.height - 110);
+
+      // Jalur pejalan kaki di tengah
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(45, 110, canvas.width - 90, canvas.height - 110);
+
+      // Rumput taman kanan & kiri
+      ctx.fillStyle = '#86efac';
+      ctx.fillRect(0, 110, 24, canvas.height - 110);
+      ctx.fillRect(canvas.width - 24, 110, 24, canvas.height - 110);
+
+      // Garis paving halus
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.16)';
+      ctx.lineWidth = 1;
+      for (let y = 140; y < canvas.height; y += 45) {
+        ctx.beginPath();
+        ctx.moveTo(45, y);
+        ctx.lineTo(canvas.width - 45, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawPlayer() {
+      // Berkedip saat kebal sementara setelah kena rintangan
+      if (player.invulnerable > 0 && Math.floor(player.invulnerable * 12) % 2 === 0) {
+        return;
+      }
+
+      const cx = player.x + player.width / 2;
+      const cy = player.y + player.height / 2;
+
+      // Bayangan
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+      ctx.beginPath();
+      ctx.ellipse(cx, player.y + player.height - 2, 22, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lingkaran almamater mahasiswa
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // Ikon Mahasiswa
+      ctx.font = '28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🧑‍🎓', cx, cy + 1);
+    }
+
+    function update(dt) {
+      elapsedTime += dt;
+      if (player.invulnerable > 0) player.invulnerable = Math.max(0, player.invulnerable - dt);
+      if (screenFlash > 0) screenFlash = Math.max(0, screenFlash - dt * 2.5);
+
+      // Gerakan pemain
+      if (keys.left) player.x -= player.speed * dt;
+      if (keys.right) player.x += player.speed * dt;
+      player.x = Math.max(12, Math.min(canvas.width - player.width - 12, player.x));
+
+      // Munculkan item makin cepat seiring waktu
+      spawnTimer += dt;
+      const spawnRate = Math.max(0.32, 0.85 - elapsedTime * 0.01);
+      if (spawnTimer >= spawnRate) {
+        spawnTimer = 0;
+        spawnItem();
+      }
+
+      // Update item & cek tabrakan
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.speed * dt;
+
+        // Cek tabrakan (hitbox sedikit lebih ramah)
+        const hit =
+          it.x < player.x + player.width - 6 &&
+          it.x + it.size > player.x + 6 &&
+          it.y < player.y + player.height - 6 &&
+          it.y + it.size > player.y + 6;
+
+        if (hit) {
+          if (it.type === 'good') {
+            score += it.points;
+            playSfx('good');
+            addFloatText(it.label, it.x + 18, it.y, '#0284c7');
+          } else if (it.type === 'heal') {
+            if (lives < MAX_LIVES) {
+              lives++;
+              addFloatText('+1 ❤️', it.x + 18, it.y, '#16a34a');
             } else {
-                ctx.fillStyle = accentHex;
-                ctx.fillRect(0, s * 0.46, s, 6);
+              score += 25;
+              addFloatText('+25 Bonus', it.x + 18, it.y, '#16a34a');
             }
-        });
-    },
-    getDojoFloor() {
-        return this.create('dojo_floor', 256, (ctx, s) => {
-            ctx.fillStyle = '#3b3532'; ctx.fillRect(0, 0, s, s);
-            ctx.strokeStyle = '#241f1d'; ctx.lineWidth = 3;
-            for (let y = 0; y < s; y += 64) {
-                for (let x = 0; x < s; x += 64) {
-                    ctx.fillStyle = ((x + y) / 64) % 2 ? '#47403b' : '#3d3632';
-                    ctx.fillRect(x + 2, y + 2, 60, 60);
-                    ctx.strokeRect(x, y, 64, 64);
-                }
-            }
-            for (let i = 0; i < 900; i++) {
-                ctx.fillStyle = 'rgba(255,235,205,0.03)';
-                ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2);
-            }
-        });
-    },
-    getNeonFloor() {
-        return this.create('neon_floor', 256, (ctx, s) => {
-            ctx.fillStyle = '#090d1a'; ctx.fillRect(0, 0, s, s);
-            ctx.strokeStyle = 'rgba(6, 182, 212, 0.38)'; ctx.lineWidth = 2;
-            for (let i = 0; i <= s; i += 32) {
-                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, s); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(s, i); ctx.stroke();
-            }
-            ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
-            ctx.strokeRect(4, 4, s - 8, s - 8);
-        });
-    }
-};
-
-/* ============================================================================
-   3. DATA 4 PETARUNG & SKILL UNIK
-============================================================================ */
-const FIGHTERS = [
-    {
-        id: 'ryuji', name: 'RYUJI', alias: 'IRON FIST', style: 'Karate Mishima',
-        stats: { power: 92, speed: 84, reach: 80 },
-        scale: { height: 1.0, bulk: 1.05 },
-        colors: { skin: '#d9a47e', top: null, pants: '#18181b', accent: '#ef4444', gloves: '#b91c1c', hair: '#111827', belt: '#111827', fx: 0x38bdf8 },
-        hairStyle: 'spiky', flamePants: true,
-        skills: [
-            { id: 's1', name: 'Tinju Petir', key: 'U', cost: 25, cd: 3.5, dmg: 18, range: 2.35, launch: 0.24, fx: 'lightning', pose: 'uppercut' },
-            { id: 's2', name: 'Sapuan Iblis', key: 'I', cost: 25, cd: 4.0, dmg: 15, range: 2.5, low: true, knockdown: true, fx: 'fire', pose: 'sweep' },
-            { id: 's3', name: 'Pukulan Naga', key: 'O', cost: 35, cd: 5.5, dmg: 24, range: 2.6, knockback: 0.32, fx: 'fire', pose: 'dragonPunch' }
-        ],
-        rageName: 'AMUKAN PETIR NAGA'
-    },
-    {
-        id: 'lina', name: 'LINA', alias: 'SHADOW LOTUS', style: 'Taekwondo & Wing Chun',
-        stats: { power: 78, speed: 96, reach: 86 },
-        scale: { height: 0.95, bulk: 0.86 },
-        colors: { skin: '#e6b89c', top: '#1d4ed8', pants: '#0f172a', accent: '#f59e0b', gloves: '#1e3a8a', hair: '#1e1b4b', belt: '#f59e0b', fx: 0x60a5fa },
-        hairStyle: 'ponytail', flamePants: false,
-        skills: [
-            { id: 's1', name: 'Badai Tinju', key: 'U', cost: 22, cd: 3.0, dmg: 16, range: 2.25, knockback: 0.16, fx: 'wind', pose: 'hook' },
-            { id: 's2', name: 'Sabit Langit', key: 'I', cost: 28, cd: 4.2, dmg: 20, range: 2.65, launch: 0.26, fx: 'wind', pose: 'highKick' },
-            { id: 's3', name: 'Langkah Bayang', key: 'O', cost: 30, cd: 4.8, dmg: 21, range: 3.1, dash: 0.45, fx: 'lightning', pose: 'spinKick' }
-        ],
-        rageName: 'TERATAI BAYANGAN SUCI'
-    },
-    {
-        id: 'garuda', name: 'GARUDA', alias: 'TITAN', style: 'Muay Thai & Gulat',
-        stats: { power: 98, speed: 70, reach: 88 },
-        scale: { height: 1.08, bulk: 1.24 },
-        colors: { skin: '#b97a52', top: null, pants: '#991b1b', accent: '#facc15', gloves: '#7f1d1d', hair: '#7f1d1d', belt: '#eab308', fx: 0xf97316 },
-        hairStyle: 'mask', flamePants: false,
-        skills: [
-            { id: 's1', name: 'Lutut Hancur', key: 'U', cost: 25, cd: 3.8, dmg: 21, range: 2.3, launch: 0.22, fx: 'fire', pose: 'knee' },
-            { id: 's2', name: 'Siku Harimau', key: 'I', cost: 25, cd: 4.0, dmg: 19, range: 2.2, knockback: 0.28, fx: 'shock', pose: 'elbow' },
-            { id: 's3', name: 'Banting Gempa', key: 'O', cost: 38, cd: 6.0, dmg: 28, range: 2.55, knockdown: true, fx: 'shock', pose: 'slam' }
-        ],
-        rageName: 'GEMPA BUMI TITAN'
-    },
-    {
-        id: 'kenji', name: 'KENJI', alias: 'BLADE STEP', style: 'Jeet Kune Do',
-        stats: { power: 84, speed: 92, reach: 84 },
-        scale: { height: 0.99, bulk: 0.96 },
-        colors: { skin: '#dfb18c', top: '#1e293b', pants: '#0f172a', accent: '#38bdf8', gloves: '#e2e8f0', hair: '#0f172a', belt: '#475569', fx: 0x22d3ee },
-        hairStyle: 'slick', flamePants: false,
-        skills: [
-            { id: 's1', name: 'Tendang Cambuk', key: 'U', cost: 22, cd: 3.2, dmg: 17, range: 2.75, knockback: 0.22, fx: 'wind', pose: 'highKick' },
-            { id: 's2', name: 'Tinju 1 Inci', key: 'I', cost: 28, cd: 4.5, dmg: 23, range: 2.1, knockback: 0.38, fx: 'shock', pose: 'dragonPunch' },
-            { id: 's3', name: 'Kilat Seribu', key: 'O', cost: 34, cd: 5.2, dmg: 24, range: 2.5, launch: 0.22, fx: 'lightning', pose: 'cross' }
-        ],
-        rageName: 'SERIBU KILAT BAYANGAN'
-    }
-];
-
-/* ============================================================================
-   4. SKELETAL RIG ANATOMIS 3D (NON-VOXEL, THREE.JS r128 VALID)
-============================================================================ */
-class FighterRig {
-    constructor(def) {
-        this.def = def;
-        this.root = new THREE.Group();
-        this.joints = {};
-
-        const s = def.scale;
-        const c = def.colors;
-
-        const skinMat = new THREE.MeshStandardMaterial({ map: TextureFactory.getSkin(c.skin), roughness: 0.55, metalness: 0.05 });
-        const topMat = c.top ? new THREE.MeshStandardMaterial({ map: TextureFactory.getFabric(c.top, c.accent, false), roughness: 0.65 }) : skinMat;
-        const pantsMat = new THREE.MeshStandardMaterial({ map: TextureFactory.getFabric(c.pants, c.accent, def.flamePants), roughness: 0.72 });
-        const gloveMat = new THREE.MeshStandardMaterial({ color: c.gloves, roughness: 0.4, metalness: 0.18 });
-        const bootMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.45, metalness: 0.2 });
-        const hairMat = new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.5, metalness: 0.1 });
-        const beltMat = new THREE.MeshStandardMaterial({ color: c.belt, roughness: 0.5, metalness: 0.25 });
-        const accentMat = new THREE.MeshStandardMaterial({ color: c.accent, roughness: 0.35, metalness: 0.45 });
-
-        const addMesh = (parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
-            const m = new THREE.Mesh(geo, mat);
-            m.position.set(x, y, z);
-            m.rotation.set(rx, ry, rz);
-            m.castShadow = true; m.receiveShadow = true;
-            parent.add(m);
-            return m;
-        };
-
-        // PELVIS (pusat gravitasi)
-        const pelvis = new THREE.Group();
-        pelvis.position.set(0, 0.98 * s.height, 0);
-        this.root.add(pelvis);
-        this.joints.pelvis = pelvis;
-        addMesh(pelvis, new THREE.CylinderGeometry(0.18 * s.bulk, 0.16 * s.bulk, 0.18, 12), pantsMat, 0, 0, 0);
-        addMesh(pelvis, new THREE.TorusGeometry(0.185 * s.bulk, 0.032, 8, 18), beltMat, 0, 0.07, 0, Math.PI / 2, 0, 0);
-
-        // LOWER SPINE & CHEST
-        const lowerSpine = new THREE.Group();
-        lowerSpine.position.set(0, 0.1, 0);
-        pelvis.add(lowerSpine);
-        this.joints.lowerSpine = lowerSpine;
-        addMesh(lowerSpine, new THREE.CylinderGeometry(0.185 * s.bulk, 0.16 * s.bulk, 0.24, 12), topMat, 0, 0.12, 0);
-
-        const chest = new THREE.Group();
-        chest.position.set(0, 0.22, 0);
-        lowerSpine.add(chest);
-        this.joints.chest = chest;
-        // Torso atas + otot dada
-        addMesh(chest, new THREE.CylinderGeometry(0.24 * s.bulk, 0.18 * s.bulk, 0.34, 14), topMat, 0, 0.17, 0);
-        addMesh(chest, new THREE.SphereGeometry(0.125 * s.bulk, 12, 10), topMat, -0.095 * s.bulk, 0.2, 0.09 * s.bulk);
-        addMesh(chest, new THREE.SphereGeometry(0.125 * s.bulk, 12, 10), topMat, 0.095 * s.bulk, 0.2, 0.09 * s.bulk);
-
-        // NECK & HEAD
-        const neck = new THREE.Group();
-        neck.position.set(0, 0.36, 0);
-        chest.add(neck);
-        this.joints.neck = neck;
-        addMesh(neck, new THREE.CylinderGeometry(0.068, 0.08, 0.11, 10), skinMat, 0, 0.05, 0);
-
-        const head = new THREE.Group();
-        head.position.set(0, 0.11, 0);
-        neck.add(head);
-        this.joints.head = head;
-        // Tengkorak & Rahang
-        addMesh(head, new THREE.SphereGeometry(0.135, 16, 14), skinMat, 0, 0.12, 0);
-        addMesh(head, new THREE.CylinderGeometry(0.105, 0.075, 0.11, 12), skinMat, 0, 0.04, 0.03);
-        // Hidung & Alis & Mata
-        addMesh(head, new THREE.ConeGeometry(0.022, 0.055, 6), skinMat, 0, 0.105, 0.138, Math.PI * 0.45, 0, 0);
-        const eyeMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.2 });
-        addMesh(head, new THREE.SphereGeometry(0.018, 8, 8), eyeMat, -0.045, 0.135, 0.118);
-        addMesh(head, new THREE.SphereGeometry(0.018, 8, 8), eyeMat, 0.045, 0.135, 0.118);
-        addMesh(head, new THREE.BoxGeometry(0.045, 0.012, 0.02), hairMat, -0.045, 0.16, 0.122, 0, 0, -0.15);
-        addMesh(head, new THREE.BoxGeometry(0.045, 0.012, 0.02), hairMat, 0.045, 0.16, 0.122, 0, 0, 0.15);
-
-        // Gaya Rambut / Topeng Unik
-        if (def.hairStyle === 'spiky') {
-            addMesh(head, new THREE.SphereGeometry(0.142, 12, 10), hairMat, 0, 0.145, -0.02);
-            for (let i = -2; i <= 2; i++) {
-                addMesh(head, new THREE.ConeGeometry(0.045, 0.16, 6), hairMat, i * 0.045, 0.26, -0.03 - Math.abs(i) * 0.02, -0.35, 0, -i * 0.25);
-            }
-        } else if (def.hairStyle === 'ponytail') {
-            addMesh(head, new THREE.SphereGeometry(0.142, 12, 10), hairMat, 0, 0.145, -0.015);
-            addMesh(head, new THREE.TorusGeometry(0.138, 0.016, 6, 16), accentMat, 0, 0.18, 0, Math.PI / 2, 0, 0);
-            const pony = new THREE.Group(); pony.position.set(0, 0.16, -0.14); head.add(pony);
-            addMesh(pony, new THREE.ConeGeometry(0.055, 0.34, 8), hairMat, 0, -0.15, -0.06, -0.35, 0, 0);
-            this.joints.ponytail = pony;
-        } else if (def.hairStyle === 'mask') {
-            addMesh(head, new THREE.SphereGeometry(0.146, 14, 12), hairMat, 0, 0.135, 0);
-            addMesh(head, new THREE.TorusGeometry(0.142, 0.022, 8, 16), accentMat, 0, 0.19, 0, Math.PI / 2, 0, 0);
-            addMesh(head, new THREE.ConeGeometry(0.035, 0.14, 6), accentMat, -0.11, 0.24, 0.02, 0, 0, 0.55);
-            addMesh(head, new THREE.ConeGeometry(0.035, 0.14, 6), accentMat, 0.11, 0.24, 0.02, 0, 0, -0.55);
-        } else {
-            addMesh(head, new THREE.SphereGeometry(0.143, 12, 10), hairMat, 0, 0.15, -0.015);
-            addMesh(head, new THREE.BoxGeometry(0.18, 0.05, 0.22), hairMat, 0, 0.23, -0.02, -0.15, 0, 0);
-        }
-
-        // LENGAN (Bahu -> Bisep -> Siku -> Lengan Bawah -> Sarung Tangan)
-        const buildArm = (side) => {
-            const sign = side === 'l' ? -1 : 1;
-            const sh = new THREE.Group();
-            sh.position.set(sign * 0.26 * s.bulk, 0.28, 0);
-            chest.add(sh);
-            this.joints[side + 'Shoulder'] = sh;
-            addMesh(sh, new THREE.SphereGeometry(0.088 * s.bulk, 12, 10), topMat, 0, 0, 0);
-            addMesh(sh, new THREE.CylinderGeometry(0.072 * s.bulk, 0.058 * s.bulk, 0.29, 10), skinMat, 0, -0.15, 0);
-
-            const el = new THREE.Group();
-            el.position.set(0, -0.29, 0);
-            sh.add(el);
-            this.joints[side + 'Elbow'] = el;
-            addMesh(el, new THREE.SphereGeometry(0.056 * s.bulk, 10, 8), skinMat, 0, 0, 0);
-            addMesh(el, new THREE.CylinderGeometry(0.056 * s.bulk, 0.044 * s.bulk, 0.27, 10), skinMat, 0, -0.14, 0);
-            // Pelindung lengan / sarung tangan
-            addMesh(el, new THREE.CylinderGeometry(0.054 * s.bulk, 0.05 * s.bulk, 0.12, 10), gloveMat, 0, -0.21, 0);
-            addMesh(el, new THREE.SphereGeometry(0.068 * s.bulk, 10, 10), gloveMat, 0, -0.29, 0.01);
-        };
-        buildArm('l');
-        buildArm('r');
-
-        // KAKI (Pinggul -> Paha -> Lutut -> Betis -> Pergelangan -> Sepatu)
-        const buildLeg = (side) => {
-            const sign = side === 'l' ? -1 : 1;
-            const hip = new THREE.Group();
-            hip.position.set(sign * 0.115 * s.bulk, -0.05, 0);
-            pelvis.add(hip);
-            this.joints[side + 'Hip'] = hip;
-            addMesh(hip, new THREE.SphereGeometry(0.095 * s.bulk, 10, 10), pantsMat, 0, 0, 0);
-            addMesh(hip, new THREE.CylinderGeometry(0.092 * s.bulk, 0.072 * s.bulk, 0.44 * s.height, 12), pantsMat, 0, -0.22 * s.height, 0);
-
-            const knee = new THREE.Group();
-            knee.position.set(0, -0.44 * s.height, 0);
-            hip.add(knee);
-            this.joints[side + 'Knee'] = knee;
-            addMesh(knee, new THREE.SphereGeometry(0.068 * s.bulk, 10, 8), pantsMat, 0, 0, 0);
-            addMesh(knee, new THREE.CylinderGeometry(0.07 * s.bulk, 0.052 * s.bulk, 0.42 * s.height, 12), pantsMat, 0, -0.21 * s.height, 0);
-
-            const ankle = new THREE.Group();
-            ankle.position.set(0, -0.42 * s.height, 0);
-            knee.add(ankle);
-            this.joints[side + 'Ankle'] = ankle;
-            addMesh(ankle, new THREE.BoxGeometry(0.11, 0.08, 0.24), bootMat, 0, -0.04, 0.05);
-        };
-        buildLeg('l');
-        buildLeg('r');
-
-        // Aura Rage (menyala saat Rage Art siap)
-        this.rageAura = new THREE.Mesh(
-            new THREE.RingGeometry(0.45, 0.72, 24),
-            new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0 })
-        );
-        this.rageAura.rotation.x = -Math.PI / 2;
-        this.rageAura.position.y = 0.04;
-        this.root.add(this.rageAura);
-    }
-
-    applyPose(pose, lerpFactor = 0.24) {
-        const baseY = 0.98 * this.def.scale.height;
-        const targetY = baseY + (pose.pelvisY || 0);
-        this.joints.pelvis.position.y += (targetY - this.joints.pelvis.position.y) * lerpFactor;
-
-        for (const name in this.joints) {
-            if (name === 'ponytail') continue;
-            const j = this.joints[name];
-            const tgt = pose[name] || [0, 0, 0];
-            j.rotation.x += (tgt[0] - j.rotation.x) * lerpFactor;
-            j.rotation.y += (tgt[1] - j.rotation.y) * lerpFactor;
-            j.rotation.z += (tgt[2] - j.rotation.z) * lerpFactor;
-        }
-    }
-}
-
-/* ============================================================================
-   5. POSES BELA DIRI REALISTIS (Skeletal Keyframes)
-============================================================================ */
-const POSES = {
-    idle: {
-        pelvisY: -0.04, pelvis: [0, 0.28, 0], chest: [0.08, -0.12, 0], head: [-0.06, -0.15, 0],
-        lShoulder: [-0.95, 0.25, 0.35], lElbow: [-1.45, 0, 0],
-        rShoulder: [-0.85, -0.25, -0.35], rElbow: [-1.55, 0, 0],
-        lHip: [-0.28, 0, 0.08], lKnee: [0.42, 0, 0],
-        rHip: [0.22, 0, -0.08], rKnee: [0.28, 0, 0]
-    },
-    crouch: {
-        pelvisY: -0.36, pelvis: [0.18, 0.2, 0], chest: [0.28, -0.1, 0], head: [-0.25, -0.1, 0],
-        lShoulder: [-1.1, 0.3, 0.3], lElbow: [-1.6, 0, 0],
-        rShoulder: [-1.0, -0.3, -0.3], rElbow: [-1.6, 0, 0],
-        lHip: [-1.15, 0, 0.12], lKnee: [1.75, 0, 0],
-        rHip: [-0.85, 0, -0.12], rKnee: [1.55, 0, 0]
-    },
-    guard: {
-        pelvisY: -0.08, pelvis: [0.05, 0.15, 0], chest: [0.12, -0.1, 0], head: [0.12, 0, 0],
-        lShoulder: [-1.45, 0.55, 0.2], lElbow: [-1.85, 0, 0],
-        rShoulder: [-1.45, -0.55, -0.2], rElbow: [-1.85, 0, 0],
-        lHip: [-0.35, 0, 0.08], lKnee: [0.55, 0, 0],
-        rHip: [0.25, 0, -0.08], rKnee: [0.35, 0, 0]
-    },
-    jab: {
-        pelvisY: -0.05, pelvis: [0, 0.48, 0], chest: [0.1, 0.35, 0], head: [0, -0.45, 0],
-        lShoulder: [-1.52, -0.1, 0.05], lElbow: [-0.12, 0, 0],
-        rShoulder: [-0.8, -0.3, -0.35], rElbow: [-1.65, 0, 0],
-        lHip: [-0.38, 0, 0.08], lKnee: [0.5, 0, 0],
-        rHip: [0.32, 0, -0.08], rKnee: [0.22, 0, 0]
-    },
-    cross: {
-        pelvisY: -0.06, pelvis: [0, -0.52, 0], chest: [0.14, -0.48, 0], head: [0, 0.55, 0],
-        lShoulder: [-0.7, 0.35, 0.35], lElbow: [-1.7, 0, 0],
-        rShoulder: [-1.55, 0.12, -0.05], rElbow: [-0.1, 0, 0],
-        lHip: [-0.42, 0, 0.08], lKnee: [0.55, 0, 0],
-        rHip: [0.36, 0, -0.08], rKnee: [0.2, 0, 0]
-    },
-    hook: {
-        pelvisY: -0.07, pelvis: [0, -0.68, 0], chest: [0.12, -0.62, -0.12], head: [0, 0.7, 0],
-        lShoulder: [-1.35, -0.85, 0.75], lElbow: [-1.25, 0, 0],
-        rShoulder: [-0.75, -0.3, -0.35], rElbow: [-1.65, 0, 0],
-        lHip: [-0.36, 0, 0.1], lKnee: [0.52, 0, 0],
-        rHip: [0.3, 0, -0.1], rKnee: [0.28, 0, 0]
-    },
-    uppercut: {
-        pelvisY: 0.06, pelvis: [-0.1, -0.55, 0], chest: [-0.22, -0.45, -0.15], head: [0.1, 0.5, 0],
-        lShoulder: [-0.6, 0.25, 0.4], lElbow: [-1.5, 0, 0],
-        rShoulder: [-2.45, 0.15, -0.15], rElbow: [-0.75, 0, 0],
-        lHip: [-0.25, 0, 0.08], lKnee: [0.3, 0, 0],
-        rHip: [0.18, 0, -0.08], rKnee: [0.12, 0, 0]
-    },
-    dragonPunch: {
-        pelvisY: 0.02, pelvis: [0.12, -0.75, 0], chest: [0.22, -0.65, 0], head: [-0.1, 0.72, 0],
-        lShoulder: [0.45, 0.2, 0.4], lElbow: [-1.3, 0, 0],
-        rShoulder: [-1.62, 0.18, 0], rElbow: [-0.08, 0, 0],
-        lHip: [-0.55, 0, 0.1], lKnee: [0.68, 0, 0],
-        rHip: [0.48, 0, -0.1], rKnee: [0.18, 0, 0]
-    },
-    frontKick: {
-        pelvisY: -0.02, pelvis: [-0.16, 0.2, 0], chest: [-0.12, -0.15, 0],
-        lShoulder: [-0.8, 0.2, 0.5], lElbow: [-1.3, 0, 0],
-        rShoulder: [-0.7, -0.2, -0.5], rElbow: [-1.3, 0, 0],
-        lHip: [0.1, 0, 0.05], lKnee: [0.15, 0, 0],
-        rHip: [-1.62, 0, 0], rKnee: [0.12, 0, 0]
-    },
-    highKick: {
-        pelvisY: 0.0, pelvis: [-0.22, 0.72, -0.35], chest: [-0.15, -0.35, -0.2],
-        lShoulder: [-0.6, 0.2, 0.7], lElbow: [-1.1, 0, 0],
-        rShoulder: [-0.6, -0.2, -0.7], rElbow: [-1.1, 0, 0],
-        lHip: [0.12, 0, 0.1], lKnee: [0.12, 0, 0],
-        rHip: [-2.05, 0.2, -0.35], rKnee: [0.1, 0, 0]
-    },
-    spinKick: {
-        pelvisY: 0.02, pelvis: [0.15, 2.35, 0.2], chest: [0.1, 0.4, 0],
-        lShoulder: [-0.6, 0.3, 0.7], lElbow: [-1.0, 0, 0],
-        rShoulder: [-0.6, -0.3, -0.7], rElbow: [-1.0, 0, 0],
-        lHip: [0.1, 0, 0.1], lKnee: [0.15, 0, 0],
-        rHip: [-1.85, 0, -0.25], rKnee: [0.12, 0, 0]
-    },
-    sweep: {
-        pelvisY: -0.44, pelvis: [0.22, -0.85, 0.15], chest: [0.35, 0.4, 0],
-        lShoulder: [-0.9, 0.3, 0.5], lElbow: [-0.6, 0, 0],
-        rShoulder: [-0.6, -0.2, -0.6], rElbow: [-1.1, 0, 0],
-        lHip: [-1.3, 0, 0.2], lKnee: [2.0, 0, 0],
-        rHip: [-1.1, 0.4, -0.65], rKnee: [0.12, 0, 0]
-    },
-    knee: {
-        pelvisY: 0.08, pelvis: [-0.12, 0.15, 0], chest: [0.12, -0.1, 0],
-        lShoulder: [-1.3, 0.3, 0.25], lElbow: [-1.2, 0, 0],
-        rShoulder: [-1.3, -0.3, -0.25], rElbow: [-1.2, 0, 0],
-        lHip: [0.15, 0, 0], lKnee: [0.18, 0, 0],
-        rHip: [-1.75, 0, 0], rKnee: [1.85, 0, 0]
-    },
-    elbow: {
-        pelvisY: -0.04, pelvis: [0, -0.65, 0], chest: [0.16, -0.55, 0],
-        lShoulder: [-0.8, 0.2, 0.3], lElbow: [-1.5, 0, 0],
-        rShoulder: [-1.65, -0.75, -0.55], rElbow: [-2.15, 0, 0],
-        lHip: [-0.35, 0, 0.1], lKnee: [0.45, 0, 0],
-        rHip: [0.28, 0, -0.1], rKnee: [0.25, 0, 0]
-    },
-    slam: {
-        pelvisY: -0.24, pelvis: [0.35, 0, 0], chest: [0.45, 0, 0],
-        lShoulder: [-1.95, 0.15, 0.25], lElbow: [-0.35, 0, 0],
-        rShoulder: [-1.95, -0.15, -0.25], rElbow: [-0.35, 0, 0],
-        lHip: [-0.9, 0, 0.2], lKnee: [1.25, 0, 0],
-        rHip: [-0.9, 0, -0.2], rKnee: [1.25, 0, 0]
-    },
-    hit: {
-        pelvisY: -0.05, pelvis: [-0.22, -0.15, 0], chest: [-0.32, 0.15, 0], head: [-0.45, 0.1, 0],
-        lShoulder: [-0.4, 0.2, 0.75], lElbow: [-0.6, 0, 0],
-        rShoulder: [-0.4, -0.2, -0.75], rElbow: [-0.6, 0, 0],
-        lHip: [-0.2, 0, 0.1], lKnee: [0.35, 0, 0],
-        rHip: [0.25, 0, -0.1], rKnee: [0.3, 0, 0]
-    },
-    knockdown: {
-        pelvisY: -0.78, pelvis: [-1.52, 0, 0], chest: [-0.1, 0, 0], head: [0.2, 0, 0],
-        lShoulder: [0, 0, 0.9], lElbow: [-0.4, 0, 0],
-        rShoulder: [0, 0, -0.9], rElbow: [-0.4, 0, 0],
-        lHip: [-0.15, 0, 0.15], lKnee: [0.25, 0, 0],
-        rHip: [-0.1, 0, -0.15], rKnee: [0.2, 0, 0]
-    },
-    win: {
-        pelvisY: 0.02, pelvis: [0, 0.1, 0], chest: [-0.12, 0, 0], head: [-0.1, 0, 0],
-        lShoulder: [-2.85, 0, 0.35], lElbow: [-0.25, 0, 0],
-        rShoulder: [-2.85, 0, -0.35], rElbow: [-0.25, 0, 0],
-        lHip: [-0.1, 0, 0.12], lKnee: [0.12, 0, 0],
-        rHip: [-0.1, 0, -0.12], rKnee: [0.12, 0, 0]
-    }
-};
-
-/* ============================================================================
-   6. VFX SYSTEM (Partikel 3D Api, Petir, Angin, Gelombang Kejut, Perisai)
-============================================================================ */
-const VFXSystem = {
-    scene: null,
-    items: [],
-    unitBox: new THREE.BoxGeometry(1, 1, 1),
-    ringGeo: new THREE.RingGeometry(0.18, 0.34, 20),
-
-    init(scene) { this.scene = scene; this.clear(); },
-    clear() {
-        this.items.forEach(it => this.scene.remove(it.mesh));
-        this.items = [];
-    },
-    burst(pos, type = 'hit', count = 14) {
-        if (!this.scene) return;
-        const colors = {
-            hit: 0xfacc15, heavy: 0xf97316, block: 0x38bdf8,
-            fire: 0xef4444, lightning: 0x38bdf8, wind: 0x93c5fd, shock: 0xf59e0b
-        };
-        const col = colors[type] || 0xfacc15;
-
-        // Shockwave ring
-        const rMat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
-        const ring = new THREE.Mesh(this.ringGeo, rMat);
-        ring.position.copy(pos);
-        ring.lookAt(pos.x, pos.y, pos.z + 5);
-        this.scene.add(ring);
-        this.items.push({ mesh: ring, type: 'ring', life: 0.28, maxLife: 0.28 });
-
-        // Sparks
-        for (let i = 0; i < count; i++) {
-            const mat = new THREE.MeshBasicMaterial({ color: i % 2 ? col : 0xffffff, transparent: true, opacity: 0.95 });
-            const m = new THREE.Mesh(this.unitBox, mat);
-            const sz = 0.06 + Math.random() * 0.11;
-            m.scale.set(sz, sz, sz * (type === 'lightning' ? 3.2 : 1.4));
-            m.position.copy(pos);
-            this.scene.add(m);
-            this.items.push({
-                mesh: m, type: 'spark',
-                vx: (Math.random() - 0.5) * 7.5,
-                vy: (Math.random() - 0.2) * 6.5,
-                vz: (Math.random() - 0.5) * 5.5,
-                life: 0.25 + Math.random() * 0.25,
-                maxLife: 0.5
-            });
-        }
-    },
-    update(dt) {
-        for (let i = this.items.length - 1; i >= 0; i--) {
-            const it = this.items[i];
-            it.life -= dt;
-            if (it.life <= 0) {
-                this.scene.remove(it.mesh);
-                this.items.splice(i, 1);
-                continue;
-            }
-            const ratio = it.life / it.maxLife;
-            if (it.type === 'ring') {
-                const sc = 1 + (1 - ratio) * 4.5;
-                it.mesh.scale.set(sc, sc, sc);
-                it.mesh.material.opacity = ratio * 0.85;
-            } else {
-                it.mesh.position.x += it.vx * dt;
-                it.mesh.position.y += it.vy * dt;
-                it.mesh.position.z += it.vz * dt;
-                it.vy -= 12 * dt;
-                it.mesh.material.opacity = ratio;
-            }
-        }
-    }
-};
-
-/* ============================================================================
-   7. FIGHTER ENTITY (Physics, State Machine, Combo, Skill & Rage Art)
-============================================================================ */
-class FighterEntity {
-    constructor(def, side) {
-        this.def = def;
-        this.side = side; // 0 = P1, 1 = P2
-        this.rig = new FighterRig(def);
-        this.reset(side === 0 ? -2.4 : 2.4);
-    }
-
-    reset(startX) {
-        this.x = startX; this.y = 0; this.vx = 0; this.vy = 0;
-        this.facing = this.side === 0 ? 1 : -1;
-        this.hp = 100; this.maxHp = 100;
-        this.energy = 25;
-        this.state = 'IDLE';
-        this.stateTimer = 0;
-        this.attack = null;
-        this.comboStep = 0;
-        this.comboResetTimer = 0;
-        this.hitCount = 0;
-        this.hitCounterTimer = 0;
-        this.cooldowns = [0, 0, 0];
-        this.rig.root.position.set(this.x, 0, 0);
-        this.rig.root.rotation.y = this.facing > 0 ? Math.PI / 2 : -Math.PI / 2;
-    }
-
-    canAct() {
-        return ['IDLE', 'WALK', 'CROUCH', 'GUARD'].includes(this.state);
-    }
-
-    canRage() {
-        return this.energy >= 100 || this.hp <= 30;
-    }
-
-    startBasicAttack(kind) {
-        if (!this.canAct()) return;
-        const speedMul = 1.0 + (this.def.stats.speed - 80) * 0.005;
-        const dmgMul = 0.85 + (this.def.stats.power / 100) * 0.3;
-
-        if (kind === 'punch') {
-            const step = this.comboResetTimer > 0 ? (this.comboStep % 3) : 0;
-            this.comboStep = step + 1; this.comboResetTimer = 0.72;
-            const poses = ['jab', 'cross', 'hook'];
-            const dmgs = [7, 9, 13];
-            this.attack = {
-                pose: poses[step], startup: 0.09 / speedMul, active: 0.11, recovery: 0.16 / speedMul,
-                dmg: Math.round(dmgs[step] * dmgMul), range: 1.95, knockback: step === 2 ? 0.22 : 0.08,
-                fx: step === 2 ? 'heavy' : 'hit', hitDone: false, t: 0
-            };
-        } else if (kind === 'kick') {
-            const step = this.comboResetTimer > 0 ? (this.comboStep % 3) : 0;
-            this.comboStep = step + 1; this.comboResetTimer = 0.78;
-            const poses = ['frontKick', 'highKick', 'spinKick'];
-            const dmgs = [9, 12, 15];
-            this.attack = {
-                pose: poses[step], startup: 0.12 / speedMul, active: 0.12, recovery: 0.2 / speedMul,
-                dmg: Math.round(dmgs[step] * dmgMul), range: 2.25, knockback: step === 2 ? 0.28 : 0.12,
-                fx: step === 2 ? 'wind' : 'hit', hitDone: false, t: 0
-            };
-        } else if (kind === 'heavy') {
-            const isLow = this.state === 'CROUCH';
-            this.attack = {
-                pose: isLow ? 'sweep' : 'uppercut',
-                startup: 0.16, active: 0.14, recovery: 0.28,
-                dmg: Math.round((isLow ? 13 : 16) * dmgMul), range: isLow ? 2.25 : 2.05,
-                low: isLow, knockdown: isLow, launch: isLow ? 0 : 0.26,
-                knockback: 0.14, fx: 'heavy', hitDone: false, t: 0
-            };
-        }
-        this.state = 'ATTACK';
-        this.vx = this.facing * 0.08;
-        AudioEngine.play('whoosh');
-    }
-
-    startSkill(idx) {
-        if (!this.canAct()) return false;
-        const sk = this.def.skills[idx];
-        if (!sk || this.cooldowns[idx] > 0 || this.energy < sk.cost) return false;
-        this.energy = Math.max(0, this.energy - sk.cost);
-        this.cooldowns[idx] = sk.cd;
-        this.attack = {
-            pose: sk.pose, startup: 0.14, active: 0.16, recovery: 0.26,
-            dmg: sk.dmg, range: sk.range, low: !!sk.low, knockdown: !!sk.knockdown,
-            launch: sk.launch || 0, knockback: sk.knockback || 0.18,
-            fx: sk.fx || 'fire', hitDone: false, t: 0, isSkill: true
-        };
-        this.state = 'ATTACK';
-        this.vx = this.facing * (sk.dash || 0.18);
-        AudioEngine.play('skill');
-        return true;
-    }
-
-    startRageArt() {
-        if (!this.canAct() || !this.canRage()) return false;
-        this.energy = 0;
-        this.attack = {
-            pose: 'dragonPunch', startup: 0.28, active: 0.22, recovery: 0.36,
-            dmg: 36, range: 3.1, launch: 0.22, knockback: 0.42, knockdown: true,
-            fx: 'shock', hitDone: false, t: 0, isRage: true
-        };
-        this.state = 'ATTACK';
-        this.vx = this.facing * 0.36;
-        AudioEngine.play('rage');
-        return true;
-    }
-
-    receiveHit(atk, attacker) {
-        if (this.state === 'KO') return;
-        const blocked = this.state === 'GUARD' && !atk.low && !atk.isRage;
-        const hitPos = new THREE.Vector3(this.x, this.y + 1.25, 0);
-
-        if (blocked) {
-            const chip = Math.max(1, Math.round(atk.dmg * 0.2));
-            this.hp = Math.max(1, this.hp - chip);
-            this.vx = attacker.facing * 0.12;
-            this.energy = Math.min(100, this.energy + 6);
-            AudioEngine.play('block');
-            VFXSystem.burst(hitPos, 'block', 10);
-            return;
-        }
-
-        this.hp = Math.max(0, this.hp - atk.dmg);
-        this.energy = Math.min(100, this.energy + 12);
-        attacker.energy = Math.min(100, attacker.energy + (atk.isSkill || atk.isRage ? 4 : 10));
-        attacker.hitCount++;
-        attacker.hitCounterTimer = 1.6;
-
-        VFXSystem.burst(hitPos, atk.fx || 'hit', atk.isRage ? 28 : 16);
-        AudioEngine.play(atk.isRage || atk.isSkill || atk.dmg >= 14 ? 'hitHeavy' : 'hitLight');
-
-        if (this.hp <= 0) {
-            this.state = 'KO';
-            this.vx = attacker.facing * 0.28;
-            this.vy = 0.22;
-            GameEngine.onKO(attacker.side);
-            return;
-        }
-
-        if (atk.launch) {
-            this.state = 'AIRBORNE';
-            this.vy = atk.launch;
-            this.vx = attacker.facing * 0.14;
-            this.stateTimer = 0.6;
-        } else if (atk.knockdown) {
-            this.state = 'KNOCKDOWN';
-            this.vx = attacker.facing * (atk.knockback || 0.22);
-            this.stateTimer = 0.85;
-        } else {
-            this.state = 'HITSTUN';
-            this.vx = attacker.facing * (atk.knockback || 0.12);
-            this.stateTimer = 0.34;
-        }
-    }
-
-    update(dt, t, opponent, input) {
-        // Cooldowns & timers
-        for (let i = 0; i < 3; i++) if (this.cooldowns[i] > 0) this.cooldowns[i] = Math.max(0, this.cooldowns[i] - dt);
-        if (this.comboResetTimer > 0) this.comboResetTimer -= dt;
-        if (this.hitCounterTimer > 0) {
-            this.hitCounterTimer -= dt;
-            if (this.hitCounterTimer <= 0) this.hitCount = 0;
-        }
-
-        // Face opponent when idle/walking
-        if (this.canAct() && opponent) {
-            this.facing = opponent.x >= this.x ? 1 : -1;
-        }
-
-        // Input handling for controllable states
-        if (this.canAct() && input) {
-            if (input.guard) {
-                this.state = 'GUARD'; this.vx *= 0.6;
-            } else if (input.down) {
-                this.state = 'CROUCH'; this.vx *= 0.6;
-            } else if (input.up && this.y <= 0.01) {
-                this.state = 'JUMP'; this.vy = 0.26;
-                this.vx = (input.right ? 1 : input.left ? -1 : 0) * 0.12;
-            } else if (input.left || input.right) {
-                this.state = 'WALK';
-                const spd = 0.095 + (this.def.stats.speed - 75) * 0.0012;
-                this.vx = (input.right ? 1 : -1) * spd;
-            } else {
-                this.state = 'IDLE'; this.vx *= 0.72;
-            }
-        }
-
-        // State updates
-        if (this.state === 'ATTACK' && this.attack) {
-            this.attack.t += dt;
-            this.vx *= 0.86;
-            const a = this.attack;
-            if (!a.hitDone && a.t >= a.startup && a.t <= a.startup + a.active) {
-                const dist = Math.abs(opponent.x - this.x);
-                const yDist = Math.abs(opponent.y - this.y);
-                if (dist <= a.range && yDist < 1.65) {
-                    a.hitDone = true;
-                    opponent.receiveHit(a, this);
-                    GameEngine.triggerImpact(a.isRage ? 0.14 : (a.isSkill || a.dmg >= 14 ? 0.075 : 0.035), a.isRage ? 0.35 : 0.16);
-                }
-            }
-            if (a.t >= a.startup + a.active + a.recovery) {
-                this.attack = null;
-                this.state = 'IDLE';
-            }
-        } else if (this.state === 'HITSTUN' || this.state === 'KNOCKDOWN' || this.state === 'GETUP') {
-            this.stateTimer -= dt;
-            this.vx *= 0.88;
-            if (this.stateTimer <= 0) {
-                if (this.state === 'KNOCKDOWN') { this.state = 'GETUP'; this.stateTimer = 0.32; }
-                else this.state = 'IDLE';
-            }
-        } else if (this.state === 'KO') {
-            this.vx *= 0.92;
-        }
-
-        // Gravity & Position
-        this.x += this.vx;
-        this.y += this.vy;
-        if (this.y > 0 || this.vy > 0) {
-            this.vy -= 0.72 * dt;
-            if (this.y <= 0) {
-                this.y = 0; this.vy = 0;
-                if (this.state === 'JUMP') this.state = 'IDLE';
-                if (this.state === 'AIRBORNE') { this.state = 'KNOCKDOWN'; this.stateTimer = 0.7; }
-            }
-        }
-
-        // Arena bounds & fighter separation
-        this.x = Math.max(-6.8, Math.min(6.8, this.x));
-        if (opponent && this.state !== 'KO' && opponent.state !== 'KO') {
-            const dx = this.x - opponent.x;
-            if (Math.abs(dx) < 0.85 && Math.abs(this.y - opponent.y) < 1.2) {
-                const push = (0.85 - Math.abs(dx)) * 0.5;
-                this.x += (dx >= 0 ? push : -push);
-            }
-        }
-
-        // Sync 3D transform
-        this.rig.root.position.set(this.x, this.y, 0);
-        const targetRotY = this.facing > 0 ? Math.PI / 2 : -Math.PI / 2;
-        this.rig.root.rotation.y += (targetRotY - this.rig.root.rotation.y) * 0.28;
-
-        // Rage aura pulse
-        this.rig.rageAura.material.opacity = this.canRage() && this.state !== 'KO' ? 0.35 + Math.sin(t * 9) * 0.2 : 0;
-
-        // Skeletal Animation Selection & Blending
-        let pose = POSES.idle;
-        let blend = 0.24;
-        if (this.state === 'WALK') {
-            const w = Math.sin(t * 11);
-            pose = {
-                ...POSES.idle,
-                pelvisY: -0.04 + Math.abs(w) * 0.03,
-                lHip: [w * 0.55, 0, 0.06], lKnee: [Math.max(0.15, -w * 0.55), 0, 0],
-                rHip: [-w * 0.55, 0, -0.06], rKnee: [Math.max(0.15, w * 0.55), 0, 0]
-            };
-        } else if (this.state === 'CROUCH') pose = POSES.crouch;
-        else if (this.state === 'GUARD') pose = POSES.guard;
-        else if (this.state === 'ATTACK' && this.attack) { pose = POSES[this.attack.pose] || POSES.jab; blend = 0.38; }
-        else if (this.state === 'HITSTUN' || this.state === 'AIRBORNE') { pose = POSES.hit; blend = 0.35; }
-        else if (this.state === 'KNOCKDOWN' || this.state === 'KO') { pose = POSES.knockdown; blend = 0.16; }
-        else if (this.state === 'WIN') { pose = POSES.win; blend = 0.14; }
-        else {
-            // Breathing idle
-            const b = Math.sin(t * 3.8 + this.side * 2);
-            pose = {
-                ...POSES.idle,
-                pelvisY: -0.04 + b * 0.025,
-                chest: [0.08 + b * 0.03, -0.12, 0]
-            };
-        }
-        this.rig.applyPose(pose, blend);
-        if (this.rig.joints.ponytail) {
-            this.rig.joints.ponytail.rotation.x = Math.sin(t * 7) * 0.18 + Math.abs(this.vx) * 2.2;
-        }
-    }
-}
-
-/* ============================================================================
-   8. ARENA BUILDER (Kuil Senja & Neon Coliseum + 3-Point Lighting)
-============================================================================ */
-const ArenaBuilder = {
-    group: null,
-    ambientParticles: null,
-
-    build(scene, arenaKey) {
-        if (this.group) scene.remove(this.group);
-        this.group = new THREE.Group();
-        scene.add(this.group);
-
-        const isDojo = arenaKey === 'dojo';
-        scene.background = new THREE.Color(isDojo ? 0x1e1318 : 0x050814);
-        scene.fog = new THREE.FogExp2(isDojo ? 0x2b161b : 0x050814, 0.032);
-
-        // 3-Point Dramatic Lighting
-        const hemi = new THREE.HemisphereLight(isDojo ? 0xffedd5 : 0xbae6fd, isDojo ? 0x3b1d14 : 0x0f172a, 0.65);
-        this.group.add(hemi);
-
-        const keyLight = new THREE.DirectionalLight(isDojo ? 0xffb366 : 0xe0f2fe, 1.35);
-        keyLight.position.set(5, 11, 8);
-        keyLight.castShadow = true;
-        keyLight.shadow.mapSize.set(1024, 1024);
-        keyLight.shadow.camera.left = -10; keyLight.shadow.camera.right = 10;
-        keyLight.shadow.camera.top = 10; keyLight.shadow.camera.bottom = -10;
-        this.group.add(keyLight);
-
-        const rimLeft = new THREE.DirectionalLight(isDojo ? 0x38bdf8 : 0x06b6d4, 0.95);
-        rimLeft.position.set(-8, 5, -6);
-        this.group.add(rimLeft);
-
-        const rimRight = new THREE.DirectionalLight(isDojo ? 0xf97316 : 0xf43f5e, 0.95);
-        rimRight.position.set(8, 5, -6);
-        this.group.add(rimRight);
-
-        // Floor
-        const floorTex = isDojo ? TextureFactory.getDojoFloor() : TextureFactory.getNeonFloor();
-        floorTex.repeat.set(6, 6);
-        const floor = new THREE.Mesh(
-            new THREE.CylinderGeometry(11.5, 12.2, 0.6, 36),
-            new THREE.MeshStandardMaterial({ map: floorTex, roughness: isDojo ? 0.72 : 0.25, metalness: isDojo ? 0.1 : 0.45 })
-        );
-        floor.position.y = -0.3;
-        floor.receiveShadow = true;
-        this.group.add(floor);
-
-        // Decorative Pillars & Backdrop
-        const pillarMat = new THREE.MeshStandardMaterial({ color: isDojo ? 0x7f1d1d : 0x1e293b, roughness: 0.5, metalness: isDojo ? 0.1 : 0.6 });
-        const trimMat = new THREE.MeshStandardMaterial({ color: isDojo ? 0xf59e0b : 0x06b6d4, emissive: isDojo ? 0xb45309 : 0x0891b2, emissiveIntensity: 0.6 });
-        for (let i = -3; i <= 3; i++) {
-            if (i === 0) continue;
-            const px = i * 3.1, pz = -6.5 - Math.abs(i) * 0.4;
-            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6.2, 12), pillarMat);
-            p.position.set(px, 3.1, pz); p.castShadow = true;
-            this.group.add(p);
-            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 8, 16), trimMat);
-            ring.rotation.x = Math.PI / 2; ring.position.set(px, 5.2, pz);
-            this.group.add(ring);
-        }
-
-        // Sunset Sun or Neon Ring Backdrop
-        if (isDojo) {
-            const sun = new THREE.Mesh(
-                new THREE.SphereGeometry(3.2, 24, 24),
-                new THREE.MeshBasicMaterial({ color: 0xfb923c })
-            );
-            sun.position.set(0, 4.8, -16);
-            this.group.add(sun);
-        } else {
-            const halo = new THREE.Mesh(
-                new THREE.TorusGeometry(4.5, 0.14, 12, 48),
-                new THREE.MeshBasicMaterial({ color: 0x06b6d4 })
-            );
-            halo.position.set(0, 4.4, -12);
-            this.group.add(halo);
-        }
-
-        // Ambient Floating Petals / Embers
-        const cnt = 70;
-        const pos = new Float32Array(cnt * 3);
-        for (let i = 0; i < cnt; i++) {
-            pos[i * 3] = (Math.random() - 0.5) * 18;
-            pos[i * 3 + 1] = Math.random() * 7;
-            pos[i * 3 + 2] = (Math.random() - 0.5) * 12;
-        }
-        const pGeo = new THREE.BufferGeometry();
-        pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        this.ambientParticles = new THREE.Points(
-            pGeo,
-            new THREE.PointsMaterial({ color: isDojo ? 0xfdba74 : 0x38bdf8, size: 0.12, transparent: true, opacity: 0.75 })
-        );
-        this.group.add(this.ambientParticles);
-    },
-
-    update(dt) {
-        if (this.ambientParticles) {
-            this.ambientParticles.rotation.y += dt * 0.08;
-        }
-    }
-};
-
-/* ============================================================================
-   9. MAIN GAME ENGINE & AI CONTROLLER
-============================================================================ */
-const GameEngine = {
-    renderer: null, scene: null, camera: null, clock: null,
-    mode: 'TITLE', // TITLE, SELECT, BATTLE, PAUSE
-    gameType: 'VS', // VS, PRACTICE
-    arenaKey: 'dojo',
-    difficulty: 'normal',
-    selectedIdx: 0,
-    previewRig: null,
-
-    p1: null, p2: null,
-    p1Wins: 0, p2Wins: 0, roundNum: 1, timer: 99,
-    roundState: 'INTRO', // INTRO, FIGHT, KO, END
-    hitstop: 0, shake: 0, slowMo: 0, rageCamTimer: 0,
-    aiDecisionTimer: 0, aiInput: { left: false, right: false, up: false, down: false, guard: false },
-    keys: { left: false, right: false, up: false, down: false, guard: false },
-
-    init() {
-        const canvas = document.getElementById('gameCanvas');
-        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.renderer.shadowMap.enabled = true;
-        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-        this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-        this.clock = new THREE.Clock();
-
-        ArenaBuilder.build(this.scene, 'dojo');
-        VFXSystem.init(this.scene);
-        this.spawnPreview(0);
-        this.bindUI();
-
-        window.addEventListener('resize', () => {
-            this.renderer.setSize(window.innerWidth, window.innerHeight);
-            this.camera.aspect = window.innerWidth / window.innerHeight;
-            this.camera.updateProjectionMatrix();
-        });
-
-        this.loop();
-    },
-
-    spawnPreview(idx) {
-        if (this.previewRig) this.scene.remove(this.previewRig.root);
-        this.selectedIdx = idx;
-        this.previewRig = new FighterRig(FIGHTERS[idx]);
-        this.previewRig.root.position.set(0, 0, 0);
-        this.scene.add(this.previewRig.root);
-        this.renderSelectInfo();
-    },
-
-    renderSelectInfo() {
-        const f = FIGHTERS[this.selectedIdx];
-        document.getElementById('fighterInfoPanel').innerHTML = `
-            <h2 class="font-display">${f.name} <span style="color:var(--gold-bright);font-size:0.9rem;">"${f.alias}"</span></h2>
-            <div class="style-tag">${f.style}</div>
-            <div class="stat-row"><label>Kekuatan</label><div class="stat-bar"><div style="width:${f.stats.power}%"></div></div></div>
-            <div class="stat-row"><label>Kecepatan</label><div class="stat-bar"><div style="width:${f.stats.speed}%"></div></div></div>
-            <div class="stat-row"><label>Jangkauan</label><div class="stat-bar"><div style="width:${f.stats.reach}%"></div></div></div>
-            <div class="skill-preview-list">
-                ${f.skills.map(s => `<div><b>[${s.key}] ${s.name}</b> — Energi ${s.cost}</div>`).join('')}
-                <div><b>[SPASI] RAGE ART:</b> ${f.rageName}</div>
-            </div>
-        `;
-        document.querySelectorAll('.roster-card').forEach((el, i) => el.classList.toggle('selected', i === this.selectedIdx));
-    },
-
-    startMatch() {
-        if (this.previewRig) { this.scene.remove(this.previewRig.root); this.previewRig = null; }
-        if (this.p1) this.scene.remove(this.p1.rig.root);
-        if (this.p2) this.scene.remove(this.p2.rig.root);
-
-        ArenaBuilder.build(this.scene, this.arenaKey);
-        VFXSystem.init(this.scene);
-
-        const p1Def = FIGHTERS[this.selectedIdx];
-        const p2Def = FIGHTERS[(this.selectedIdx + 1 + Math.floor(Math.random() * 3)) % FIGHTERS.length];
-
-        this.p1 = new FighterEntity(p1Def, 0);
-        this.p2 = new FighterEntity(p2Def, 1);
-        this.scene.add(this.p1.rig.root, this.p2.rig.root);
-
-        this.p1Wins = 0; this.p2Wins = 0; this.roundNum = 1;
-        this.mode = 'BATTLE';
-        document.getElementById('titleScreen').classList.remove('active');
-        document.getElementById('selectScreen').classList.remove('active');
-        document.getElementById('pauseModal').classList.remove('active');
-        document.getElementById('battleHUD').classList.add('active');
-
-        document.getElementById('p1Name').textContent = `${p1Def.name} "${p1Def.alias}"`;
-        document.getElementById('p2Name').textContent = `${p2Def.name} "${p2Def.alias}"`;
-        this.buildSkillBar();
-        this.startRound();
-    },
-
-    buildSkillBar() {
-        const bar = document.getElementById('skillBar');
-        bar.innerHTML = '';
-        this.p1.def.skills.forEach((sk, i) => {
-            const el = document.createElement('div');
-            el.className = 'skill-slot';
-            el.id = `skSlot_${i}`;
-            el.innerHTML = `<span class="s-key">${sk.key}</span><span class="s-cost">${sk.cost}</span><div class="s-name">${sk.name}</div><div class="s-cd" id="skCd_${i}">0</div>`;
-            el.onclick = () => { if (this.mode === 'BATTLE' && this.roundState === 'FIGHT') this.p1.startSkill(i); };
-            bar.appendChild(el);
-        });
-        const ult = document.createElement('div');
-        ult.className = 'skill-slot ultimate';
-        ult.id = 'skSlot_ult';
-        ult.innerHTML = `<span class="s-key">SPASI</span><div class="s-name">🔥 RAGE ART</div>`;
-        ult.onclick = () => this.tryRage(this.p1);
-        bar.appendChild(ult);
-    },
-
-    startRound() {
-        this.p1.reset(-2.4);
-        this.p2.reset(2.4);
-        this.timer = 99;
-        this.roundState = 'INTRO';
-        this.slowMo = 0; this.rageCamTimer = 0;
-        document.getElementById('roundLabel').textContent = this.gameType === 'PRACTICE' ? 'LATIHAN' : `RONDE ${this.roundNum}`;
-        this.updateRoundDots();
-        this.announce(this.gameType === 'PRACTICE' ? 'MODE LATIHAN' : `RONDE ${this.roundNum}`, 1000, () => {
-            this.announce('BERTARUNG!', 750, () => { this.roundState = 'FIGHT'; });
-        });
-    },
-
-    announce(text, ms = 1000, cb = null) {
-        const el = document.getElementById('bannerAnnounce');
-        el.textContent = text;
-        el.classList.add('show');
-        setTimeout(() => {
-            el.classList.remove('show');
-            if (cb) cb();
-        }, ms);
-    },
-
-    triggerImpact(hitstopDur, shakeAmt) {
-        this.hitstop = Math.max(this.hitstop, hitstopDur);
-        this.shake = Math.max(this.shake, shakeAmt);
-    },
-
-    tryRage(fighter) {
-        if (this.mode !== 'BATTLE' || this.roundState !== 'FIGHT') return;
-        if (fighter.startRageArt()) {
-            this.rageCamTimer = 0.85;
-            this.slowMo = 0.45;
-            const flash = document.getElementById('rageFlash');
-            flash.classList.add('active');
-            setTimeout(() => flash.classList.remove('active'), 300);
-            this.announce('RAGE ART!', 700);
-        }
-    },
-
-    onKO(winnerSide) {
-        if (this.roundState !== 'FIGHT') return;
-        this.roundState = 'KO';
-        this.slowMo = 1.4;
-        AudioEngine.play('ko');
-        if (winnerSide === 0) { this.p1Wins++; this.p1.state = 'WIN'; }
-        else { this.p2Wins++; this.p2.state = 'WIN'; }
-        this.updateRoundDots();
-
-        this.announce('K.O.!', 1600, () => {
-            if (this.gameType === 'PRACTICE') {
-                this.startRound();
+            playSfx('heal');
+          } else if (it.type === 'bad') {
+            if (player.invulnerable <= 0) {
+              lives--;
+              player.invulnerable = 1.4;
+              screenFlash = 0.6;
+              playSfx('hit');
+              addFloatText(it.label + ' -1 ❤️', it.x + 18, it.y, '#dc2626');
+              if (lives <= 0) {
+                updateHud();
+                endGame();
                 return;
+              }
             }
-            if (this.p1Wins >= 2 || this.p2Wins >= 2) {
-                this.roundState = 'END';
-                const winText = this.p1Wins >= 2 ? 'KAMU MENANG!' : 'KAMU KALAH!';
-                document.getElementById('pauseTitle').textContent = winText;
-                document.getElementById('pauseSub').textContent = `Skor Akhir: ${this.p1Wins} - ${this.p2Wins}`;
-                document.getElementById('btnResume').style.display = 'none';
-                document.getElementById('pauseModal').classList.add('active');
-            } else {
-                this.roundNum++;
-                this.startRound();
-            }
-        });
-    },
-
-    updateRoundDots() {
-        const setDots = (id, count) => {
-            const dots = document.querySelectorAll(`#${id} .r-dot`);
-            dots.forEach((d, i) => d.classList.toggle('won', i < count));
-        };
-        setDots('p1Rounds', this.p1Wins);
-        setDots('p2Rounds', this.p2Wins);
-    },
-
-    updateAI(dt) {
-        if (this.gameType === 'PRACTICE') {
-            this.aiInput = { left: false, right: false, up: false, down: false, guard: false };
-            return;
-        }
-        this.aiDecisionTimer -= dt;
-        if (this.aiDecisionTimer > 0) return;
-
-        const diffCfg = {
-            easy: { rate: 0.42, aggro: 0.35, block: 0.2 },
-            normal: { rate: 0.26, aggro: 0.62, block: 0.45 },
-            hard: { rate: 0.16, aggro: 0.84, block: 0.68 }
-        }[this.difficulty];
-        this.aiDecisionTimer = diffCfg.rate;
-
-        const dist = Math.abs(this.p2.x - this.p1.x);
-        this.aiInput = { left: false, right: false, up: false, down: false, guard: false };
-
-        if (this.p1.state === 'ATTACK' && dist < 2.6 && Math.random() < diffCfg.block) {
-            this.aiInput.guard = true;
-            return;
+          }
+          updateHud();
+          items.splice(i, 1);
+          continue;
         }
 
-        if (dist > 2.15) {
-            if (this.p1.x < this.p2.x) this.aiInput.left = true;
-            else this.aiInput.right = true;
-        } else if (Math.random() < diffCfg.aggro) {
-            const r = Math.random();
-            if (this.p2.canRage() && r < 0.22) this.tryRage(this.p2);
-            else if (r < 0.45) this.p2.startSkill(Math.floor(Math.random() * 3));
-            else if (r < 0.72) this.p2.startBasicAttack('punch');
-            else if (r < 0.9) this.p2.startBasicAttack('kick');
-            else this.p2.startBasicAttack('heavy');
+        if (it.y > canvas.height + 40) {
+          items.splice(i, 1);
         }
-    },
+      }
 
-    updateHUD() {
-        const setBar = (prefix, f) => {
-            const pct = Math.max(0, (f.hp / f.maxHp) * 100);
-            const fill = document.getElementById(`${prefix}HpFill`);
-            fill.style.width = `${pct}%`;
-            fill.classList.toggle('rage-low', pct <= 30);
-            document.getElementById(`${prefix}HpTrail`).style.width = `${pct}%`;
-            document.getElementById(`${prefix}EnergyFill`).style.width = `${Math.min(100, f.energy)}%`;
-            document.getElementById(`${prefix}RageBadge`).classList.toggle('active', f.canRage());
-        };
-        setBar('p1', this.p1);
-        setBar('p2', this.p2);
-        document.getElementById('timerVal').textContent = this.gameType === 'PRACTICE' ? '∞' : Math.ceil(this.timer);
-
-        // Combo Counter
-        const cBox = document.getElementById('comboBox');
-        if (this.p1.hitCount >= 2) {
-            cBox.classList.add('show');
-            document.getElementById('comboNum').textContent = `${this.p1.hitCount} HITS!`;
-            document.getElementById('comboLabel').textContent = this.p1.hitCount >= 4 ? 'LUAR BIASA!' : 'KOMBO BAGUS!';
-        } else {
-            cBox.classList.remove('show');
-        }
-
-        // Skill Cooldowns
-        this.p1.def.skills.forEach((sk, i) => {
-            const slot = document.getElementById(`skSlot_${i}`);
-            const cdEl = document.getElementById(`skCd_${i}`);
-            if (!slot) return;
-            const cd = this.p1.cooldowns[i];
-            slot.classList.toggle('on-cd', cd > 0);
-            slot.classList.toggle('ready', cd <= 0 && this.p1.energy >= sk.cost);
-            if (cd > 0) cdEl.textContent = cd.toFixed(1);
-        });
-        const ult = document.getElementById('skSlot_ult');
-        if (ult) ult.classList.toggle('ready', this.p1.canRage());
-    },
-
-    loop() {
-        requestAnimationFrame(() => this.loop());
-        const rawDt = Math.min(0.05, this.clock.getDelta());
-        const t = this.clock.elapsedTime;
-
-        ArenaBuilder.update(rawDt);
-
-        if (this.mode === 'TITLE' || this.mode === 'SELECT') {
-            if (this.previewRig) {
-                this.previewRig.root.rotation.y = t * 0.75;
-                this.previewRig.applyPose(POSES.idle, 0.2);
-            }
-            const camX = this.mode === 'SELECT' ? -0.9 : 0;
-            this.camera.position.lerp(new THREE.Vector3(camX, 1.55, 3.65), 0.1);
-            this.camera.lookAt(camX * 0.35, 1.15, 0);
-            this.renderer.render(this.scene, this.camera);
-            return;
-        }
-
-        if (this.mode === 'BATTLE') {
-            if (this.hitstop > 0) {
-                this.hitstop -= rawDt;
-                this.renderer.render(this.scene, this.camera);
-                return;
-            }
-            const dt = this.slowMo > 0 ? rawDt * 0.32 : rawDt;
-            if (this.slowMo > 0) this.slowMo = Math.max(0, this.slowMo - rawDt);
-
-            if (this.roundState === 'FIGHT') {
-                if (this.gameType === 'VS') {
-                    this.timer = Math.max(0, this.timer - dt);
-                    if (this.timer <= 0) this.onKO(this.p1.hp >= this.p2.hp ? 0 : 1);
-                } else {
-                    // Practice mode auto regen
-                    this.p1.energy = Math.min(100, this.p1.energy + dt * 18);
-                    this.p2.hp = Math.min(100, this.p2.hp + dt * 14);
-                }
-                this.updateAI(dt);
-                this.p1.update(dt, t, this.p2, this.keys);
-                this.p2.update(dt, t, this.p1, this.aiInput);
-            } else {
-                this.p1.update(dt, t, this.p2, null);
-                this.p2.update(dt, t, this.p1, null);
-            }
-
-            VFXSystem.update(dt);
-            this.updateHUD();
-
-            // Dynamic Tekken Camera
-            const midX = (this.p1.x + this.p2.x) * 0.5;
-            const dist = Math.abs(this.p1.x - this.p2.x);
-            let camX = midX, camY = 1.95, camZ = Math.max(5.2, Math.min(8.4, 3.8 + dist * 0.78));
-
-            if (this.rageCamTimer > 0) {
-                this.rageCamTimer -= rawDt;
-                const ang = this.rageCamTimer * 3.8;
-                camX = midX + Math.sin(ang) * 3.2;
-                camZ = Math.cos(ang) * 3.6 + 1.5;
-                camY = 1.55;
-            }
-            if (this.shake > 0) {
-                camX += (Math.random() - 0.5) * this.shake;
-                camY += (Math.random() - 0.5) * this.shake;
-                this.shake = Math.max(0, this.shake - rawDt * 1.4);
-            }
-
-            this.camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.14);
-            this.camera.lookAt(midX, 1.15, 0);
-        }
-
-        this.renderer.render(this.scene, this.camera);
-    },
-
-    bindUI() {
-        // Populate roster cards
-        const grid = document.getElementById('rosterGrid');
-        FIGHTERS.forEach((f, i) => {
-            const card = document.createElement('button');
-            card.className = 'roster-card' + (i === 0 ? ' selected' : '');
-            card.innerHTML = `<div class="r-name">${f.name}</div><div class="r-sub">${f.style}</div>`;
-            card.onclick = () => { AudioEngine.play('ui'); this.spawnPreview(i); };
-            grid.appendChild(card);
-        });
-
-        // Arena & Difficulty selectors
-        document.querySelectorAll('[data-arena]').forEach(b => {
-            b.onclick = () => {
-                AudioEngine.play('ui');
-                this.arenaKey = b.dataset.arena;
-                document.querySelectorAll('[data-arena]').forEach(x => x.classList.toggle('active', x === b));
-                ArenaBuilder.build(this.scene, this.arenaKey);
-            };
-        });
-        document.querySelectorAll('[data-diff]').forEach(b => {
-            b.onclick = () => {
-                AudioEngine.play('ui');
-                this.difficulty = b.dataset.diff;
-                document.querySelectorAll('[data-diff]').forEach(x => x.classList.toggle('active', x === b));
-            };
-        });
-
-        // Navigation buttons
-        const openSelect = (type) => {
-            AudioEngine.play('ui');
-            this.gameType = type;
-            this.mode = 'SELECT';
-            document.getElementById('selectHeader').textContent = type === 'PRACTICE' ? 'PILIH PETARUNG (LATIHAN)' : 'PILIH PETARUNG (VS AI)';
-            document.getElementById('titleScreen').classList.remove('active');
-            document.getElementById('selectScreen').classList.add('active');
-            this.spawnPreview(this.selectedIdx);
-        };
-        document.getElementById('btnModeVS').onclick = () => openSelect('VS');
-        document.getElementById('btnModePractice').onclick = () => openSelect('PRACTICE');
-        document.getElementById('btnBackTitle').onclick = () => {
-            AudioEngine.play('ui');
-            this.mode = 'TITLE';
-            document.getElementById('selectScreen').classList.remove('active');
-            document.getElementById('titleScreen').classList.add('active');
-        };
-        document.getElementById('btnStartMatch').onclick = () => { AudioEngine.play('ui'); this.startMatch(); };
-
-        // Modals & Utilities
-        const openMoves = () => { AudioEngine.play('ui'); document.getElementById('movesModal').classList.add('active'); };
-        document.getElementById('btnShowMovesTitle').onclick = openMoves;
-        document.getElementById('btnMovesBattle').onclick = openMoves;
-        document.getElementById('btnCloseMoves').onclick = () => document.getElementById('movesModal').classList.remove('active');
-
-        document.getElementById('btnMute').onclick = () => {
-            AudioEngine.muted = !AudioEngine.muted;
-            document.getElementById('btnMute').textContent = AudioEngine.muted ? '🔇 Bisu' : '🔊 Suara';
-        };
-        document.getElementById('btnToggleTouch').onclick = () => {
-            document.getElementById('touchPad').classList.toggle('show');
-        };
-        document.getElementById('btnPause').onclick = () => {
-            if (this.mode !== 'BATTLE') return;
-            this.mode = 'PAUSE';
-            document.getElementById('pauseTitle').textContent = 'PERTANDINGAN DIJEDA';
-            document.getElementById('pauseSub').textContent = 'Pilih tindakan selanjutnya.';
-            document.getElementById('btnResume').style.display = 'block';
-            document.getElementById('pauseModal').classList.add('active');
-        };
-        document.getElementById('btnResume').onclick = () => {
-            document.getElementById('pauseModal').classList.remove('active');
-            this.mode = 'BATTLE';
-        };
-        document.getElementById('btnRematch').onclick = () => this.startMatch();
-        document.getElementById('btnToSelect').onclick = () => {
-            document.getElementById('pauseModal').classList.remove('active');
-            document.getElementById('battleHUD').classList.remove('active');
-            if (this.p1) this.scene.remove(this.p1.rig.root);
-            if (this.p2) this.scene.remove(this.p2.rig.root);
-            openSelect(this.gameType);
-        };
-        document.getElementById('btnToTitle').onclick = () => {
-            document.getElementById('pauseModal').classList.remove('active');
-            document.getElementById('battleHUD').classList.remove('active');
-            if (this.p1) this.scene.remove(this.p1.rig.root);
-            if (this.p2) this.scene.remove(this.p2.rig.root);
-            this.mode = 'TITLE';
-            this.spawnPreview(this.selectedIdx);
-            document.getElementById('titleScreen').classList.add('active');
-        };
-
-        // Keyboard controls
-        window.addEventListener('keydown', (e) => {
-            const k = e.key.toLowerCase();
-            if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
-            if (k === 'a' || k === 'arrowleft') this.keys.left = true;
-            if (k === 'd' || k === 'arrowright') this.keys.right = true;
-            if (k === 'w' || k === 'arrowup') this.keys.up = true;
-            if (k === 's' || k === 'arrowdown') this.keys.down = true;
-            if (k === 'shift' || k === 'b') this.keys.guard = true;
-
-            if (this.mode === 'BATTLE' && this.roundState === 'FIGHT') {
-                if (k === 'j') this.p1.startBasicAttack('punch');
-                else if (k === 'k') this.p1.startBasicAttack('kick');
-                else if (k === 'l') this.p1.startBasicAttack('heavy');
-                else if (k === 'u') this.p1.startSkill(0);
-                else if (k === 'i') this.p1.startSkill(1);
-                else if (k === 'o') this.p1.startSkill(2);
-                else if (k === ' ' || k === 'p') this.tryRage(this.p1);
-            }
-            if (k === 'escape' && this.mode === 'BATTLE') document.getElementById('btnPause').click();
-        });
-        window.addEventListener('keyup', (e) => {
-            const k = e.key.toLowerCase();
-            if (k === 'a' || k === 'arrowleft') this.keys.left = false;
-            if (k === 'd' || k === 'arrowright') this.keys.right = false;
-            if (k === 'w' || k === 'arrowup') this.keys.up = false;
-            if (k === 's' || k === 'arrowdown') this.keys.down = false;
-            if (k === 'shift' || k === 'b') this.keys.guard = false;
-        });
-
-        // Touch controls
-        document.querySelectorAll('.t-btn').forEach(btn => {
-            const act = btn.dataset.act;
-            const press = (e) => {
-                e.preventDefault();
-                if (['left', 'right', 'up', 'down', 'guard'].includes(act)) this.keys[act] = true;
-                else if (this.mode === 'BATTLE' && this.roundState === 'FIGHT') this.p1.startBasicAttack(act);
-            };
-            const release = (e) => {
-                e.preventDefault();
-                if (['left', 'right', 'up', 'down', 'guard'].includes(act)) this.keys[act] = false;
-            };
-            btn.addEventListener('pointerdown', press);
-            btn.addEventListener('pointerup', release);
-            btn.addEventListener('pointerleave', release);
-            btn.addEventListener('pointercancel', release);
-        });
+      // Update teks melayang
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 1.4;
+        if (ft.alpha <= 0) floatTexts.splice(i, 1);
+      }
     }
-};
 
-window.onload = function () {
-    GameEngine.init();
-};
-</script>
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawCampusBackground();
+
+      // Gambar item jatuh
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const it of items) {
+        // Lingkaran penanda bahaya untuk rintangan
+        if (it.type === 'bad') {
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+          ctx.beginPath();
+          ctx.arc(it.x + it.size / 2, it.y + it.size / 2, 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.font = '30px sans-serif';
+        ctx.fillText(it.emoji, it.x + it.size / 2, it.y + it.size / 2);
+      }
+
+      drawPlayer();
+
+      // Gambar teks melayang
+      ctx.font = 'bold 16px sans-serif';
+      for (const ft of floatTexts) {
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+
+      // Efek layar merah saat terkena rintangan
+      if (screenFlash > 0) {
+        ctx.fillStyle = `rgba(220, 38, 38, ${screenFlash * 0.45})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function gameLoop(timestamp) {
+      if (!gameRunning) return;
+      const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+      lastTime = timestamp;
+
+      update(dt);
+      if (gameRunning) {
+        draw();
+        requestAnimationFrame(gameLoop);
+      }
+    }
+
+    // Render awal di balik layar menu
+    drawCampusBackground();
+    drawPlayer();
+  </script>
 </body>
 </html>
