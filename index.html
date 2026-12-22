@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Survival Mahasiswa - Campus Rush</title>
+  <title>KAMPUS BERHANTU: Malam Revisi - First Person Horror</title>
   <style>
     * {
       box-sizing: border-box;
@@ -14,711 +14,237 @@
     }
 
     body {
+      background: #050508;
+      color: #e2e8f0;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      color: #f8fafc;
-      min-height: 100vh;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+    }
+
+    /* Layar Utama Game */
+    #gameContainer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
       overflow: hidden;
     }
 
-    .game-wrapper {
-      position: relative;
-      width: 100%;
-      max-width: 460px;
-      background: #1e293b;
-      border-radius: 18px;
-      padding: 12px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      border: 2px solid #334155;
-    }
-
-    .hud {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      padding: 8px 12px;
-      background: #0f172a;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .lives {
-      font-size: 18px;
-      letter-spacing: 2px;
-    }
-
-    .score-box {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .btn-audio {
-      background: #334155;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .btn-audio:hover {
-      background: #475569;
-    }
-
-    .canvas-container {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #e2e8f0;
-    }
-
-    canvas {
-      display: block;
+    #viewCanvas {
       width: 100%;
       height: 100%;
-      touch-action: none;
+      display: block;
+      image-rendering: pixelated;
+      cursor: crosshair;
     }
 
-    .overlay {
+    /* Efek Vinyet Horor & Bahaya */
+    #dangerVignette {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.88);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      z-index: 10;
-      backdrop-filter: blur(4px);
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 48%, rgba(185, 28, 28, 0) 100%);
+      transition: opacity 0.15s;
+      z-index: 4;
     }
 
-    .overlay.hidden {
+    /* Crosshair & Prompt Interaksi */
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      margin: -4px 0 0 -4px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    #interactPrompt {
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #f59e0b;
+      color: #fef3c7;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 7;
+      display: none;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    /* HUD */
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
       display: none;
     }
 
-    .overlay h1 {
-      font-size: 28px;
-      margin-bottom: 8px;
-      color: #38bdf8;
+    .hud-top-left {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(9, 13, 24, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 225px;
+      backdrop-filter: blur(4px);
     }
 
-    .overlay p {
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      gap: 10px;
+    }
+
+    .hud-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-track {
+      width: 110px;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.1s;
+    }
+
+    #batteryFill { background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); }
+    #staminaFill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+
+    .hud-top-right {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    #minimapWrap {
+      background: rgba(9, 13, 24, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      padding: 6px;
+    }
+
+    #minimap {
+      display: block;
+      width: 144px;
+      height: 144px;
+      border-radius: 4px;
+    }
+
+    .hud-controls {
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { background: #334155; }
+
+    #toastMsg {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(127, 29, 29, 0.92);
+      border: 1px solid #f87171;
+      color: #fee2e2;
+      padding: 10px 18px;
+      border-radius: 8px;
       font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 12;
+      text-align: center;
+      max-width: 90%;
+      pointer-events: none;
+    }
+
+    #statusBadge {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(9, 13, 24, 0.82);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
       color: #cbd5e1;
-      margin-bottom: 16px;
       line-height: 1.5;
     }
 
-    .legend {
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      text-align: left;
-      font-size: 13px;
-      width: 100%;
-      max-width: 320px;
-    }
-
-    .legend div {
-      margin: 5px 0;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: white;
-      border: none;
-      padding: 12px 28px;
-      font-size: 16px;
-      font-weight: bold;
-      border-radius: 10px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
-      transition: transform 0.15s, filter 0.15s;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary:active {
-      transform: translateY(1px);
-    }
-
-    .stats-final {
-      margin-bottom: 18px;
-      font-size: 16px;
-      line-height: 1.7;
-    }
-
-    .badge {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: #f59e0b;
-      color: #0f172a;
+    #dosenWarning {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fca5a5;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px #dc2626;
+      display: none;
     }
 
-    .controls-hint {
-      margin-top: 10px;
-      font-size: 12px;
-      color: #94a3b8;
-      text-align: center;
-    }
-  </style>
-</head>
-<body>
-
-  <!--
-    OPSIONAL: Jika ingin memakai lagu MP3 sendiri di GitHub,
-    unggah file "lagu.mp3" di folder yang sama dengan index.html,
-    lalu ubah USE_CUSTOM_MP3 di JavaScript menjadi true.
-  -->
-  <audio id="customBgm" src="lagu.mp3" loop></audio>
-
-  <div class="game-wrapper">
-    <div class="hud">
-      <div class="lives" id="livesDisplay">❤️❤️❤️</div>
-      <div class="score-box">
-        <span>Skor: <strong id="scoreDisplay">0</strong></span>
-        <button class="btn-audio" id="audioToggle">🔊 Lagu: ON</button>
-      </div>
-    </div>
-
-    <div class="canvas-container">
-      <canvas id="gameCanvas" width="450" height="600"></canvas>
-
-      <!-- Layar Awal -->
-      <div class="overlay" id="startScreen">
-        <h1>🎓 Survival Mahasiswa</h1>
-        <p>Bertahanlah di kerasnya kehidupan kampus! Kumpulkan item kuliah dan hindari rintangan agar nyawamu tidak habis.</p>
-        <div class="legend">
-          <div>☕ <strong>Kopi</strong> : +10 Skor</div>
-          <div>📚 <strong>Buku / Nilai A</strong> : +20 Skor</div>
-          <div>🎓 <strong>Toga Bonus</strong> : +50 Skor</div>
-          <div>💚 <strong>Libur Dadakan</strong> : +1 Nyawa (maks 3)</div>
-          <div>📝 <strong>Revisi Skripsi</strong> / ⏰ <strong>Telat</strong> : -1 Nyawa</div>
-        </div>
-        <button class="btn-primary" id="startBtn">Mulai Kuliah</button>
-      </div>
-
-      <!-- Layar Game Over -->
-      <div class="overlay hidden" id="gameOverScreen">
-        <h1>Semester Berakhir!</h1>
-        <div class="stats-final">
-          <div>Skor Akhir: <strong id="finalScore">0</strong></div>
-          <div>Skor Tertinggi: <strong id="bestScore">0</strong></div>
-          <div class="badge" id="predikatBadge">Predikat: Mahasiswa Baru</div>
-        </div>
-        <button class="btn-primary" id="restartBtn">Ulang Semester</button>
-      </div>
-    </div>
-
-    <div class="controls-hint">
-      Gunakan tombol ⬅️ ➡️ / A D atau geser layar untuk bergerak
-    </div>
-  </div>
-
-  <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    const livesDisplay = document.getElementById('livesDisplay');
-    const scoreDisplay = document.getElementById('scoreDisplay');
-    const audioToggle = document.getElementById('audioToggle');
-    const startScreen = document.getElementById('startScreen');
-    const gameOverScreen = document.getElementById('gameOverScreen');
-    const startBtn = document.getElementById('startBtn');
-    const restartBtn = document.getElementById('restartBtn');
-    const finalScoreEl = document.getElementById('finalScore');
-    const bestScoreEl = document.getElementById('bestScore');
-    const predikatBadge = document.getElementById('predikatBadge');
-    const customBgm = document.getElementById('customBgm');
-
-    // Ubah ke true jika kamu menambahkan file "lagu.mp3" di repositori GitHub
-    const USE_CUSTOM_MP3 = false;
-
-    // --- AUDIO & MUSIK LATAR (WEB AUDIO API) ---
-    let audioCtx = null;
-    let musicEnabled = true;
-    let musicInterval = null;
-    let noteStep = 0;
-
-    // Melodi ceria bertema game retro kampus (frekuensi Hz)
-    const melodyNotes = [
-      523.25, 659.25, 783.99, 659.25,
-      880.00, 783.99, 659.25, 587.33,
-      523.25, 587.33, 659.25, 783.99,
-      659.25, 587.33, 523.25, 0
-    ];
-
-    const bassNotes = [
-      261.63, 261.63, 196.00, 196.00,
-      220.00, 220.00, 196.00, 196.00,
-      174.61, 174.61, 196.00, 196.00,
-      261.63, 196.00, 261.63, 0
-    ];
-
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+    /* Overlay Menu, Game Over, Win */
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(30, 10, 15, 0.94), rgba(3, 5, 10, 0.98));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 16px;
+      overflow-y: auto;
     }
 
-    function playTone(freq, duration, type = 'square', volume = 0.05) {
-      if (!musicEnabled || !audioCtx || freq <= 0) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
+    .screen-overlay.hidden { display: none; }
 
-    function playSfx(kind) {
-      if (!musicEnabled || !audioCtx) return;
-      if (kind === 'good') {
-        playTone(660, 0.08, 'triangle', 0.12);
-        setTimeout(() => playTone(880, 0.12, 'triangle', 0.12), 60);
-      } else if (kind === 'heal') {
-        playTone(523, 0.08, 'sine', 0.14);
-        setTimeout(() => playTone(659, 0.08, 'sine', 0.14), 70);
-        setTimeout(() => playTone(1046, 0.16, 'sine', 0.14), 140);
-      } else if (kind === 'hit') {
-        playTone(180, 0.18, 'sawtooth', 0.14);
-        setTimeout(() => playTone(120, 0.22, 'sawtooth', 0.14), 100);
-      } else if (kind === 'gameover') {
-        playTone(392, 0.15, 'sawtooth', 0.12);
-        setTimeout(() => playTone(311, 0.15, 'sawtooth', 0.12), 160);
-        setTimeout(() => playTone(261, 0.35, 'sawtooth', 0.12), 320);
-      }
-    }
-
-    function startMusic() {
-      stopMusic();
-      if (!musicEnabled) return;
-
-      if (USE_CUSTOM_MP3) {
-        customBgm.volume = 0.5;
-        customBgm.play().catch(() => {});
-        return;
-      }
-
-      initAudio();
-      noteStep = 0;
-      musicInterval = setInterval(() => {
-        if (!gameRunning || !musicEnabled) return;
-        const mFreq = melodyNotes[noteStep % melodyNotes.length];
-        const bFreq = bassNotes[noteStep % bassNotes.length];
-        playTone(mFreq, 0.15, 'square', 0.035);
-        playTone(bFreq, 0.18, 'triangle', 0.045);
-        noteStep++;
-      }, 210);
-    }
-
-    function stopMusic() {
-      if (musicInterval) {
-        clearInterval(musicInterval);
-        musicInterval = null;
-      }
-      if (USE_CUSTOM_MP3) {
-        customBgm.pause();
-        customBgm.currentTime = 0;
-      }
-    }
-
-    audioToggle.addEventListener('click', () => {
-      musicEnabled = !musicEnabled;
-      audioToggle.textContent = musicEnabled ? '🔊 Lagu: ON' : '🔇 Lagu: OFF';
-      if (musicEnabled && gameRunning) {
-        startMusic();
-      } else {
-        stopMusic();
-      }
-    });
-
-    // --- STATE GAME ---
-    let gameRunning = false;
-    let score = 0;
-    let lives = 3;
-    const MAX_LIVES = 3;
-    let bestScore = Number(localStorage.getItem('campus_best_score') || 0);
-    let lastTime = 0;
-    let spawnTimer = 0;
-    let elapsedTime = 0;
-    let screenFlash = 0;
-
-    const player = {
-      x: canvas.width / 2 - 26,
-      y: canvas.height - 86,
-      width: 52,
-      height: 52,
-      speed: 340,
-      invulnerable: 0
-    };
-
-    const keys = { left: false, right: false };
-    let items = [];
-    let floatTexts = [];
-
-    const itemCatalog = [
-      { type: 'good', emoji: '☕', label: '+10', points: 10, weight: 32, speedMult: 1.0 },
-      { type: 'good', emoji: '📚', label: '+20', points: 20, weight: 22, speedMult: 1.1 },
-      { type: 'good', emoji: '🎓', label: '+50', points: 50, weight: 6, speedMult: 1.35 },
-      { type: 'heal', emoji: '💚', label: '+1 ❤️', points: 0, weight: 5, speedMult: 1.15 },
-      { type: 'bad', emoji: '📝', label: 'Revisi!', points: 0, weight: 20, speedMult: 1.15 },
-      { type: 'bad', emoji: '⏰', label: 'Telat!', points: 0, weight: 15, speedMult: 1.3 }
-    ];
-
-    function pickItemTemplate() {
-      const totalWeight = itemCatalog.reduce((acc, item) => acc + item.weight, 0);
-      let r = Math.random() * totalWeight;
-      for (const item of itemCatalog) {
-        if (r < item.weight) return item;
-        r -= item.weight;
-      }
-      return itemCatalog[0];
-    }
-
-    function updateHud() {
-      livesDisplay.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, MAX_LIVES - lives));
-      scoreDisplay.textContent = score;
-    }
-
-    function addFloatText(text, x, y, color) {
-      floatTexts.push({ text, x, y, color, alpha: 1, vy: -55 });
-    }
-
-    function spawnItem() {
-      const tpl = pickItemTemplate();
-      const size = 38;
-      const baseSpeed = 165 + Math.min(elapsedTime * 4.5, 220);
-      items.push({
-        ...tpl,
-        x: 24 + Math.random() * (canvas.width - 48 - size),
-        y: -size,
-        size,
-        speed: baseSpeed * tpl.speedMult
-      });
-    }
-
-    function getPredikat(finalScore) {
-      if (finalScore >= 500) return 'Predikat: Cumlaude (IPK 4.00) 🏆';
-      if (finalScore >= 300) return 'Predikat: Sangat Memuaskan 🎓';
-      if (finalScore >= 150) return 'Predikat: Lulus Tepat Waktu 📘';
-      return 'Predikat: Pejuang SKS ☕';
-    }
-
-    function startGame() {
-      initAudio();
-      score = 0;
-      lives = MAX_LIVES;
-      elapsedTime = 0;
-      spawnTimer = 0;
-      items = [];
-      floatTexts = [];
-      player.x = canvas.width / 2 - player.width / 2;
-      player.invulnerable = 0;
-      screenFlash = 0;
-      gameRunning = true;
-
-      updateHud();
-      startScreen.classList.add('hidden');
-      gameOverScreen.classList.add('hidden');
-      startMusic();
-
-      lastTime = performance.now();
-      requestAnimationFrame(gameLoop);
-    }
-
-    function endGame() {
-      gameRunning = false;
-      stopMusic();
-      playSfx('gameover');
-
-      if (score > bestScore) {
-        bestScore = score;
-        localStorage.setItem('campus_best_score', String(bestScore));
-      }
-
-      finalScoreEl.textContent = score;
-      bestScoreEl.textContent = bestScore;
-      predikatBadge.textContent = getPredikat(score);
-      gameOverScreen.classList.remove('hidden');
-    }
-
-    // --- KONTROL KEYBOARD & SENTUH ---
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = true;
-      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = true;
-    });
-
-    window.addEventListener('keyup', (e) => {
-      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = false;
-      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = false;
-    });
-
-    function movePlayerToClientX(clientX) {
-      if (!gameRunning) return;
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const targetX = (clientX - rect.left) * scaleX - player.width / 2;
-      player.x = Math.max(12, Math.min(canvas.width - player.width - 12, targetX));
-    }
-
-    canvas.addEventListener('pointerdown', (e) => movePlayerToClientX(e.clientX));
-    canvas.addEventListener('pointermove', (e) => {
-      if (e.buttons > 0 || e.pointerType === 'touch') {
-        movePlayerToClientX(e.clientX);
-      }
-    });
-
-    startBtn.addEventListener('click', startGame);
-    restartBtn.addEventListener('click', startGame);
-
-    // --- RENDER LATAR KAMPUS ---
-    function drawCampusBackground() {
-      // Langit & Gedung Kampus di atas
-      ctx.fillStyle = '#bae6fd';
-      ctx.fillRect(0, 0, canvas.width, 110);
-
-      // Siluet Gedung Universitas
-      ctx.fillStyle = '#64748b';
-      ctx.fillRect(30, 45, 90, 65);
-      ctx.fillRect(150, 25, 150, 85);
-      ctx.fillRect(330, 50, 90, 60);
-
-      // Atap segitiga gedung utama
-      ctx.fillStyle = '#334155';
-      ctx.beginPath();
-      ctx.moveTo(140, 25);
-      ctx.lineTo(225, 4);
-      ctx.lineTo(310, 25);
-      ctx.closePath();
-      ctx.fill();
-
-      // Tulisan KAMPUS di gedung
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('UNIVERSITAS', 225, 48);
-
-      // Jendela gedung
-      ctx.fillStyle = '#fef08a';
-      for (let x = 166; x <= 276; x += 28) {
-        ctx.fillRect(x, 60, 14, 18);
-        ctx.fillRect(x, 85, 14, 16);
-      }
-
-      // Halaman paving blok kampus
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(0, 110, canvas.width, canvas.height - 110);
-
-      // Jalur pejalan kaki di tengah
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(45, 110, canvas.width - 90, canvas.height - 110);
-
-      // Rumput taman kanan & kiri
-      ctx.fillStyle = '#86efac';
-      ctx.fillRect(0, 110, 24, canvas.height - 110);
-      ctx.fillRect(canvas.width - 24, 110, 24, canvas.height - 110);
-
-      // Garis paving halus
-      ctx.strokeStyle = 'rgba(100, 116, 139, 0.16)';
-      ctx.lineWidth = 1;
-      for (let y = 140; y < canvas.height; y += 45) {
-        ctx.beginPath();
-        ctx.moveTo(45, y);
-        ctx.lineTo(canvas.width - 45, y);
-        ctx.stroke();
-      }
-    }
-
-    function drawPlayer() {
-      // Berkedip saat kebal sementara setelah kena rintangan
-      if (player.invulnerable > 0 && Math.floor(player.invulnerable * 12) % 2 === 0) {
-        return;
-      }
-
-      const cx = player.x + player.width / 2;
-      const cy = player.y + player.height / 2;
-
-      // Bayangan
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
-      ctx.beginPath();
-      ctx.ellipse(cx, player.y + player.height - 2, 22, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Lingkaran almamater mahasiswa
-      ctx.fillStyle = '#1d4ed8';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-
-      // Ikon Mahasiswa
-      ctx.font = '28px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('🧑‍🎓', cx, cy + 1);
-    }
-
-    function update(dt) {
-      elapsedTime += dt;
-      if (player.invulnerable > 0) player.invulnerable = Math.max(0, player.invulnerable - dt);
-      if (screenFlash > 0) screenFlash = Math.max(0, screenFlash - dt * 2.5);
-
-      // Gerakan pemain
-      if (keys.left) player.x -= player.speed * dt;
-      if (keys.right) player.x += player.speed * dt;
-      player.x = Math.max(12, Math.min(canvas.width - player.width - 12, player.x));
-
-      // Munculkan item makin cepat seiring waktu
-      spawnTimer += dt;
-      const spawnRate = Math.max(0.32, 0.85 - elapsedTime * 0.01);
-      if (spawnTimer >= spawnRate) {
-        spawnTimer = 0;
-        spawnItem();
-      }
-
-      // Update item & cek tabrakan
-      for (let i = items.length - 1; i >= 0; i--) {
-        const it = items[i];
-        it.y += it.speed * dt;
-
-        // Cek tabrakan (hitbox sedikit lebih ramah)
-        const hit =
-          it.x < player.x + player.width - 6 &&
-          it.x + it.size > player.x + 6 &&
-          it.y < player.y + player.height - 6 &&
-          it.y + it.size > player.y + 6;
-
-        if (hit) {
-          if (it.type === 'good') {
-            score += it.points;
-            playSfx('good');
-            addFloatText(it.label, it.x + 18, it.y, '#0284c7');
-          } else if (it.type === 'heal') {
-            if (lives < MAX_LIVES) {
-              lives++;
-              addFloatText('+1 ❤️', it.x + 18, it.y, '#16a34a');
-            } else {
-              score += 25;
-              addFloatText('+25 Bonus', it.x + 18, it.y, '#16a34a');
-            }
-            playSfx('heal');
-          } else if (it.type === 'bad') {
-            if (player.invulnerable <= 0) {
-              lives--;
-              player.invulnerable = 1.4;
-              screenFlash = 0.6;
-              playSfx('hit');
-              addFloatText(it.label + ' -1 ❤️', it.x + 18, it.y, '#dc2626');
-              if (lives <= 0) {
-                updateHud();
-                endGame();
-                return;
-              }
-            }
-          }
-          updateHud();
-          items.splice(i, 1);
-          continue;
-        }
-
-        if (it.y > canvas.height + 40) {
-          items.splice(i, 1);
-        }
-      }
-
-      // Update teks melayang
-      for (let i = floatTexts.length - 1; i >= 0; i--) {
-        const ft = floatTexts[i];
-        ft.y += ft.vy * dt;
-        ft.alpha -= dt * 1.4;
-        if (ft.alpha <= 0) floatTexts.splice(i, 1);
-      }
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawCampusBackground();
-
-      // Gambar item jatuh
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (const it of items) {
-        // Lingkaran penanda bahaya untuk rintangan
-        if (it.type === 'bad') {
-          ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
-          ctx.beginPath();
-          ctx.arc(it.x + it.size / 2, it.y + it.size / 2, 22, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.font = '30px sans-serif';
-        ctx.fillText(it.emoji, it.x + it.size / 2, it.y + it.size / 2);
-      }
-
-      drawPlayer();
-
-      // Gambar teks melayang
-      ctx.font = 'bold 16px sans-serif';
-      for (const ft of floatTexts) {
-        ctx.globalAlpha = Math.max(0, ft.alpha);
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
-      }
-      ctx.globalAlpha = 1;
-
-      // Efek layar merah saat terkena rintangan
-      if (screenFlash > 0) {
-        ctx.fillStyle = `rgba(220, 38, 38, ${screenFlash * 0.45})`;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-    }
-
-    function gameLoop(timestamp) {
-      if (!gameRunning) return;
-      const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
-      lastTime = timestamp;
-
-      update(dt);
-      if (gameRunning) {
-        draw();
-        requestAnimationFrame(gameLoop);
-      }
-    }
-
-    // Render awal di balik layar menu
-    drawCampusBackground();
-    drawPlayer();
-  </script>
-</body>
-</html>
+    .menu-card {
+      width: 100%;
+      max-width: 780px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(185,
