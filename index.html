@@ -2,832 +2,668 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KAMPUS ENIGMA — Game Teka-Teki 5 Lantai</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KAMPUSMON: Chronicles — Campus RPG</title>
   <style>
     :root {
-      --bg-1: #070b19;
-      --bg-2: #0f172a;
+      --bg: #0b1120;
+      --panel: rgba(15, 23, 42, 0.88);
+      --border: rgba(148, 163, 184, 0.28);
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.35);
-      --accent-2: #818cf8;
-      --card-bg: rgba(15, 23, 42, 0.72);
-      --card-border: rgba(148, 163, 184, 0.22);
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: radial-gradient(circle at 20% 15%, #162244 0%, var(--bg-1) 65%);
+      background: #060913;
       color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
     }
 
-    /* Latar Belakang HD Canvas (Tajam di Layar Retina/4K) */
-    #bgCanvas {
-      position: fixed;
-      inset: 0;
+    #gameStage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1120px;
+      max-height: 700px;
+      background: #0f172a;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    @media (max-width: 900px), (max-height: 700px) {
+      #gameStage {
+        max-width: 100vw;
+        max-height: 100vh;
+        border-radius: 0;
+      }
+    }
+
+    canvas {
+      display: block;
       width: 100%;
       height: 100%;
-      z-index: 0;
+    }
+
+    /* ==================== OVERWORLD HUD ==================== */
+    #overworldHud {
+      position: absolute;
+      inset: 0;
       pointer-events: none;
-    }
-
-    /* Container Utama */
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 920px;
-    }
-
-    .glass-panel {
-      background: var(--card-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: 28px;
-      box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
-    }
-
-    .screen {
       display: none;
-      animation: fadeSlideIn 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 10;
     }
 
-    .screen.active {
-      display: block;
+    .hud-card {
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* Top Bar Global */
-    .top-bar {
+    .hud-tl {
+      position: absolute;
+      top: 14px;
+      left: 14px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 225px;
     }
 
-    .brand-pill {
+    .hud-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      gap: 12px;
+    }
+
+    .zone-pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 8px 16px;
-      border-radius: 999px;
+      gap: 6px;
+      font-size: 11px;
       font-weight: 800;
-      font-size: 14px;
       letter-spacing: 0.6px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-    }
-
-    .audio-controls {
-      display: flex;
-      gap: 8px;
-    }
-
-    .pill-btn {
-      background: rgba(15, 23, 42, 0.78);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-
-    .pill-btn:hover {
-      background: rgba(51, 65, 85, 0.85);
-      border-color: var(--accent);
-    }
-
-    /* MENU UTAMA */
-    .hero-head {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    .hero-emblem {
-      width: 74px;
-      height: 74px;
-      margin: 0 auto 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 22px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 0 35px rgba(56, 189, 248, 0.22);
-    }
-
-    .hero-title {
-      font-size: clamp(26px, 4vw, 38px);
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 50%, #a5b4fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
-    }
-
-    .hero-sub {
-      color: var(--muted);
-      font-size: 14px;
-      max-width: 600px;
-      margin: 0 auto;
-      line-height: 1.6;
-    }
-
-    .section-title {
-      font-size: 12px;
-      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: #cbd5e1;
-      margin: 20px 0 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Kartu Kesulitan */
-    .diff-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-    }
-
-    .diff-card {
-      position: relative;
-      background: rgba(15, 23, 42, 0.65);
-      border: 2px solid rgba(148, 163, 184, 0.18);
-      border-radius: 18px;
-      padding: 18px;
-      cursor: pointer;
-      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-      text-align: left;
-      overflow: hidden;
-    }
-
-    .diff-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(148, 163, 184, 0.45);
-    }
-
-    .diff-card.selected {
-      background: rgba(30, 41, 59, 0.9);
-      transform: translateY(-3px);
-    }
-
-    .diff-card[data-diff="EASY"].selected {
-      border-color: #22c55e;
-      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.2);
-    }
-
-    .diff-card[data-diff="NORMAL"].selected {
-      border-color: #f59e0b;
-      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.22);
-    }
-
-    .diff-card[data-diff="HARD"].selected {
-      border-color: #ef4444;
-      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.26);
-    }
-
-    .diff-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      letter-spacing: 0.5px;
-    }
-
-    .badge-easy { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
-    .badge-normal { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .badge-hard { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-
-    .diff-card h3 {
-      font-size: 18px;
-      margin-bottom: 6px;
-      color: #fff;
-    }
-
-    .diff-stats {
-      list-style: none;
-      font-size: 12.5px;
-      color: #cbd5e1;
-      line-height: 1.75;
-    }
-
-    /* Preview 5 Lantai */
-    .tower-preview {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 680px) {
-      .tower-preview { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .floor-chip {
-      background: rgba(15, 23, 42, 0.62);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 14px;
-      padding: 12px 10px;
-      text-align: center;
-    }
-
-    .floor-chip .f-num {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .floor-chip .f-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .cta-row {
-      margin-top: 24px;
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
-      color: #fff;
-      border: none;
-      padding: 15px 34px;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
-      transition: transform 0.16s, filter 0.16s, box-shadow 0.16s;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
-      transform: translateY(-2px);
-      box-shadow: 0 16px 36px rgba(99, 102, 241, 0.42);
-    }
-
-    .btn-primary:active { transform: translateY(0); }
-
-    .btn-secondary {
-      background: rgba(30, 41, 59, 0.85);
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      padding: 14px 24px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-secondary:hover {
-      background: rgba(51, 65, 85, 0.9);
-      border-color: #94a3b8;
-    }
-
-    /* PETA LEVEL (TOWER MAP) */
-    .map-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .map-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .level-card {
-      position: relative;
-      border-radius: 18px;
-      padding: 18px 14px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 2px solid rgba(148, 163, 184, 0.2);
-      text-align: center;
-      transition: all 0.22s;
-      cursor: pointer;
-    }
-
-    .level-card.unlocked:hover {
-      transform: translateY(-4px);
-      border-color: var(--accent);
-      box-shadow: 0 12px 30px var(--accent-glow);
-    }
-
-    .level-card.locked {
-      opacity: 0.46;
-      cursor: not-allowed;
-      filter: grayscale(0.7);
-    }
-
-    .level-card.cleared {
-      border-color: rgba(34, 197, 94, 0.65);
-      background: rgba(20, 83, 45, 0.24);
-    }
-
-    .level-icon {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 10px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    .level-card h4 {
-      font-size: 14px;
-      margin-bottom: 4px;
-      color: #fff;
-    }
-
-    .level-card p {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .stars-row {
-      font-size: 15px;
-      letter-spacing: 2px;
-      min-height: 22px;
-    }
-
-    /* ARENA GAMEPLAY */
-    .game-hud {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    }
-
-    @media (max-width: 640px) {
-      .game-hud { grid-template-columns: 1fr auto; }
-      .hud-right { grid-column: 1 / -1; justify-content: space-between !important; }
-    }
-
-    .hud-left {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .level-tag {
-      font-size: 12px;
-      font-weight: 800;
       color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
     }
 
-    .q-progress {
-      display: flex;
-      gap: 6px;
-      margin-top: 4px;
-    }
-
-    .q-dot {
-      height: 6px;
-      width: 28px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.25);
-      transition: all 0.3s;
-    }
-
-    .q-dot.done { background: var(--success); box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); }
-    .q-dot.current { background: var(--accent); box-shadow: 0 0 10px var(--accent); width: 40px; }
-    .q-dot.missed { background: var(--danger); }
-
-    /* Circular SVG Countdown Timer */
-    .timer-ring-wrap {
-      position: relative;
-      width: 78px;
-      height: 78px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .timer-svg {
-      transform: rotate(-90deg);
-      width: 78px;
-      height: 78px;
-    }
-
-    .timer-bg {
-      fill: none;
-      stroke: rgba(148, 163, 184, 0.18);
-      stroke-width: 6;
-    }
-
-    .timer-fg {
-      fill: none;
-      stroke: var(--accent);
-      stroke-width: 6;
-      stroke-linecap: round;
-      transition: stroke 0.2s;
-    }
-
-    .timer-text {
+    .hud-tr {
       position: absolute;
-      font-size: 20px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: #fff;
-    }
-
-    .timer-ring-wrap.urgent {
-      animation: urgentPulse 0.45s infinite alternate;
-    }
-
-    @keyframes urgentPulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.08); }
-    }
-
-    .hud-right {
+      top: 14px;
+      right: 14px;
       display: flex;
+      gap: 8px;
       align-items: center;
-      justify-content: flex-end;
-      gap: 14px;
-      flex-wrap: wrap;
     }
 
-    .stat-pill {
-      background: rgba(2, 6, 23, 0.6);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+    .icon-btn {
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .combo-badge {
-      background: linear-gradient(135deg, #f59e0b, #ef4444);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 900;
-      padding: 4px 10px;
-      border-radius: 999px;
-      display: none;
-      animation: popIn 0.25s ease;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.6); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    /* Visual Puzzle Clue Box */
-    .clue-stage {
-      background: linear-gradient(145deg, rgba(2, 6, 23, 0.82), rgba(15, 23, 42, 0.72));
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 18px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .clue-stage::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    }
-
-    .visual-widget {
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .seq-tile {
-      min-width: 52px;
-      height: 52px;
-      padding: 0 12px;
-      border-radius: 12px;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1.5px solid var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 19px;
-      font-weight: 900;
-      color: #fff;
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .seq-tile.mystery {
-      border-style: dashed;
-      border-color: #fbbf24;
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.12);
-    }
-
-    .code-snippet {
-      width: 100%;
-      max-width: 540px;
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
-      font-size: 13.5px;
-      color: #7dd3fc;
-      line-height: 1.65;
-      text-align: left;
-    }
-
-    .cipher-box {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding: 12px 20px;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--accent);
-    }
-
-    .cipher-word {
-      font-family: monospace;
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: 6px;
-      color: #fde047;
-    }
-
-    .ledger-card {
-      width: 100%;
-      max-width: 500px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px 16px;
-    }
-
-    .question-text {
-      font-size: clamp(16px, 2.2vw, 20px);
-      font-weight: 700;
-      line-height: 1.55;
-      color: #f8fafc;
-      text-align: center;
-    }
-
-    /* Power-ups Bar */
-    .powerup-bar {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .power-btn {
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      color: #e2e8f0;
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 8px 13px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.18s;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s;
     }
 
-    .power-btn:hover:not(:disabled) {
+    .icon-btn:hover {
+      background: rgba(51, 65, 85, 0.92);
       border-color: var(--accent);
-      background: rgba(30, 41, 59, 0.95);
       transform: translateY(-1px);
     }
 
-    .power-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    /* Pilihan Jawaban */
-    .options-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    @media (max-width: 600px) {
-      .options-grid { grid-template-columns: 1fr; }
-    }
-
-    .opt-btn {
-      position: relative;
+    /* Party Mini Strip di Kiri Bawah */
+    .party-strip {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
       display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px 18px;
-      border-radius: 16px;
-      background: rgba(30, 41, 59, 0.72);
-      border: 2px solid rgba(148, 163, 184, 0.22);
-      color: #f8fafc;
-      font-size: 15px;
-      font-weight: 600;
-      text-align: left;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .party-mini {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      min-width: 112px;
       cursor: pointer;
-      transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: all 0.15s;
     }
 
-    .opt-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      background: rgba(51, 65, 85, 0.85);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+    .party-mini.lead {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
     }
 
-    .opt-key {
-      flex-shrink: 0;
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--accent);
+    .party-mini.fainted {
+      opacity: 0.45;
+      border-color: var(--red);
     }
 
-    .opt-btn.correct {
-      border-color: #22c55e !important;
-      background: rgba(22, 163, 74, 0.26) !important;
-      box-shadow: 0 0 24px rgba(34, 197, 94, 0.32);
-    }
-
-    .opt-btn.wrong {
-      border-color: #ef4444 !important;
-      background: rgba(220, 38, 38, 0.28) !important;
-      animation: shakeX 0.38s ease;
-    }
-
-    .opt-btn.eliminated {
-      opacity: 0.2;
-      pointer-events: none;
-      text-decoration: line-through;
-    }
-
-    @keyframes shakeX {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-8px); }
-      50% { transform: translateX(8px); }
-      75% { transform: translateX(-5px); }
-    }
-
-    /* Feedback Pembahasan */
-    .feedback-box {
-      margin-top: 16px;
-      padding: 14px 18px;
-      border-radius: 14px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      animation: fadeSlideIn 0.25s ease;
-    }
-
-    .feedback-box.ok {
-      background: rgba(22, 163, 74, 0.18);
-      border: 1px solid rgba(34, 197, 94, 0.5);
-    }
-
-    .feedback-box.bad {
-      background: rgba(220, 38, 38, 0.18);
-      border: 1px solid rgba(239, 68, 68, 0.5);
-    }
-
-    .feedback-text {
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: #f1f5f9;
-      flex: 1;
-    }
-
-    /* Summary / Victory / Game Over */
-    .result-center {
-      text-align: center;
-      padding: 10px 0;
-    }
-
-    .big-icon {
-      font-size: 56px;
-      margin-bottom: 10px;
-    }
-
-    .result-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
-      margin: 20px 0;
-    }
-
-    .r-box {
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .r-box span {
-      display: block;
+    .pm-name {
       font-size: 11.5px;
-      color: var(--muted);
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
       margin-bottom: 4px;
     }
 
-    .r-box strong {
-      font-size: 20px;
+    .mini-hp-bar {
+      height: 5px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .mini-hp-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s;
+    }
+
+    /* Prompt Interaksi & Dialog Overworld */
+    #interactHint {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid var(--gold);
+      color: #fef3c7;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    #dialogBox {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(640px, 92%);
+      background: rgba(10, 15, 30, 0.95);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: none;
+      pointer-events: auto;
+      z-index: 25;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    #dialogSpeaker {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    #dialogText {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+    }
+
+    .dialog-foot {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Kontrol Sentuh / D-Pad untuk Mobile */
+    #mobileControls {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+      z-index: 15;
+    }
+
+    @media (pointer: coarse) {
+      #mobileControls { display: flex; }
+      .party-strip { bottom: 130px; }
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 4px;
+    }
+
+    .d-btn {
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(148, 163, 184, 0.4);
       color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .d-btn:active { background: var(--accent); color: #0f172a; }
+
+    .act-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border: 2px solid #fde68a;
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      box-shadow: 0 6px 20px rgba(234, 88, 12, 0.45);
+    }
+
+    /* ==================== BATTLE UI OVERLAY ==================== */
+    #battleUI {
+      position: absolute;
+      inset: 0;
+      display: none;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .status-box {
+      position: absolute;
+      width: min(295px, 44vw);
+      background: rgba(10, 15, 30, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    #enemyStatus { top: 20px; left: 22px; }
+    #playerStatus { bottom: 200px; right: 22px; }
+
+    @media (max-width: 650px) {
+      #playerStatus { bottom: 235px; right: 12px; }
+      #enemyStatus { top: 12px; left: 12px; }
+    }
+
+    .st-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .st-name {
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .type-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .type-TI { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; border: 1px solid #38bdf8; }
+    .type-SI { background: rgba(168, 85, 247, 0.25); color: #d8b4fe; border: 1px solid #a855f7; }
+    .type-ILKOM { background: rgba(34, 197, 94, 0.25); color: #86efac; border: 1px solid #22c55e; }
+    .type-MANAJEMEN { background: rgba(245, 158, 11, 0.25); color: #fde047; border: 1px solid #f59e0b; }
+    .type-BOSS { background: rgba(239, 68, 68, 0.3); color: #fca5a5; border: 1px solid #ef4444; }
+
+    .hp-track {
+      width: 100%;
+      height: 11px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      transition: width 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s;
+    }
+
+    .hp-nums {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .exp-track {
+      width: 100%;
+      height: 5px;
+      background: #0f172a;
+      border-radius: 999px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .exp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.4s;
+    }
+
+    /* Battle Command Deck (Bawah) */
+    .battle-deck {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      background: rgba(10, 15, 30, 0.93);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.15fr 1.45fr;
+      gap: 14px;
+      pointer-events: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      min-height: 166px;
+    }
+
+    @media (max-width: 720px) {
+      .battle-deck {
+        grid-template-columns: 1fr;
+        min-height: 205px;
+        gap: 10px;
+      }
+    }
+
+    .battle-log {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #battleMsg {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .type-chart-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      padding-top: 6px;
+    }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .b-btn {
+      position: relative;
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.85);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .b-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(51, 65, 85, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .b-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .b-btn .b-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .b-btn .b-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .b-btn.fight { border-color: rgba(239, 68, 68, 0.55); background: rgba(127, 29, 29, 0.42); }
+    .b-btn.bag { border-color: rgba(245, 158, 11, 0.55); background: rgba(120, 53, 15, 0.42); }
+    .b-btn.party { border-color: rgba(34, 197, 94, 0.55); background: rgba(20, 83, 45, 0.42); }
+    .b-btn.run { border-color: rgba(56, 189, 248, 0.55); background: rgba(12, 74, 110, 0.42); }
+
+    .eff-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .eff-super { background: #16a34a; color: #fff; }
+    .eff-weak { background: #64748b; color: #e2e8f0; }
+
+    /* ==================== MENU & OVERLAY SCREEN ==================== */
+    .modal-screen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(15, 29, 64, 0.96), rgba(6, 9, 19, 0.98));
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-screen.hidden { display: none; }
+
+    .menu-box {
+      width: 100%;
+      max-width: 840px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    .title-main {
+      text-align: center;
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff 0%, #38bdf8 55%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle-main {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .sec-head {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 14px 0 10px;
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .starter-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .starter-card {
+      background: rgba(2, 6, 23, 0.72);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .starter-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .starter-card.selected {
+      border-color: var(--accent);
+      background: rgba(30, 41, 59, 0.92);
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25);
+    }
+
+    .starter-preview {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 6px;
+    }
+
+    .starter-card h4 {
+      font-size: 14px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .starter-card p {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+
+    .diff-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .diff-row { grid-template-columns: 1fr; }
+    }
+
+    .diff-opt {
+      background: rgba(2, 6, 23, 0.72);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .diff-opt.selected {
+      border-color: var(--gold);
+      background: rgba(120, 53, 15, 0.28);
+    }
+
+    .diff-opt h5 { font-size: 13.5px; color: #fff; margin-bottom: 3px; }
+    .diff-opt span { font-size: 11.5px; color: var(--muted); }
+
+    .btn-launch {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
+      transition: filter 0.15s, transform 0.15s;
+    }
+
+    .btn-launch:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    /* Flash Transisi Encounter */
+    #flashTransition {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 35;
+      transition: opacity 0.18s;
     }
   </style>
 </head>
@@ -835,1300 +671,1845 @@
   <!-- OPSIONAL: Unggah lagu.mp3 di repositori GitHub dan ubah USE_CUSTOM_MP3 = true -->
   <audio id="customBgm" src="lagu.mp3" loop></audio>
 
-  <canvas id="bgCanvas"></canvas>
+  <div id="gameStage">
+    <canvas id="mainCanvas"></canvas>
+    <div id="flashTransition"></div>
 
-  <div class="app-shell">
-    <!-- Bar Global -->
-    <div class="top-bar">
-      <div class="brand-pill">
-        <span class="brand-dot"></span>
-        <span>KAMPUS ENIGMA</span>
-        <span id="topDiffLabel" style="color:var(--muted); font-weight:600; font-size:12px;"></span>
+    <!-- HUD OVERWORLD -->
+    <div id="overworldHud">
+      <div class="hud-card hud-tl">
+        <div class="zone-pill">📍 <span id="hudZone">Taman Kampus</span></div>
+        <div class="hud-line"><span>Nyawa Tim:</span><strong id="hudLives">❤️❤️❤️</strong></div>
+        <div class="hud-line"><span>Lencana Kampus:</span><strong id="hudBadges" style="color:var(--gold);">0 / 3 🏅</strong></div>
+        <div class="hud-line"><span>KTM Orb & Kopi:</span><strong id="hudBag">5 🔵 | 3 ☕</strong></div>
       </div>
-      <div class="audio-controls">
-        <button class="pill-btn" id="btnHome" style="display:none;">🏠 Menu</button>
-        <button class="pill-btn" id="btnAudio">🔊 Musik: ON</button>
+
+      <div class="hud-tr">
+        <button class="icon-btn" id="btnGuide">📜 Misi</button>
+        <button class="icon-btn" id="btnAudio">🔊 Musik: ON</button>
+      </div>
+
+      <div class="party-strip" id="partyStrip"></div>
+
+      <div id="interactHint">Tekan [E] untuk berinteraksi</div>
+
+      <div id="dialogBox">
+        <div id="dialogSpeaker">Barista Kantin</div>
+        <div id="dialogText">Selamat datang!</div>
+        <div class="dialog-foot">
+          <button class="icon-btn" id="dialogCloseBtn">Lanjut (E / Spasi)</button>
+        </div>
+      </div>
+
+      <div id="mobileControls">
+        <div class="dpad">
+          <div></div><button class="d-btn" data-dir="up">▲</button><div></div>
+          <button class="d-btn" data-dir="left">◀</button><div></div><button class="d-btn" data-dir="right">▶</button>
+          <div></div><button class="d-btn" data-dir="down">▼</button><div></div>
+        </div>
+        <button class="act-btn" id="mobileActBtn">A / E</button>
       </div>
     </div>
 
-    <div class="glass-panel" id="mainPanel">
-      <!-- LAYAR 1: MENU UTAMA -->
-      <section class="screen active" id="screenMenu">
-        <div class="hero-head">
-          <div class="hero-emblem">
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-            </svg>
-          </div>
-          <h1 class="hero-title">Menara Teka-Teki Kampus</h1>
-          <p class="hero-sub">
-            Pecahkan rangkaian teka-teki visual, logika, sandi, dan studi kasus dari <strong>5 Lantai Gedung Kampus</strong>. Semakin tinggi tingkat kesulitan, semakin cepat waktu berjalan dan semakin tajam soalnya!
-          </p>
+    <!-- BATTLE UI -->
+    <div id="battleUI">
+      <div class="status-box" id="enemyStatus">
+        <div class="st-head">
+          <div class="st-name"><span id="eName">Skripsaur</span> <span id="eType" class="type-pill type-TI">TI</span></div>
+          <strong id="eLvl" style="font-size:13px; color:var(--gold);">Lv.4</strong>
         </div>
+        <div class="hp-track"><div class="hp-fill" id="eHpFill"></div></div>
+        <div class="hp-nums"><span id="eTag">LIAR</span><span id="eHpText">40 / 40</span></div>
+      </div>
 
-        <div class="section-title">⚡ Pilih Tingkat Kesulitan</div>
-        <div class="diff-grid" id="diffGrid">
-          <div class="diff-card" data-diff="EASY">
-            <span class="diff-badge badge-easy">MUDAH • MABA</span>
-            <h3>Santai & Dasar</h3>
-            <ul class="diff-stats">
-              <li>⏱️ Waktu: <strong>35 detik</strong> / soal</li>
-              <li>❤️ Nyawa: <strong>4 Nyawa</strong> (+1 tiap naik level)</li>
-              <li>🧩 Soal: <strong>Logika & dasar ringan</strong></li>
-              <li>✨ Bantuan: <strong>2x 50:50 & 2x Beku Waktu</strong></li>
-            </ul>
-          </div>
-
-          <div class="diff-card selected" data-diff="NORMAL">
-            <span class="diff-badge badge-normal">NORMAL • SKRIPSI</span>
-            <h3>Cepat & Menantang</h3>
-            <ul class="diff-stats">
-              <li>⏱️ Waktu: <strong>22 detik</strong> / soal</li>
-              <li>❤️ Nyawa: <strong>3 Nyawa</strong></li>
-              <li>🧩 Soal: <strong>Deduksi, SQL, sandi & BEP</strong></li>
-              <li>✨ Bantuan: <strong>1x 50:50 & 1x Beku Waktu</strong></li>
-            </ul>
-          </div>
-
-          <div class="diff-card" data-diff="HARD">
-            <span class="diff-badge badge-hard">SULIT • CUMLAUDE</span>
-            <h3>Kilat & Tingkat Tinggi</h3>
-            <ul class="diff-stats">
-              <li>⏱️ Waktu: <strong>14 detik</strong> / soal (Super Cepat!)</li>
-              <li>❤️ Nyawa: <strong>2 Nyawa</strong> (Tanpa pulih)</li>
-              <li>🧩 Soal: <strong>Kriptografi, algoritme & analisis berat</strong></li>
-              <li>✨ Bantuan: <strong>1x 50:50 saja</strong></li>
-            </ul>
-          </div>
+      <div class="status-box" id="playerStatus">
+        <div class="st-head">
+          <div class="st-name"><span id="pName">Cyberbot</span> <span id="pType" class="type-pill type-TI">TI</span></div>
+          <strong id="pLvl" style="font-size:13px; color:var(--gold);">Lv.5</strong>
         </div>
+        <div class="hp-track"><div class="hp-fill" id="pHpFill"></div></div>
+        <div class="hp-nums"><span>HP</span><span id="pHpText">55 / 55</span></div>
+        <div class="exp-track"><div class="exp-fill" id="pExpFill" style="width:20%;"></div></div>
+      </div>
 
-        <div class="section-title">🏛️ 5 Lantai yang Harus Ditaklukkan</div>
-        <div class="tower-preview">
-          <div class="floor-chip"><div class="f-num">LEVEL 1</div><div class="f-name">📚 Perpustakaan</div></div>
-          <div class="floor-chip"><div class="f-num">LEVEL 2</div><div class="f-name">💻 Lab TI</div></div>
-          <div class="floor-chip"><div class="f-num">LEVEL 3</div><div class="f-name">🗄️ Server SI</div></div>
-          <div class="floor-chip"><div class="f-num">LEVEL 4</div><div class="f-name">🎙️ Studio Ilkom</div></div>
-          <div class="floor-chip"><div class="f-num">LEVEL 5</div><div class="f-name">🏛️ Rektorat</div></div>
+      <div class="battle-deck">
+        <div class="battle-log">
+          <div id="battleMsg">Seekor monster kampus menghadang jalanmu!</div>
+          <div class="type-chart-hint">Keunggulan Tipe: <strong>TI ⚡</strong> &gt; <strong>Ilkom 🎙️</strong> &gt; <strong>Manajemen 💰</strong> &gt; <strong>SI 🔮</strong> &gt; <strong>TI ⚡</strong></div>
         </div>
+        <div class="cmd-grid" id="cmdGrid"></div>
+      </div>
+    </div>
 
-        <div class="cta-row">
-          <button class="btn-primary" id="btnEnterMap">Mulai Petualangan Teka-Teki →</button>
-        </div>
-      </section>
+    <!-- MENU AWAL: PILIH STARTER & KESULITAN -->
+    <div class="modal-screen" id="menuModal">
+      <div class="menu-box">
+        <h1 class="title-main">⚡ KAMPUSMON: CHRONICLES</h1>
+        <p class="subtitle-main">
+          Jelajahi peta kampus beresolusi HD, tangkap monster liar di rumput hijau, latih timmu, lalu kalahkan <strong>2 Asisten Dosen</strong> & <strong>Boss Prof. Revisius</strong> di depan Gedung Rektorat!
+        </p>
 
-      <!-- LAYAR 2: PETA 5 LEVEL -->
-      <section class="screen" id="screenMap">
-        <div class="map-header">
-          <div>
-            <h2 style="font-size:22px; font-weight:800;">Peta Menara Kampus</h2>
-            <p style="font-size:13px; color:var(--muted);">Selesaikan setiap lantai secara berurutan untuk membuka lantai berikutnya.</p>
+        <div class="sec-head">1. Pilih Partner Awal (Sesuai 4 Jurusan)</div>
+        <div class="starter-grid" id="starterGrid"></div>
+
+        <div class="sec-head">2. Pilih Tingkat Kesulitan</div>
+        <div class="diff-row" id="diffRow">
+          <div class="diff-opt" data-diff="EASY">
+            <h5>🟢 Mudah (Maba)</h5>
+            <span>3 ❤️ Nyawa • Musuh santai • Peluang tangkap tinggi</span>
           </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <div class="stat-pill">❤️ <span id="mapLives">3</span></div>
-            <div class="stat-pill">🏆 <span id="mapScore">0</span></div>
+          <div class="diff-opt selected" data-diff="NORMAL">
+            <h5>🟠 Normal (Mahasiswa)</h5>
+            <span>3 ❤️ Nyawa • Pertarungan seimbang & strategis</span>
+          </div>
+          <div class="diff-opt" data-diff="HARD">
+            <h5>🔴 Sulit (Pejuang Skripsi)</h5>
+            <span>2 ❤️ Nyawa • Musuh & Boss Prof. Revisius lebih kuat!</span>
           </div>
         </div>
 
-        <div class="map-grid" id="mapGrid"></div>
+        <button class="btn-launch" id="btnStartAdventure">MULAI PETUALANGAN KAMPUS →</button>
+      </div>
+    </div>
 
-        <div class="cta-row" style="margin-top:10px;">
-          <button class="btn-primary" id="btnPlayNextLevel">Mainkan Level Berikutnya</button>
-        </div>
-      </section>
-
-      <!-- LAYAR 3: ARENA SOAL & TEKA-TEKI -->
-      <section class="screen" id="screenPlay">
-        <div class="game-hud">
-          <div class="hud-left">
-            <div class="level-tag" id="hudLevelTitle">LEVEL 1 • PERPUSTAKAAN</div>
-            <div style="font-size:12px; color:var(--muted);" id="hudSubtitle">Teka-Teki 1 dari 3</div>
-            <div class="q-progress" id="qProgress"></div>
-          </div>
-
-          <div class="timer-ring-wrap" id="timerWrap">
-            <svg class="timer-svg" viewBox="0 0 80 80">
-              <circle class="timer-bg" cx="40" cy="40" r="34"></circle>
-              <circle class="timer-fg" id="timerCircle" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"></circle>
-            </svg>
-            <div class="timer-text" id="timerText">22</div>
-          </div>
-
-          <div class="hud-right">
-            <span class="combo-badge" id="comboBadge">🔥 COMBO x2</span>
-            <div class="stat-pill" id="hudLives">❤️❤️❤️</div>
-            <div class="stat-pill">🏆 <span id="hudScore">0</span></div>
-          </div>
-        </div>
-
-        <div class="clue-stage" id="clueStage">
-          <div class="visual-widget" id="visualWidget"></div>
-          <div class="question-text" id="questionText">Memuat teka-teki...</div>
-        </div>
-
-        <div class="powerup-bar">
-          <button class="power-btn" id="btnFifty">💡 50:50 (<span id="countFifty">1</span>)</button>
-          <button class="power-btn" id="btnFreeze">❄️ Bekukan Waktu 8d (<span id="countFreeze">1</span>)</button>
-        </div>
-
-        <div class="options-grid" id="optionsGrid"></div>
-
-        <div class="feedback-box" id="feedbackBox">
-          <div class="feedback-text" id="feedbackText"></div>
-          <button class="btn-primary" id="btnNextQ" style="padding:10px 22px; font-size:14px;">Lanjut →</button>
-        </div>
-      </section>
-
-      <!-- LAYAR 4: SELESAI LEVEL / MENANG / GAME OVER -->
-      <section class="screen" id="screenResult">
-        <div class="result-center">
-          <div class="big-icon" id="resIcon">🏆</div>
-          <h2 id="resTitle" style="font-size:28px; font-weight:900; margin-bottom:8px;">Level Selesai!</h2>
-          <p id="resDesc" style="color:var(--muted); max-width:520px; margin:0 auto; line-height:1.6;"></p>
-
-          <div class="result-stats" id="resStats"></div>
-
-          <div class="cta-row">
-            <button class="btn-secondary" id="resBtnMenu">Ganti Kesulitan</button>
-            <button class="btn-primary" id="resBtnAction">Lanjut ke Peta Menara →</button>
-          </div>
-        </div>
-      </section>
+    <!-- LAYAR MENANG / GAME OVER -->
+    <div class="modal-screen hidden" id="endModal">
+      <div class="menu-box" style="max-width:500px; text-align:center;">
+        <div id="endEmoji" style="font-size:56px; margin-bottom:10px;">🏆</div>
+        <h2 id="endTitle" class="title-main">WISUDA CUMLAUDE!</h2>
+        <p id="endDesc" style="color:#cbd5e1; margin:12px 0 20px; line-height:1.6;"></p>
+        <div id="endSummary" style="background:rgba(2,6,23,0.7); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:18px; font-size:13.5px; line-height:1.8;"></div>
+        <button class="btn-launch" id="btnRestartGame">MAIN LAGI DARI MENU UTAMA</button>
+      </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. MESIN GRAFIS HD CANVAS (HIGH-DPI RETINA + PARTIKEL REAKTIF)
+    // 1. SETUP CANVAS HIGH-DPI (TAJAM & ANTI-BURIK DI SEMUA LAYAR)
     // =========================================================================
-    const bgCanvas = document.getElementById('bgCanvas');
-    const bgCtx = bgCanvas.getContext('2d');
-    let bgW = 0, bgH = 0, dpr = 1;
-    let themeColorRGB = '56, 189, 248';
-
-    const bgOrbs = [];
-    const burstParticles = [];
+    const stage = document.getElementById('gameStage');
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    let CW = 960, CH = 600, DPR = 1;
 
     function resizeCanvas() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      bgW = window.innerWidth;
-      bgH = window.innerHeight;
-      bgCanvas.width = Math.floor(bgW * dpr);
-      bgCanvas.height = Math.floor(bgH * dpr);
-      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rect = stage.getBoundingClientRect();
+      DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+      CW = rect.width;
+      CH = rect.height;
+      canvas.width = Math.floor(CW * DPR);
+      canvas.height = Math.floor(CH * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
-
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    for (let i = 0; i < 42; i++) {
-      bgOrbs.push({
-        x: Math.random() * bgW,
-        y: Math.random() * bgH,
-        r: 1.5 + Math.random() * 2.8,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
-        alpha: 0.2 + Math.random() * 0.5
-      });
-    }
-
-    function spawnBurst(x, y, colorHex, count = 26) {
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
-        const speed = 2.2 + Math.random() * 5.2;
-        burstParticles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.2,
-          r: 2.2 + Math.random() * 3.5,
-          color: colorHex,
-          life: 1
-        });
-      }
-    }
-
-    function drawBgLoop() {
-      bgCtx.clearRect(0, 0, bgW, bgH);
-
-      // Efek aurora lembut di sudut
-      const g1 = bgCtx.createRadialGradient(bgW * 0.15, bgH * 0.2, 20, bgW * 0.15, bgH * 0.2, Math.max(bgW, bgH) * 0.55);
-      g1.addColorStop(0, `rgba(${themeColorRGB}, 0.18)`);
-      g1.addColorStop(1, 'rgba(0,0,0,0)');
-      bgCtx.fillStyle = g1;
-      bgCtx.fillRect(0, 0, bgW, bgH);
-
-      const g2 = bgCtx.createRadialGradient(bgW * 0.85, bgH * 0.85, 20, bgW * 0.85, bgH * 0.85, Math.max(bgW, bgH) * 0.48);
-      g2.addColorStop(0, 'rgba(129, 140, 248, 0.16)');
-      g2.addColorStop(1, 'rgba(0,0,0,0)');
-      bgCtx.fillStyle = g2;
-      bgCtx.fillRect(0, 0, bgW, bgH);
-
-      // Jaringan konstelasi tajam
-      for (let i = 0; i < bgOrbs.length; i++) {
-        const o = bgOrbs[i];
-        o.x += o.vx;
-        o.y += o.vy;
-        if (o.x < 0) o.x = bgW;
-        if (o.x > bgW) o.x = 0;
-        if (o.y < 0) o.y = bgH;
-        if (o.y > bgH) o.y = 0;
-
-        bgCtx.fillStyle = `rgba(${themeColorRGB}, ${o.alpha})`;
-        bgCtx.beginPath();
-        bgCtx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-        bgCtx.fill();
-
-        for (let j = i + 1; j < bgOrbs.length; j++) {
-          const o2 = bgOrbs[j];
-          const dist = Math.hypot(o.x - o2.x, o.y - o2.y);
-          if (dist < 130) {
-            bgCtx.strokeStyle = `rgba(${themeColorRGB}, ${(1 - dist / 130) * 0.14})`;
-            bgCtx.lineWidth = 1;
-            bgCtx.beginPath();
-            bgCtx.moveTo(o.x, o.y);
-            bgCtx.lineTo(o2.x, o2.y);
-            bgCtx.stroke();
-          }
-        }
-      }
-
-      // Partikel ledakan saat menjawab benar / menang
-      for (let i = burstParticles.length - 1; i >= 0; i--) {
-        const p = burstParticles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.12;
-        p.life -= 0.024;
-        if (p.life <= 0) {
-          burstParticles.splice(i, 1);
-          continue;
-        }
-        bgCtx.globalAlpha = p.life;
-        bgCtx.fillStyle = p.color;
-        bgCtx.beginPath();
-        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        bgCtx.fill();
-      }
-      bgCtx.globalAlpha = 1;
-
-      requestAnimationFrame(drawBgLoop);
-    }
-    drawBgLoop();
-
     // =========================================================================
-    // 2. AUDIO & MUSIK LATAR DINAMIS (WEB AUDIO API + OPSIONAL MP3)
+    // 2. AUDIO ENGINE (BGM EKSPLORASI + BGM BATTLE + SFX RPG + OPSIONAL MP3)
     // =========================================================================
-    const USE_CUSTOM_MP3 = false; // Ubah true jika mengunggah lagu.mp3 ke GitHub
+    const USE_CUSTOM_MP3 = false; // Ubah ke true jika mengunggah "lagu.mp3" di GitHub
     const customBgm = document.getElementById('customBgm');
 
     let audioCtx = null;
     let musicOn = true;
-    let bgmInterval = null;
+    let bgmTimer = null;
     let bgmStep = 0;
+    let currentTrack = 'none';
 
-    const bgmArp = [261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 293.66, 220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 293.66, 246.94];
+    const townMelody = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392.00, 440.00, 523.25, 587.33, 659.25, 587.33, 493.88, 523.25, 0];
+    const townBass   = [261.63, 261.63, 196.00, 196.00, 220.00, 220.00, 174.61, 196.00, 174.61, 174.61, 220.00, 220.00, 196.00, 196.00, 261.63, 0];
+
+    const battleMelody = [659.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 659.25, 739.99, 739.99, 880.00, 987.77, 880.00, 783.99, 659.25, 587.33];
+    const battleBass   = [164.81, 164.81, 196.00, 220.00, 164.81, 164.81, 146.83, 164.81, 185.00, 185.00, 220.00, 246.94, 196.00, 185.00, 164.81, 146.83];
 
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    function playNote(freq, dur, type = 'sine', vol = 0.05) {
-      if (!musicOn || !audioCtx) return;
+    function tone(freq, dur, type = 'triangle', vol = 0.05) {
+      if (!musicOn || !audioCtx || freq <= 0) return;
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.02);
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(now);
+      o.stop(now + dur + 0.02);
     }
 
-    function startBgm(tempoMs = 280) {
+    function playBgm(track) {
+      if (currentTrack === track && bgmTimer) return;
       stopBgm();
-      if (!musicOn) return;
+      currentTrack = track;
+      if (!musicOn || track === 'none') return;
+
       if (USE_CUSTOM_MP3) {
         customBgm.volume = 0.45;
         customBgm.play().catch(() => {});
         return;
       }
+
       initAudio();
-      bgmInterval = setInterval(() => {
+      bgmStep = 0;
+      const isBattle = track === 'battle';
+      const mel = isBattle ? battleMelody : townMelody;
+      const bas = isBattle ? battleBass : townBass;
+      const tempo = isBattle ? 155 : 230;
+
+      bgmTimer = setInterval(() => {
         if (!musicOn) return;
-        const f = bgmArp[bgmStep % bgmArp.length];
-        playNote(f, 0.24, 'triangle', 0.032);
-        if (bgmStep % 4 === 0) playNote(f * 0.5, 0.45, 'sine', 0.04);
+        const idx = bgmStep % mel.length;
+        tone(mel[idx], isBattle ? 0.13 : 0.2, isBattle ? 'square' : 'triangle', isBattle ? 0.032 : 0.042);
+        tone(bas[idx], isBattle ? 0.14 : 0.22, 'triangle', 0.04);
         bgmStep++;
-      }, tempoMs);
+      }, tempo);
     }
 
     function stopBgm() {
-      if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
-      if (USE_CUSTOM_MP3) { customBgm.pause(); customBgm.currentTime = 0; }
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      if (USE_CUSTOM_MP3) { customBgm.pause(); }
     }
 
-    function playSfx(kind, comboCount = 1) {
+    function playSfx(kind) {
       if (!musicOn) return;
       initAudio();
-      if (kind === 'correct') {
-        const boost = Math.min(comboCount * 30, 150);
-        playNote(523 + boost, 0.12, 'triangle', 0.12);
-        setTimeout(() => playNote(659 + boost, 0.14, 'triangle', 0.12), 70);
-        setTimeout(() => playNote(784 + boost, 0.22, 'triangle', 0.12), 140);
-      } else if (kind === 'wrong') {
-        playNote(210, 0.18, 'sawtooth', 0.1);
-        setTimeout(() => playNote(155, 0.28, 'sawtooth', 0.1), 110);
-      } else if (kind === 'tick') {
-        playNote(920, 0.045, 'square', 0.04);
-      } else if (kind === 'power') {
-        playNote(620, 0.09, 'sine', 0.11);
-        setTimeout(() => playNote(980, 0.16, 'sine', 0.11), 80);
-      } else if (kind === 'win') {
-        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playNote(f, 0.25, 'triangle', 0.12), i * 100));
+      if (kind === 'hit') {
+        tone(240, 0.08, 'sawtooth', 0.12);
+        setTimeout(() => tone(120, 0.14, 'sawtooth', 0.12), 55);
+      } else if (kind === 'super') {
+        tone(520, 0.07, 'square', 0.11);
+        setTimeout(() => tone(780, 0.09, 'square', 0.11), 60);
+        setTimeout(() => tone(1040, 0.18, 'triangle', 0.12), 120);
+      } else if (kind === 'heal') {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'sine', 0.1), i * 85));
+      } else if (kind === 'orb') {
+        tone(420, 0.08, 'sine', 0.1);
+        setTimeout(() => tone(680, 0.12, 'sine', 0.1), 90);
+      } else if (kind === 'catch') {
+        [523, 659, 784, 987, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.11), i * 90));
+      } else if (kind === 'encounter') {
+        [330, 440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.09, 'sawtooth', 0.08), i * 50));
+      } else if (kind === 'levelup') {
+        [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.2, 'triangle', 0.12), i * 80));
+      } else if (kind === 'faint') {
+        [320, 260, 200, 130].forEach((f, i) => setTimeout(() => tone(f, 0.14, 'sawtooth', 0.1), i * 75));
       }
     }
 
     document.getElementById('btnAudio').addEventListener('click', () => {
       musicOn = !musicOn;
       document.getElementById('btnAudio').textContent = musicOn ? '🔊 Musik: ON' : '🔇 Musik: OFF';
-      if (musicOn) startBgm(DIFFICULTIES[selectedDiff].bgmTempo);
+      if (musicOn) playBgm(mode === 'BATTLE' ? 'battle' : 'town');
       else stopBgm();
     });
 
     // =========================================================================
-    // 3. KONFIGURASI KESULITAN & 5 LEVEL + BANK 45 TEKA-TEKI TERVERIFIKASI
+    // 3. DATABASE KAMPUSMON (SPECIES, JURUS, & GRAFIK VEKTOR HD)
     // =========================================================================
-    const DIFFICULTIES = {
-      EASY: {
-        name: 'Mudah (Maba)',
-        timePerQ: 35,
-        lives: 4,
-        healOnLevelClear: true,
-        fiftyCount: 2,
-        freezeCount: 2,
-        scoreMult: 1,
-        bgmTempo: 320
+    // Siklus Keunggulan Tipe: TI > ILKOM > MANAJEMEN > SI > TI
+    const TYPE_SUPER = {
+      TI: 'ILKOM',
+      ILKOM: 'MANAJEMEN',
+      MANAJEMEN: 'SI',
+      SI: 'TI'
+    };
+
+    const TYPE_COLOR = {
+      TI: '#38bdf8',
+      SI: '#a855f7',
+      ILKOM: '#22c55e',
+      MANAJEMEN: '#f59e0b',
+      BOSS: '#ef4444'
+    };
+
+    const MOVES = {
+      tackle:    { name: 'Serbuan SKS', type: 'NORMAL', power: 14, kind: 'atk', color: '#e2e8f0', desc: 'Serangan fisik cepat.' },
+      voltCode:  { name: 'Kilat Syntax', type: 'TI', power: 20, kind: 'atk', color: '#38bdf8', desc: 'Sengatan kode listrik.' },
+      overclock: { name: 'Overclock', type: 'TI', power: 0, kind: 'buff', color: '#7dd3fc', desc: 'Naikkan Attack +30%.' },
+      sqlBeam:   { name: 'Query Laser', type: 'SI', power: 20, kind: 'atk', color: '#c084fc', desc: 'Sinar relasi database.' },
+      firewall:  { name: 'Enkripsi Pulih', type: 'SI', power: 22, kind: 'heal', color: '#a855f7', desc: 'Pulihkan 35% HP.' },
+      sonicMic:  { name: 'Gelombang Mic', type: 'ILKOM', power: 20, kind: 'atk', color: '#4ade80', desc: 'Dentuman suara siaran.' },
+      viralHype: { name: 'Viral Boost', type: 'ILKOM', power: 0, kind: 'buff', color: '#86efac', desc: 'Naikkan Attack +30%.' },
+      goldRush:  { name: 'Serangan Profit', type: 'MANAJEMEN', power: 20, kind: 'atk', color: '#fbbf24', desc: 'Hujan koin emas tajam.' },
+      auditHeal: { name: 'Dana Darurat', type: 'MANAJEMEN', power: 22, kind: 'heal', color: '#fde047', desc: 'Pulihkan 35% HP.' },
+      hyperBeam: { name: 'Revisi Total!', type: 'BOSS', power: 27, kind: 'atk', color: '#ef4444', desc: 'Serangan maut coretan merah!' },
+      bugBite:   { name: 'Gigitan Bug', type: 'TI', power: 17, kind: 'atk', color: '#38bdf8', desc: 'Error mendadak.' },
+      deadline:  { name: 'Hantaman Jam', type: 'MANAJEMEN', power: 18, kind: 'atk', color: '#f97316', desc: 'Tekanan tenggat waktu.' },
+      caffeine:  { name: 'Tumpahan Kopi', type: 'ILKOM', power: 17, kind: 'atk', color: '#a16207', desc: 'Semburan espresso panas.' }
+    };
+
+    const SPECIES = {
+      cyberbot: {
+        id: 'cyberbot', name: 'Cyberbot', type: 'TI', major: 'Teknik Informatika',
+        desc: 'Robot prosesor neon super cepat.',
+        baseHp: 56, baseAtk: 15, moves: ['tackle', 'voltCode', 'overclock', 'bugBite']
       },
-      NORMAL: {
-        name: 'Normal (Skripsi)',
-        timePerQ: 22,
-        lives: 3,
-        healOnLevelClear: false,
-        fiftyCount: 1,
-        freezeCount: 1,
-        scoreMult: 1.5,
-        bgmTempo: 250
+      datalynx: {
+        id: 'datalynx', name: 'Datalynx', type: 'SI', major: 'Sistem Informasi',
+        desc: 'Rubah kristal penjaga server SIAKAD.',
+        baseHp: 60, baseAtk: 14, moves: ['tackle', 'sqlBeam', 'firewall', 'overclock']
       },
-      HARD: {
-        name: 'Sulit (Cumlaude)',
-        timePerQ: 14,
-        lives: 2,
-        healOnLevelClear: false,
-        fiftyCount: 1,
-        freezeCount: 0,
-        scoreMult: 2.2,
-        bgmTempo: 195
+      voxowl: {
+        id: 'voxowl', name: 'Voxowl', type: 'ILKOM', major: 'Ilmu Komunikasi',
+        desc: 'Burung hantu penyiar gelombang sonik.',
+        baseHp: 54, baseAtk: 16, moves: ['tackle', 'sonicMic', 'viralHype', 'caffeine']
+      },
+      bullion: {
+        id: 'bullion', name: 'Bullion', type: 'MANAJEMEN', major: 'Manajemen',
+        desc: 'Singa zirah emas ahli strategi pasar.',
+        baseHp: 62, baseAtk: 15, moves: ['tackle', 'goldRush', 'auditHeal', 'deadline']
+      },
+      bugmite: {
+        id: 'bugmite', name: 'Bugmite', type: 'TI', major: 'Liar',
+        desc: 'Serangga glich dari Lab Komputer.',
+        baseHp: 46, baseAtk: 13, moves: ['tackle', 'bugBite', 'voltCode']
+      },
+      kopighost: {
+        id: 'kopighost', name: 'Kopighost', type: 'ILKOM', major: 'Liar',
+        desc: 'Roh cangkir espresso begadang.',
+        baseHp: 48, baseAtk: 14, moves: ['tackle', 'caffeine', 'sonicMic']
+      },
+      ledgerpup: {
+        id: 'ledgerpup', name: 'Ledgerpup', type: 'MANAJEMEN', major: 'Liar',
+        desc: 'Anjing penjaga buku kas kampus.',
+        baseHp: 52, baseAtk: 13, moves: ['tackle', 'deadline', 'goldRush']
+      },
+      skripsaur: {
+        id: 'skripsaur', name: 'Skripsaur', type: 'SI', major: 'Liar Langka',
+        desc: 'Naga kertas tebal berlapis data.',
+        baseHp: 58, baseAtk: 15, moves: ['tackle', 'sqlBeam', 'firewall']
+      },
+      revisius: {
+        id: 'revisius', name: 'Prof. Revisius', type: 'BOSS', major: 'Rektorat',
+        desc: 'Penjaga puncak sidang skripsi!',
+        baseHp: 95, baseAtk: 19, moves: ['hyperBeam', 'sqlBeam', 'goldRush', 'firewall']
       }
     };
 
-    const LEVELS = [
-      {
-        id: 0,
-        title: 'Lantai 1 • Perpustakaan Pusat',
-        short: 'Perpustakaan',
-        topic: 'Logika & Pola',
-        accent: '#38bdf8',
-        rgb: '56, 189, 248',
-        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
-        questions: {
-          EASY: [
-            {
-              visual: { type: 'seq', items: ['2', '4', '8', '16', '?'] },
-              q: 'Nomor rak buku rahasia mengikuti pola di atas. Angka berapa yang membuka kunci berikutnya?',
-              options: ['32', '24', '30', '20'],
-              answer: '32',
-              explain: 'Setiap angka dikalikan 2: 16 × 2 = 32.'
-            },
-            {
-              visual: { type: 'cipher', label: 'TEKA-TEKI KLASIK', text: '📖 ? 📖' },
-              q: 'Aku memiliki banyak halaman tetapi tidak punya rumah, punya punggung tetapi tidak punya tulang. Apakah aku?',
-              options: ['Buku', 'Papan Tulis', 'Kalender Meja', 'Rak Besi'],
-              answer: 'Buku',
-              explain: 'Buku memiliki halaman (pages) dan punggung buku (spine).'
-            },
-            {
-              visual: { type: 'seq', items: ['HARI INI', '+1', '+2 = JUMAT'] },
-              q: 'Jika 2 hari lagi adalah hari Jumat, maka hari apakah sekarang?',
-              options: ['Rabu', 'Kamis', 'Selasa', 'Sabtu'],
-              answer: 'Rabu',
-              explain: 'Mundur 2 hari dari Jumat: Kamis (1), lalu Rabu (2).'
-            }
-          ],
-          NORMAL: [
-            {
-              visual: { type: 'seq', items: ['3', '6', '11', '18', '27', '?'] },
-              q: 'Kode akses katalog perpustakaan mengikuti deret berikut. Berapakah angka selanjutnya?',
-              options: ['38', '36', '40', '35'],
-              answer: '38',
-              explain: 'Selisihnya bilangan ganjil berurutan (+3, +5, +7, +9, +11): 27 + 11 = 38.'
-            },
-            {
-              visual: { type: 'code', lines: ['[Kiri]  Andi  ←  Budi', '[Kanan] Budi  →  Citra'] },
-              q: 'Di meja baca, Andi duduk di sebelah kiri Budi, dan Citra duduk di sebelah kanan Budi. Siapakah yang duduk di tengah?',
-              options: ['Budi', 'Andi', 'Citra', 'Tidak dapat ditentukan'],
-              answer: 'Budi',
-              explain: 'Urutan duduk dari kiri ke kanan adalah Andi — Budi — Citra.'
-            },
-            {
-              visual: { type: 'cipher', label: 'JAM DINDING PERPUSTAKAAN', text: '04 : 00' },
-              q: 'Pada pukul 03.00 sudut jarum jam adalah 90°. Berapakah sudut terkecil antara jarum jam dan menit tepat pukul 04.00?',
-              options: ['120°', '100°', '150°', '135°'],
-              answer: '120°',
-              explain: 'Setiap 1 jam bernilai 360° ÷ 12 = 30°. Untuk 4 jam: 4 × 30° = 120°.'
-            }
-          ],
-          HARD: [
-            {
-              visual: { type: 'seq', items: ['4', '9', '19', '39', '79', '?'] },
-              q: 'Pecahkan pola kunci brankas arsip langka berikut dalam waktu singkat!',
-              options: ['159', '149', '158', '161'],
-              answer: '159',
-              explain: 'Polanya (×2 + 1): 79 × 2 + 1 = 159.'
-            },
-            {
-              visual: { type: 'code', lines: ['Loker A: "Kunci di sini"', 'Loker B: "Kunci BUKAN di sini"', 'Loker C: "Kunci BUKAN di A"'] },
-              q: 'Hanya 1 loker berisi kunci, dan HANYA 1 label yang jujur. Di loker manakah kuncinya?',
-              options: ['Loker B', 'Loker A', 'Loker C', 'Semua kosong'],
-              answer: 'Loker B',
-              explain: 'Jika kunci di B: Label A salah, Label B salah, hanya Label C yang benar (tepat 1 pernyataan jujur).'
-            },
-            {
-              visual: { type: 'ledger', rows: [['5 Mesin Fotokopi', '5 Bundel = 5 Menit'], ['100 Mesin Fotokopi', '100 Bundel = ? Menit']] },
-              q: '5 mesin fotokopi butuh 5 menit untuk mencetak 5 bundel skripsi. Berapa menit waktu 100 mesin mencetak 100 bundel?',
-              options: ['5 menit', '100 menit', '20 menit', '1 menit'],
-              answer: '5 menit',
-              explain: 'Tiap 1 mesin mencetak 1 bundel dalam 5 menit secara paralel, jadi 100 mesin tetap butuh 5 menit.'
-            }
-          ]
+    function createMon(speciesId, level) {
+      const sp = SPECIES[speciesId];
+      const maxHp = Math.round(sp.baseHp + level * 6.5);
+      const atk = Math.round(sp.baseAtk + level * 2.1);
+      return {
+        uid: Math.random().toString(36).slice(2),
+        speciesId,
+        name: sp.name,
+        type: sp.type,
+        level,
+        hp: maxHp,
+        maxHp,
+        atk,
+        atkBoost: 1,
+        exp: 0,
+        expNext: level * 45,
+        moves: [...sp.moves]
+      };
+    }
+
+    function getEffectiveness(moveType, defType) {
+      if (moveType === 'NORMAL' || moveType === 'BOSS' || defType === 'BOSS') return 1;
+      if (TYPE_SUPER[moveType] === defType) return 1.5;
+      if (TYPE_SUPER[defType] === moveType) return 0.65;
+      return 1;
+    }
+
+    // ==================== RENDERER MONSTER VEKTOR HD ====================
+    // Setiap makhluk digambar dengan kurva Bezier, gradasi lembut, sorotan mata, & animasi bernapas!
+    function drawMonster(g, id, x, y, scale, flip = false, t = 0) {
+      const bob = Math.sin(t * 3.4) * 5;
+      g.save();
+      g.translate(x, y + bob);
+      g.scale(flip ? -scale : scale, scale);
+
+      // Bayangan lantai lembut
+      g.fillStyle = 'rgba(2, 6, 23, 0.35)';
+      g.beginPath();
+      g.ellipse(0, 56 - bob * 0.4, 42, 11, 0, 0, Math.PI * 2);
+      g.fill();
+
+      if (id === 'cyberbot') {
+        // Aura listrik
+        const aura = g.createRadialGradient(0, 0, 12, 0, 0, 62);
+        aura.addColorStop(0, 'rgba(56, 189, 248, 0.38)');
+        aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        g.fillStyle = aura;
+        g.beginPath(); g.arc(0, 0, 62, 0, Math.PI * 2); g.fill();
+
+        // Antena petir
+        g.strokeStyle = '#38bdf8'; g.lineWidth = 4; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(0, -34); g.lineTo(0, -52); g.stroke();
+        g.fillStyle = '#fde047'; g.beginPath(); g.arc(0, -55, 6, 0, Math.PI * 2); g.fill();
+
+        // Badan robot futuristik
+        const bodyGrad = g.createLinearGradient(-35, -35, 35, 40);
+        bodyGrad.addColorStop(0, '#e0f2fe');
+        bodyGrad.addColorStop(0.5, '#38bdf8');
+        bodyGrad.addColorStop(1, '#0369a1');
+        g.fillStyle = bodyGrad;
+        roundRect(g, -34, -34, 68, 66, 20); g.fill();
+        g.strokeStyle = '#bae6fd'; g.lineWidth = 2.5; g.stroke();
+
+        // Layar wajah gelap dengan mata LED neon
+        g.fillStyle = '#0f172a';
+        roundRect(g, -25, -20, 50, 30, 10); g.fill();
+        g.fillStyle = '#38bdf8';
+        g.beginPath(); g.ellipse(-10, -5, 5.5, 7, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(10, -5, 5.5, 7, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.arc(-11, -7, 2, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(9, -7, 2, 0, Math.PI * 2); g.fill();
+
+        // Tangan melayang
+        const armY = Math.sin(t * 5) * 4;
+        g.fillStyle = '#0284c7';
+        roundRect(g, -48, -6 + armY, 12, 26, 6); g.fill();
+        roundRect(g, 36, -6 - armY, 12, 26, 6); g.fill();
+        // Inti dada
+        g.fillStyle = '#fde047';
+        g.beginPath(); g.arc(0, 20, 6, 0, Math.PI * 2); g.fill();
+
+      } else if (id === 'datalynx') {
+        // Ekor kristal holografis
+        const tailWave = Math.sin(t * 4) * 6;
+        g.fillStyle = '#c084fc';
+        g.beginPath();
+        g.moveTo(22, 22);
+        g.quadraticCurveTo(58, -10 + tailWave, 46, -34 + tailWave);
+        g.quadraticCurveTo(28, -12, 16, 10);
+        g.fill();
+
+        // Badan rubah ungu-indigo
+        const fGrad = g.createLinearGradient(0, -36, 0, 42);
+        fGrad.addColorStop(0, '#e9d5ff');
+        fGrad.addColorStop(0.5, '#a855f7');
+        fGrad.addColorStop(1, '#581c87');
+        g.fillStyle = fGrad;
+        g.beginPath(); g.ellipse(0, 18, 28, 26, 0, 0, Math.PI * 2); g.fill();
+
+        // Kepala & telinga runcing
+        g.beginPath(); g.arc(0, -14, 25, 0, Math.PI * 2); g.fill();
+        // Telinga kiri & kanan
+        g.beginPath(); g.moveTo(-22, -26); g.lineTo(-32, -56); g.lineTo(-4, -36); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(22, -26); g.lineTo(32, -56); g.lineTo(4, -36); g.closePath(); g.fill();
+        g.fillStyle = '#f5d0fe';
+        g.beginPath(); g.moveTo(-18, -30); g.lineTo(-26, -48); g.lineTo(-9, -35); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(18, -30); g.lineTo(26, -48); g.lineTo(9, -35); g.closePath(); g.fill();
+
+        // Permata data di dahi
+        g.fillStyle = '#38bdf8';
+        g.beginPath(); g.moveTo(0, -32); g.lineTo(6, -24); g.lineTo(0, -16); g.lineTo(-6, -24); g.closePath(); g.fill();
+
+        // Mata bersinar
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.ellipse(-10, -12, 4.5, 6, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(10, -12, 4.5, 6, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff';
+        g.beginPath(); g.arc(-11, -14, 1.8, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(9, -14, 1.8, 0, Math.PI * 2); g.fill();
+
+        // Syal bulu putih
+        g.fillStyle = '#f8fafc';
+        g.beginPath(); g.ellipse(0, 6, 20, 8, 0, 0, Math.PI * 2); g.fill();
+
+      } else if (id === 'voxowl') {
+        // Gelombang suara di belakang
+        g.strokeStyle = 'rgba(74, 222, 128, 0.45)';
+        g.lineWidth = 3;
+        const rPulse = 46 + (t * 20) % 16;
+        g.beginPath(); g.arc(0, -2, rPulse, 0, Math.PI * 2); g.stroke();
+
+        // Sayap mengepak
+        const wingAng = Math.sin(t * 7) * 0.22;
+        g.fillStyle = '#15803d';
+        g.save(); g.translate(-26, 4); g.rotate(-0.4 + wingAng);
+        g.beginPath(); g.ellipse(-14, 0, 22, 12, 0, 0, Math.PI * 2); g.fill(); g.restore();
+        g.save(); g.translate(26, 4); g.rotate(0.4 - wingAng);
+        g.beginPath(); g.ellipse(14, 0, 22, 12, 0, 0, Math.PI * 2); g.fill(); g.restore();
+
+        // Tubuh burung hantu hijau zamrud
+        const oGrad = g.createLinearGradient(0, -38, 0, 42);
+        oGrad.addColorStop(0, '#86efac');
+        oGrad.addColorStop(0.55, '#22c55e');
+        oGrad.addColorStop(1, '#14532d');
+        g.fillStyle = oGrad;
+        g.beginPath(); g.ellipse(0, 4, 31, 38, 0, 0, Math.PI * 2); g.fill();
+
+        // Perut krem
+        g.fillStyle = '#dcfce7';
+        g.beginPath(); g.ellipse(0, 18, 20, 21, 0, 0, Math.PI * 2); g.fill();
+
+        // Headphone penyiar di kepala
+        g.strokeStyle = '#0f172a'; g.lineWidth = 5;
+        g.beginPath(); g.arc(0, -10, 32, Math.PI * 1.05, Math.PI * -0.05); g.stroke();
+        g.fillStyle = '#fbbf24';
+        roundRect(g, -36, -18, 10, 20, 5); g.fill();
+        roundRect(g, 26, -18, 10, 20, 5); g.fill();
+
+        // Mata bulat besar & paruh
+        g.fillStyle = '#fff';
+        g.beginPath(); g.arc(-11, -10, 9.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(11, -10, 9.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.arc(-10, -10, 5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(10, -10, 5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f59e0b';
+        g.beginPath(); g.moveTo(0, -4); g.lineTo(6, 4); g.lineTo(-6, 4); g.closePath(); g.fill();
+
+      } else if (id === 'bullion') {
+        // Surai api emas
+        g.fillStyle = '#ea580c';
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + t * 0.4;
+          g.beginPath();
+          g.arc(Math.cos(a) * 28, -8 + Math.sin(a) * 28, 13, 0, Math.PI * 2);
+          g.fill();
         }
+        // Tubuh singa emas
+        const bGrad = g.createLinearGradient(-30, -35, 30, 42);
+        bGrad.addColorStop(0, '#fef08a');
+        bGrad.addColorStop(0.5, '#f59e0b');
+        bGrad.addColorStop(1, '#b45309');
+        g.fillStyle = bGrad;
+        g.beginPath(); g.ellipse(0, 22, 28, 24, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(0, -8, 25, 0, Math.PI * 2); g.fill();
+
+        // Mahkota emas kecil
+        g.fillStyle = '#fde047';
+        g.beginPath(); g.moveTo(-14, -30); g.lineTo(-10, -46); g.lineTo(0, -36); g.lineTo(10, -46); g.lineTo(14, -30); g.closePath(); g.fill();
+
+        // Mata tajam percaya diri
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.ellipse(-9, -9, 4.5, 5.5, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(9, -9, 4.5, 5.5, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff';
+        g.beginPath(); g.arc(-10, -11, 1.8, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(8, -11, 1.8, 0, Math.PI * 2); g.fill();
+        // Hidung & mulut
+        g.fillStyle = '#7c2d12';
+        g.beginPath(); g.moveTo(-5, -1); g.lineTo(5, -1); g.lineTo(0, 5); g.closePath(); g.fill();
+
+      } else if (id === 'bugmite') {
+        // Serangga neon biru-cyan
+        g.strokeStyle = '#38bdf8'; g.lineWidth = 3;
+        for (let s of [-1, 1]) {
+          g.beginPath(); g.moveTo(s * 20, 8); g.lineTo(s * 40, 20); g.stroke();
+          g.beginPath(); g.moveTo(s * 20, 20); g.lineTo(s * 38, 34); g.stroke();
+        }
+        const gB = g.createRadialGradient(-8, -8, 6, 0, 8, 36);
+        gB.addColorStop(0, '#67e8f9'); gB.addColorStop(1, '#0e7490');
+        g.fillStyle = gB;
+        g.beginPath(); g.ellipse(0, 10, 30, 26, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f43f5e';
+        g.beginPath(); g.arc(-11, 4, 6, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(11, 4, 6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff';
+        g.beginPath(); g.arc(-12, 2, 2, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(10, 2, 2, 0, Math.PI * 2); g.fill();
+
+      } else if (id === 'kopighost') {
+        // Uap hantu kopi
+        g.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        g.beginPath(); g.arc(Math.sin(t * 4) * 6, -42, 16, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(-10, -32, 12, 0, Math.PI * 2); g.fill();
+        // Cangkir
+        const cGrad = g.createLinearGradient(-26, -15, 26, 36);
+        cGrad.addColorStop(0, '#f8fafc'); cGrad.addColorStop(1, '#94a3b8');
+        g.fillStyle = cGrad;
+        roundRect(g, -26, -14, 52, 52, 12); g.fill();
+        // Gagang cangkir
+        g.strokeStyle = '#cbd5e1'; g.lineWidth = 6;
+        g.beginPath(); g.arc(26, 12, 13, -Math.PI / 2, Math.PI / 2); g.stroke();
+        // Kopi di atas
+        g.fillStyle = '#451a03';
+        g.beginPath(); g.ellipse(0, -14, 24, 7, 0, 0, Math.PI * 2); g.fill();
+        // Wajah lucu seram
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.arc(-10, 10, 4.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(10, 10, 4.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fbbf24';
+        g.beginPath(); g.arc(-10, 10, 2, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(10, 10, 2, 0, Math.PI * 2); g.fill();
+
+      } else if (id === 'ledgerpup') {
+        // Anjing penjaga koin emas
+        const lGrad = g.createLinearGradient(0, -30, 0, 40);
+        lGrad.addColorStop(0, '#fcd34d'); lGrad.addColorStop(1, '#d97706');
+        g.fillStyle = lGrad;
+        g.beginPath(); g.ellipse(0, 18, 28, 22, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(0, -10, 23, 0, Math.PI * 2); g.fill();
+        // Telinga terkulai
+        g.fillStyle = '#92400e';
+        g.beginPath(); g.ellipse(-24, -8, 8, 16, 0.25, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(24, -8, 8, 16, -0.25, 0, Math.PI * 2); g.fill();
+        // Kalung koin emas
+        g.fillStyle = '#ef4444'; roundRect(g, -18, 5, 36, 7, 4); g.fill();
+        g.fillStyle = '#fef08a'; g.beginPath(); g.arc(0, 11, 7, 0, Math.PI * 2); g.fill();
+        // Mata
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.arc(-9, -12, 4, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(9, -12, 4, 0, Math.PI * 2); g.fill();
+
+      } else if (id === 'skripsaur') {
+        // Naga kertas data ungu-biru
+        const sGrad = g.createLinearGradient(-34, -40, 34, 42);
+        sGrad.addColorStop(0, '#818cf8'); sGrad.addColorStop(1, '#4338ca');
+        g.fillStyle = sGrad;
+        // Sayap lembaran kertas
+        g.fillStyle = '#e0e7ff';
+        g.beginPath(); g.moveTo(-18, 0); g.lineTo(-54, -28); g.lineTo(-42, 16); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(18, 0); g.lineTo(54, -28); g.lineTo(42, 16); g.closePath(); g.fill();
+        // Badan naga
+        g.fillStyle = sGrad;
+        g.beginPath(); g.ellipse(0, 14, 28, 30, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(0, -20, 22, 0, Math.PI * 2); g.fill();
+        // Tanduk
+        g.fillStyle = '#fbbf24';
+        g.beginPath(); g.moveTo(-12, -36); g.lineTo(-20, -54); g.lineTo(-4, -40); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(12, -36); g.lineTo(20, -54); g.lineTo(4, -40); g.closePath(); g.fill();
+        // Mata
+        g.fillStyle = '#fef08a';
+        g.beginPath(); g.arc(-9, -22, 5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(9, -22, 5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.arc(-9, -22, 2.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(9, -22, 2.5, 0, Math.PI * 2); g.fill();
+
+      } else if (id === 'revisius') {
+        // BOSS PROF. REVISIUS — Aura merah menyala + Toga gelap + Kacamata bersinar
+        const bossAura = g.createRadialGradient(0, 0, 14, 0, 0, 74);
+        bossAura.addColorStop(0, 'rgba(239, 68, 68, 0.5)');
+        bossAura.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        g.fillStyle = bossAura;
+        g.beginPath(); g.arc(0, 0, 74, 0, Math.PI * 2); g.fill();
+
+        // Jubah Akademik Boss
+        const robeGrad = g.createLinearGradient(0, -10, 0, 52);
+        robeGrad.addColorStop(0, '#334155'); robeGrad.addColorStop(1, '#090d1a');
+        g.fillStyle = robeGrad;
+        g.beginPath(); g.moveTo(-36, 48); g.lineTo(-26, -8); g.lineTo(26, -8); g.lineTo(36, 48); g.closePath(); g.fill();
+        // Dasi merah menyala
+        g.fillStyle = '#ef4444';
+        g.beginPath(); g.moveTo(0, -4); g.lineTo(8, 28); g.lineTo(0, 38); g.lineTo(-8, 28); g.closePath(); g.fill();
+
+        // Kepala & Topi Toga
+        g.fillStyle = '#e2e8f0';
+        g.beginPath(); g.arc(0, -24, 22, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.moveTo(-36, -40); g.lineTo(0, -54); g.lineTo(36, -40); g.lineTo(0, -28); g.closePath(); g.fill();
+        g.strokeStyle = '#fbbf24'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(24, -38); g.lineTo(30, -20); g.stroke();
+
+        // Kacamata & mata merah berapi
+        g.strokeStyle = '#0f172a'; g.lineWidth = 3;
+        g.fillStyle = '#ef4444';
+        roundRect(g, -18, -30, 15, 10, 3); g.fill(); g.stroke();
+        roundRect(g, 3, -30, 15, 10, 3); g.fill(); g.stroke();
+        g.fillStyle = '#fef08a';
+        g.beginPath(); g.arc(-10, -25, 2.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(10, -25, 2.5, 0, Math.PI * 2); g.fill();
+
+        // Papan "REVISI" melayang di tangan
+        g.fillStyle = '#dc2626';
+        roundRect(g, 30, -6, 26, 34, 4); g.fill();
+        g.strokeStyle = '#fca5a5'; g.lineWidth = 2; g.stroke();
+      }
+
+      g.restore();
+    }
+
+    function roundRect(g, x, y, w, h, r) {
+      g.beginPath();
+      g.moveTo(x + r, y);
+      g.arcTo(x + w, y, x + w, y + h, r);
+      g.arcTo(x + w, y + h, x, y + h, r);
+      g.arcTo(x, y + h, x, y, r);
+      g.arcTo(x, y, x + w, y, r);
+      g.closePath();
+    }
+
+    // =========================================================================
+    // 4. PETA DUNIA KAMPUS (24x18 TILE HD)
+    // 0: Rumput Taman, 1: Jalan Paving, 2: Rumput Liar (Encounter!), 3: Pohon/Batas
+    // 4: Air Kolam, 5: Gedung Rektorat, 6: Gedung Kantin (Heal), 7: Gedung Lab
+    // =========================================================================
+    const TILE = 52;
+    const MAP_COLS = 24;
+    const MAP_ROWS = 18;
+    const worldMap = [
+      [3,3,3,3,3,3,3,3,3,5,5,5,5,5,5,3,3,3,3,3,3,3,3,3],
+      [3,2,2,2,2,0,0,0,0,5,5,5,5,5,5,0,0,0,0,2,2,2,2,3],
+      [3,2,2,2,2,0,1,1,1,1,1,1,1,1,1,1,1,1,0,2,2,2,2,3],
+      [3,2,2,2,0,0,1,0,0,0,0,1,1,0,0,0,0,1,0,0,2,2,2,3],
+      [3,0,0,0,0,0,1,0,4,4,0,1,1,0,4,4,0,1,0,0,0,0,0,3],
+      [3,7,7,7,7,0,1,0,4,4,0,1,1,0,4,4,0,1,0,6,6,6,6,3],
+      [3,7,7,7,7,0,1,0,0,0,0,1,1,0,0,0,0,1,0,6,6,6,6,3],
+      [3,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,3],
+      [3,0,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,1,0,0,0,1,0,3],
+      [3,2,1,2,2,0,1,0,2,2,0,1,1,0,2,2,0,1,0,2,2,1,2,3],
+      [3,2,1,2,2,0,1,0,2,2,0,1,1,0,2,2,0,1,0,2,2,1,2,3],
+      [3,2,1,2,2,0,1,0,0,0,0,1,1,0,0,0,0,1,0,2,2,1,2,3],
+      [3,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,3],
+      [3,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,3],
+      [3,2,2,2,2,0,1,0,2,2,0,1,1,0,2,2,0,1,0,2,2,2,2,3],
+      [3,2,2,2,2,0,1,0,2,2,0,1,1,0,2,2,0,1,0,2,2,2,2,3],
+      [3,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,3],
+      [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]
+    ];
+
+    const NPCS = [
+      {
+        id: 'healer', name: 'Barista Kantin Kopi', role: 'HEAL',
+        tx: 20.5, ty: 7.4, color: '#22c55e', badgeId: null, defeated: false,
+        dialog: 'Selamat datang di Kantin Kopi! Tim KampusMon-mu langsung ku-pulihkan 100% dan kuberi tambahan 1 KTM Orb gratis jika habis.'
       },
       {
-        id: 1,
-        title: 'Lantai 2 • Lab Teknik Informatika',
-        short: 'Lab TI',
-        topic: 'Biner & Kode',
-        accent: '#22c55e',
-        rgb: '34, 197, 94',
-        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
-        questions: {
-          EASY: [
-            {
-              visual: { type: 'code', lines: ['> Cek Perangkat Keras Laptop:', '> Memori kerja sementara (volatile)'] },
-              q: 'Komponen laptop manakah yang menyimpan data sementara saat aplikasi sedang berjalan?',
-              options: ['RAM', 'Power Supply', 'Monitor LCD', 'Heatsink'],
-              answer: 'RAM',
-              explain: 'RAM (Random Access Memory) adalah memori sementara untuk program yang aktif.'
-            },
-            {
-              visual: { type: 'seq', items: ['1', '0', '1', '→', '?'] },
-              q: 'Konversikan kode biner (basis 2) 101 menjadi angka desimal!',
-              options: ['5', '6', '3', '7'],
-              answer: '5',
-              explain: '(1×4) + (0×2) + (1×1) = 5.'
-            },
-            {
-              visual: { type: 'code', lines: ['let x = 10;', 'x = x + 5;', 'print(x);'] },
-              q: 'Berapakah output yang tampil di layar terminal dari potongan kode di atas?',
-              options: ['15', '10', '5', '105'],
-              answer: '15',
-              explain: 'Nilai awal x = 10 ditambah 5 menghasilkan 15.'
-            }
-          ],
-          NORMAL: [
-            {
-              visual: { type: 'code', lines: ['EVALUATE:', '(TRUE AND FALSE) OR TRUE'] },
-              q: 'Berapakah hasil akhir dari gerbang logika Boolean di atas?',
-              options: ['TRUE', 'FALSE', 'NULL', 'ERROR'],
-              answer: 'TRUE',
-              explain: '(TRUE AND FALSE) = FALSE, lalu FALSE OR TRUE menghasilkan TRUE.'
-            },
-            {
-              visual: { type: 'seq', items: ['1', '0', '1', '1', '0', '→ ?'] },
-              q: 'Ubah angka biner 10110 ke dalam bilangan desimal untuk membuka pintu Lab!',
-              options: ['22', '20', '26', '18'],
-              answer: '22',
-              explain: '16 + 0 + 4 + 2 + 0 = 22.'
-            },
-            {
-              visual: { type: 'code', lines: ['sum = 0', 'for i = 1 to 4:', '    sum = sum + i', 'output(sum)'] },
-              q: 'Berapakah nilai akhir variabel sum setelah perulangan selesai?',
-              options: ['10', '6', '12', '15'],
-              answer: '10',
-              explain: '1 + 2 + 3 + 4 = 10.'
-            }
-          ],
-          HARD: [
-            {
-              visual: { type: 'cipher', label: 'HEKSADESIMAL (BASIS 16)', text: '0x2F' },
-              q: 'Berapakah nilai desimal dari bilangan heksadesimal 2F?',
-              options: ['47', '45', '31', '52'],
-              answer: '47',
-              explain: '(2 × 16) + F(15) = 32 + 15 = 47.'
-            },
-            {
-              visual: { type: 'code', lines: ['Algorithm: Binary Search', 'Sorted Array Size: 1,024 items'] },
-              q: 'Berapa maksimal langkah pencarian Binary Search pada 1.024 data yang sudah terurut?',
-              options: ['10 langkah', '16 langkah', '512 langkah', '8 langkah'],
-              answer: '10 langkah',
-              explain: 'Binary Search membagi dua tiap langkah: log₂(1024) = 10.'
-            },
-            {
-              visual: { type: 'code', lines: ['a = 17; b = 5;', 'hasil = (a % b) * floor(a / b);'] },
-              q: 'Dengan % adalah sisa bagi (modulo), berapakah nilai akhir variabel hasil?',
-              options: ['6', '9', '10', '4'],
-              answer: '6',
-              explain: '17 % 5 = 2 dan floor(17 / 5) = 3, sehingga 2 × 3 = 6.'
-            }
-          ]
-        }
+        id: 'asdos1', name: 'Asdos Lab TI (Kak Raka)', role: 'TRAINER',
+        tx: 3.5, ty: 7.4, color: '#38bdf8', badgeId: 1, defeated: false,
+        team: [{ id: 'bugmite', lvl: 4 }, { id: 'cyberbot', lvl: 5 }],
+        dialog: 'Tunjukkan kemampuanmu sebelum menantang Rektorat! Ayo bertarung untuk Lencana Lab TI!'
       },
       {
-        id: 2,
-        title: 'Lantai 3 • Ruang Server Sistem Informasi',
-        short: 'Server SI',
-        topic: 'Database & Sistem',
-        accent: '#a855f7',
-        rgb: '168, 85, 247',
-        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
-        questions: {
-          EASY: [
-            {
-              visual: { type: 'ledger', rows: [['Kolom: NIM', '2026001 (Unik)'], ['Kolom: Nama', 'Raka Pratama']] },
-              q: 'Atribut unik (seperti NIM) yang membedakan setiap baris dalam tabel database disebut...',
-              options: ['Primary Key', 'Index Cache', 'Trigger', 'Backup Key'],
-              answer: 'Primary Key',
-              explain: 'Primary Key menjamin setiap baris data teridentifikasi secara unik.'
-            },
-            {
-              visual: { type: 'code', lines: ['_____ * FROM mahasiswa;'] },
-              q: 'Perintah SQL manakah yang tepat untuk mengambil dan menampilkan data dari tabel?',
-              options: ['SELECT', 'DELETE', 'DROP', 'ALTER'],
-              answer: 'SELECT',
-              explain: 'SELECT digunakan untuk membaca/mengambil data dari tabel database.'
-            },
-            {
-              visual: { type: 'code', lines: ['[Mahasiswa] ──(mengambil)── [Mata_Kuliah]'] },
-              q: 'Diagram yang memodelkan entitas data beserta hubungannya di database adalah...',
-              options: ['ERD', 'Gantt Chart', 'Pie Chart', 'Wireframe'],
-              answer: 'ERD',
-              explain: 'ERD (Entity Relationship Diagram) memetakan entitas dan relasinya.'
-            }
-          ],
-          NORMAL: [
-            {
-              visual: { type: 'code', lines: ['1 Mahasiswa  → Banyak Matkul', '1 Matkul     → Banyak Mahasiswa'] },
-              q: 'Jenis kardinalitas relasi database pada sistem KRS kampus di atas adalah...',
-              options: ['Many-to-Many (M:N)', 'One-to-One (1:1)', 'One-to-Many (1:N)', 'Zero-to-One'],
-              answer: 'Many-to-Many (M:N)',
-              explain: 'Kedua sisi sama-sama dapat terhubung dengan banyak baris di sisi lawan.'
-            },
-            {
-              visual: { type: 'code', lines: ['Tabel Nilai = [60, 75, 80, 90, 85]', 'SELECT COUNT(*) FROM Nilai WHERE skor >= 80;'] },
-              q: 'Berapakah angka yang dikembalikan oleh query SQL di atas?',
-              options: ['3', '2', '4', '5'],
-              answer: '3',
-              explain: 'Skor yang >= 80 ada tiga: 80, 90, dan 85.'
-            },
-            {
-              visual: { type: 'seq', items: ['Analisis', '→', 'Desain', '→', '?', '→', 'Uji'] },
-              q: 'Dalam siklus SDLC, tahap apa yang tepat mengisi tanda tanya sebelum Pengujian?',
-              options: ['Implementasi / Coding', 'Pensiun Sistem', 'Audit Pajak', 'Riset Pasar'],
-              answer: 'Implementasi / Coding',
-              explain: 'Urutan klasik SDLC: Analisis → Desain → Implementasi → Pengujian.'
-            }
-          ],
-          HARD: [
-            {
-              visual: { type: 'code', lines: ['Normalisasi Database: 1NF → 2NF → 3NF', 'A → B dan B → C (Non-Key)'] },
-              q: 'Syarat utama tabel memenuhi Bentuk Normal Ketiga (3NF) selain sudah 2NF adalah menghilangkan...',
-              options: ['Ketergantungan Transitif', 'Primary Key Tunggal', 'Semua Foreign Key', 'Tipe Data String'],
-              answer: 'Ketergantungan Transitif',
-              explain: '3NF melarang atribut non-key bergantung pada atribut non-key lainnya (transitif).'
-            },
-            {
-              visual: { type: 'ledger', rows: [['Tabel A (ID unik)', '4 baris'], ['Tabel B (ID unik)', '5 baris (2 cocok dengan A)']] },
-              q: 'Berapa jumlah baris yang dihasilkan oleh query A LEFT JOIN B berdasarkan ID unik tersebut?',
-              options: ['4 baris', '2 baris', '5 baris', '9 baris'],
-              answer: '4 baris',
-              explain: 'LEFT JOIN selalu mempertahankan seluruh baris tabel kiri (4 baris), dengan NULL untuk 2 baris yang tak cocok.'
-            },
-            {
-              visual: { type: 'code', lines: ["Username: admin' OR '1'='1 --", 'Status: Bypassed Auth!'] },
-              q: 'Teknik eksploitasi keamanan database dengan menyisipkan potongan perintah pada form login di atas disebut...',
-              options: ['SQL Injection', 'DDoS Flooding', 'ARP Spoofing', 'Man-in-the-Middle'],
-              answer: 'SQL Injection',
-              explain: 'SQL Injection memanipulasi query SQL lewat input yang tidak disanitasi.'
-            }
-          ]
-        }
+        id: 'asdos2', name: 'Asdos Media & Bisnis (Kak Nadia)', role: 'TRAINER',
+        tx: 11.5, ty: 12.4, color: '#f59e0b', badgeId: 2, defeated: false,
+        team: [{ id: 'kopighost', lvl: 5 }, { id: 'ledgerpup', lvl: 6 }],
+        dialog: 'Kalau mau lulus cepat, kalahkan timku dulu untuk mendapatkan Lencana Fakultas!'
       },
       {
-        id: 3,
-        title: 'Lantai 4 • Studio Ilmu Komunikasi',
-        short: 'Studio Ilkom',
-        topic: 'Sandi & Media',
-        accent: '#f59e0b',
-        rgb: '245, 158, 11',
-        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>`,
-        questions: {
-          EASY: [
-            {
-              visual: { type: 'seq', items: ['[ ? ]', '→ Pesan →', 'Media', '→ Audiens'] },
-              q: 'Dalam model komunikasi, pihak yang pertama kali menciptakan dan mengirim pesan disebut...',
-              options: ['Komunikator', 'Komunikan', 'Noise', 'Dekoder'],
-              answer: 'Komunikator',
-              explain: 'Komunikator adalah pengirim pesan, sedangkan komunikan adalah penerima.'
-            },
-            {
-              visual: { type: 'cipher', label: 'SANDI GESER +1 (A→B, B→C)', text: 'K A M P U S' },
-              q: 'Jika setiap huruf kata KAMPUS digeser maju +1 huruf dalam alfabet, menjadi kata sandi apakah?',
-              options: ['LBNQVT', 'LBMQUT', 'JZLOTA', 'LBNRWT'],
-              answer: 'LBNQVT',
-              explain: 'K→L, A→B, M→N, P→Q, U→V, S→T = LBNQVT.'
-            },
-            {
-              visual: { type: 'cipher', label: 'KODE RUANG REDAKSI', text: 'What • Who • Where...' },
-              q: 'Rumus standar kelengkapan informasi dalam penulisan berita jurnalistik dikenal sebagai...',
-              options: ['5W + 1H', '4P + 1C', '3R + 2S', 'SWOT'],
-              answer: '5W + 1H',
-              explain: 'What, Who, Where, When, Why, dan How.'
-            }
-          ],
-          NORMAL: [
-            {
-              visual: { type: 'cipher', label: 'DEKRIPSI CAESAR (MUNDUR -2 HURUF)', text: 'O G F K C' },
-              q: 'Geser mundur setiap huruf pada kode OGFKC sebanyak 2 langkah untuk menemukan kata aslinya!',
-              options: ['MEDIA', 'AUDIO', 'RADIO', 'BERITA'],
-              answer: 'MEDIA',
-              explain: 'O(-2)=M, G(-2)=E, F(-2)=D, K(-2)=I, C(-2)=A → MEDIA.'
-            },
-            {
-              visual: { type: 'code', lines: ['Headline TV & Portal Berita:', 'Menentukan topik apa yang', 'dianggap penting oleh publik.'] },
-              q: 'Kemampuan media massa memengaruhi prioritas isu yang dipikirkan masyarakat dijelaskan oleh teori...',
-              options: ['Agenda Setting', 'Uses & Gratifications', 'Spiral of Silence', 'Kultivasi'],
-              answer: 'Agenda Setting',
-              explain: 'Teori Agenda Setting (McCombs & Shaw) menyatakan media menentukan "what to think about".'
-            },
-            {
-              visual: { type: 'seq', items: ['Zona Intim', 'Zona Pribadi', 'Zona Sosial', 'Zona Publik'] },
-              q: 'Studi komunikasi nonverbal yang membahas penggunaan ruang dan jarak fisik antar pembicara disebut...',
-              options: ['Proksemika', 'Kinesika', 'Paralinguistik', 'Haptika'],
-              answer: 'Proksemika',
-              explain: 'Proksemika (Edward T. Hall) mengkaji ruang dan jarak dalam interaksi.'
-            }
-          ],
-          HARD: [
-            {
-              visual: { type: 'cipher', label: 'SANDI CERMIN ATBASH (A↔Z, B↔Y, C↔X)', text: 'K O D E' },
-              q: 'Enkripsikan kata KODE menggunakan sandi cermin alfabet Atbash (huruf ke-n ↔ huruf ke-27-n)!',
-              options: ['PLWV', 'PMWU', 'OLWV', 'PKXV'],
-              answer: 'PLWV',
-              explain: 'K(11)↔P(16), O(15)↔L(12), D(4)↔W(23), E(5)↔V(22) → PLWV.'
-            },
-            {
-              visual: { type: 'code', lines: ['Semiotika C.S. Peirce:', 'Asap Tebal  ⟹  Ada Api'] },
-              q: 'Hubungan tanda dengan objek secara sebab-akibat langsung (seperti asap menandakan api) disebut...',
-              options: ['Indeks', 'Ikon', 'Simbol', 'Metafora'],
-              answer: 'Indeks',
-              explain: 'Indeks memiliki hubungan kausal/eksistensial langsung, sedangkan Ikon kemiripan dan Simbol kesepakatan.'
-            },
-            {
-              visual: { type: 'code', lines: ['Filter Bubble Audiens:', 'Hanya percaya berita yang', 'sesuai keyakinan awalnya.'] },
-              q: 'Fenomena psikologi komunikasi di mana seseorang hanya mencari informasi yang membenarkan pendapatnya sendiri disebut...',
-              options: ['Confirmation Bias', 'Halo Effect', 'Framing Paradox', 'Third-Person Effect'],
-              answer: 'Confirmation Bias',
-              explain: 'Confirmation Bias membuat audiens selektif menerima informasi yang mendukung keyakinan awal.'
-            }
-          ]
-        }
-      },
-      {
-        id: 4,
-        title: 'Lantai 5 • Ruang Rektorat & Manajemen (BOSS)',
-        short: 'Rektorat',
-        topic: 'Strategi & Finansial',
-        accent: '#f43f5e',
-        rgb: '244, 63, 94',
-        svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
-        questions: {
-          EASY: [
-            {
-              visual: { type: 'seq', items: ['S', 'W', 'O', 'T'] },
-              q: 'Dalam analisis strategi bisnis SWOT, huruf O merupakan singkatan dari...',
-              options: ['Opportunities (Peluang)', 'Operations (Operasi)', 'Outputs (Keluaran)', 'Objectives (Tujuan)'],
-              answer: 'Opportunities (Peluang)',
-              explain: 'SWOT: Strengths, Weaknesses, Opportunities, Threats.'
-            },
-            {
-              visual: { type: 'ledger', rows: [['Modal / gelas', 'Rp8.000'], ['Harga Jual', 'Rp12.000'], ['Terjual', '10 gelas']] },
-              q: 'Berapakah total keuntungan bersih kedai kopi kampus dari penjualan 10 gelas tersebut?',
-              options: ['Rp40.000', 'Rp120.000', 'Rp80.000', 'Rp20.000'],
-              answer: 'Rp40.000',
-              explain: 'Laba per gelas = Rp4.000 × 10 gelas = Rp40.000.'
-            },
-            {
-              visual: { type: 'seq', items: ['Planning', 'Organizing', 'Actuating', '?'] },
-              q: 'Lengkapi fungsi dasar manajemen POAC menurut George R. Terry di atas!',
-              options: ['Controlling', 'Calculating', 'Creating', 'Consulting'],
-              answer: 'Controlling',
-              explain: 'POAC: Planning, Organizing, Actuating, Controlling.'
-            }
-          ],
-          NORMAL: [
-            {
-              visual: { type: 'ledger', rows: [['Biaya Tetap Acara', 'Rp1.000.000'], ['Harga Tiket', 'Rp50.000'], ['Biaya Variabel/Tiket', 'Rp30.000']] },
-              q: 'Berapa tiket minimal yang harus terjual agar acara mencapai Titik Impas (BEP)?',
-              options: ['50 tiket', '20 tiket', '40 tiket', '60 tiket'],
-              answer: '50 tiket',
-              explain: 'BEP = Biaya Tetap ÷ (Harga − Biaya Variabel) = 1.000.000 ÷ 20.000 = 50 tiket.'
-            },
-            {
-              visual: { type: 'ledger', rows: [['Harga Buku Awal', 'Rp100.000'], ['Diskon Bertingkat', '20% + 10%']] },
-              q: 'Buku Rp100.000 didiskon 20%, lalu harga setelah diskon dipotong lagi 10%. Berapa harga akhirnya?',
-              options: ['Rp72.000', 'Rp70.000', 'Rp75.000', 'Rp68.000'],
-              answer: 'Rp72.000',
-              explain: 'Rp100.000 − 20% = Rp80.000. Lalu Rp80.000 − 10% (Rp8.000) = Rp72.000.'
-            },
-            {
-              visual: { type: 'seq', items: ['Product', 'Price', 'Place', '?'] },
-              q: 'Dalam bauran pemasaran klasik 4P, unsur keempat yang melengkapi deret di atas adalah...',
-              options: ['Promotion', 'Profit', 'People', 'Process'],
-              answer: 'Promotion',
-              explain: '4P klasik pemasaran: Product, Price, Place, Promotion.'
-            }
-          ],
-          HARD: [
-            {
-              visual: { type: 'ledger', rows: [['Pendapatan (Revenue)', 'Rp200 juta'], ['HPP (COGS)', 'Rp120 juta'], ['Biaya Operasional', 'Rp30 juta']] },
-              q: 'Hitunglah persentase Net Profit Margin (Margin Laba Bersih) dari laporan startup kampus di atas!',
-              options: ['25%', '40%', '15%', '30%'],
-              answer: '25%',
-              explain: 'Laba bersih = 200 − 120 − 30 = 50 juta. Margin = (50 ÷ 200) × 100% = 25%.'
-            },
-            {
-              visual: { type: 'ledger', rows: [['Dana Awal', 'Rp10.000.000'], ['Bunga Majemuk', '10% / tahun'], ['Durasi', '2 Tahun']] },
-              q: 'Berapakah total saldo dana organisasi kampus setelah 2 tahun dengan bunga majemuk 10%/tahun?',
-              options: ['Rp12.100.000', 'Rp12.000.000', 'Rp12.200.000', 'Rp11.500.000'],
-              answer: 'Rp12.100.000',
-              explain: 'Tahun 1: 10jt × 1,1 = 11jt. Tahun 2: 11jt × 1,1 = Rp12.100.000.'
-            },
-            {
-              visual: { type: 'code', lines: ['Matriks Eisenhower:', 'Kuadran II = PENTING, tapi TIDAK MENDESAK'] },
-              q: 'Menurut Matriks Prioritas Eisenhower, tindakan manajemen waktu yang tepat untuk tugas Kuadran II adalah...',
-              options: ['Jadwalkan (Schedule)', 'Delegasikan (Delegate)', 'Eliminasi (Delete)', 'Kerjakan Panik Sekarang'],
-              answer: 'Jadwalkan (Schedule)',
-              explain: 'Kuadran I: Kerjakan Sekarang, Kuadran II: Jadwalkan, Kuadran III: Delegasikan, Kuadran IV: Eliminasi.'
-            }
-          ]
-        }
+        id: 'boss', name: 'BOSS: Prof. Revisius', role: 'BOSS',
+        tx: 11.5, ty: 2.5, color: '#ef4444', badgeId: 3, defeated: false,
+        team: [{ id: 'skripsaur', lvl: 7 }, { id: 'revisius', lvl: 8 }],
+        dialog: 'Hmph! Kamu berani menghadap ke Gedung Rektorat? Hadapi ujian akhirku — REVISI TOTAL!'
       }
     ];
 
     // =========================================================================
-    // 4. STATE GAME & NAVIGASI LAYAR
+    // 5. STATE GAME UTAMA
     // =========================================================================
-    let selectedDiff = 'NORMAL';
-    let unlockedLevel = 0;
-    let levelStars = [0, 0, 0, 0, 0];
-    let currentLevelIdx = 0;
-    let currentQIdx = 0;
-    let levelResults = []; // 'done' | 'missed'
-
-    let lives = 3;
-    let score = 0;
-    let combo = 0;
-    let maxCombo = 0;
-    let fiftyLeft = 1;
-    let freezeLeft = 1;
-
-    let timeLeft = 22;
-    let timeMax = 22;
-    let freezeRemaining = 0;
-    let timerRunning = false;
-    let lastTickSec = -1;
-    let lastFrameTime = 0;
-    let questionLocked = false;
-    let activeQuestions = [];
-
-    const screens = {
-      menu: document.getElementById('screenMenu'),
-      map: document.getElementById('screenMap'),
-      play: document.getElementById('screenPlay'),
-      result: document.getElementById('screenResult')
+    const DIFF_CFG = {
+      EASY:   { name: 'Mudah', lives: 3, enemyLvlMod: -1, catchBonus: 0.22, enemyDmgMult: 0.82 },
+      NORMAL: { name: 'Normal', lives: 3, enemyLvlMod: 0, catchBonus: 0.05, enemyDmgMult: 1.0 },
+      HARD:   { name: 'Sulit', lives: 2, enemyLvlMod: 1, catchBonus: -0.08, enemyDmgMult: 1.22 }
     };
 
-    function showScreen(name) {
-      Object.values(screens).forEach(s => s.classList.remove('active'));
-      screens[name].classList.add('active');
-      document.getElementById('btnHome').style.display = name === 'menu' ? 'none' : 'inline-flex';
-    }
+    let selectedStarter = 'cyberbot';
+    let selectedDiff = 'NORMAL';
+    let diff = DIFF_CFG.NORMAL;
+    let mode = 'MENU'; // 'MENU' | 'OVERWORLD' | 'BATTLE' | 'END'
 
-    function applyTheme(accent, rgb) {
-      document.documentElement.style.setProperty('--accent', accent);
-      document.documentElement.style.setProperty('--accent-glow', `rgba(${rgb}, 0.35)`);
-      themeColorRGB = rgb;
-    }
+    const player = {
+      x: 11.5 * TILE,
+      y: 15.5 * TILE,
+      speed: 205,
+      dir: 'up',
+      walkAnim: 0,
+      stepDist: 0,
+      lives: 3,
+      badges: new Set(),
+      orbs: 5,
+      coffees: 3,
+      party: [],
+      wins: 0
+    };
 
-    // Pilihan kesulitan di Menu
-    document.querySelectorAll('#diffGrid .diff-card').forEach(card => {
-      card.addEventListener('click', () => {
-        document.querySelectorAll('#diffGrid .diff-card').forEach(c => c.classList.remove('selected'));
-        card.classList.add('selected');
-        selectedDiff = card.dataset.diff;
-        playSfx('tick');
-      });
-    });
+    const keys = {};
+    let dialogOpen = false;
+    let dialogAction = null;
 
-    document.getElementById('btnHome').addEventListener('click', () => {
-      timerRunning = false;
-      applyTheme('#38bdf8', '56, 189, 248');
-      document.getElementById('topDiffLabel').textContent = '';
-      showScreen('menu');
-    });
-
-    document.getElementById('btnEnterMap').addEventListener('click', () => {
-      initAudio();
-      const cfg = DIFFICULTIES[selectedDiff];
-      lives = cfg.lives;
-      score = 0;
-      combo = 0;
-      maxCombo = 0;
-      fiftyLeft = cfg.fiftyCount;
-      freezeLeft = cfg.freezeCount;
-      unlockedLevel = 0;
-      levelStars = [0, 0, 0, 0, 0];
-
-      document.getElementById('topDiffLabel').textContent = `• ${cfg.name}`;
-      startBgm(cfg.bgmTempo);
-      renderMap();
-      showScreen('map');
-    });
+    // Battle State
+    let battle = null;
+    let fxParticles = [];
+    let globalTime = 0;
 
     // =========================================================================
-    // 5. PETA 5 LEVEL
+    // 6. MENU AWAL: RENDER PREVIEW STARTER HD
     // =========================================================================
-    function renderMap() {
-      document.getElementById('mapLives').textContent = `${lives} / ${DIFFICULTIES[selectedDiff].lives}`;
-      document.getElementById('mapScore').textContent = score;
-
-      const grid = document.getElementById('mapGrid');
+    function buildStarterMenu() {
+      const grid = document.getElementById('starterGrid');
       grid.innerHTML = '';
-
-      LEVELS.forEach((lvl, idx) => {
-        const isUnlocked = idx <= unlockedLevel;
-        const isCleared = levelStars[idx] > 0;
+      ['cyberbot', 'datalynx', 'voxowl', 'bullion'].forEach(id => {
+        const sp = SPECIES[id];
         const card = document.createElement('div');
-        card.className = `level-card ${isUnlocked ? 'unlocked' : 'locked'} ${isCleared ? 'cleared' : ''}`;
+        card.className = 'starter-card' + (id === selectedStarter ? ' selected' : '');
+        card.dataset.id = id;
         card.innerHTML = `
-          <div class="level-icon">${lvl.svg}</div>
-          <div style="font-size:11px; font-weight:800; color:${lvl.accent}; margin-bottom:2px;">LEVEL ${idx + 1}</div>
-          <h4>${lvl.short}</h4>
-          <p>${lvl.topic}</p>
-          <div class="stars-row">${isCleared ? '⭐'.repeat(levelStars[idx]) + '☆'.repeat(3 - levelStars[idx]) : (isUnlocked ? '🔓 Siap' : '🔒 Terkunci')}</div>
+          <canvas class="starter-preview" width="180" height="180"></canvas>
+          <h4>${sp.name}</h4>
+          <span class="type-pill type-${sp.type}">${sp.major}</span>
+          <p>${sp.desc}</p>
         `;
-        if (isUnlocked) {
-          card.addEventListener('click', () => startLevel(idx));
-        }
+        const pCan = card.querySelector('canvas');
+        const pCtx = pCan.getContext('2d');
+        drawMonster(pCtx, id, 90, 96, 1.15, false, 0.5);
+
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.starter-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          selectedStarter = id;
+          playSfx('orb');
+        });
         grid.appendChild(card);
       });
-
-      const nextIdx = Math.min(unlockedLevel, LEVELS.length - 1);
-      const nextBtn = document.getElementById('btnPlayNextLevel');
-      nextBtn.textContent = `Mainkan Level ${nextIdx + 1}: ${LEVELS[nextIdx].short} →`;
-      nextBtn.onclick = () => startLevel(nextIdx);
     }
+    buildStarterMenu();
 
-    // =========================================================================
-    // 6. GAMEPLAY LEVEL & RENDER VISUAL PUZZLE
-    // =========================================================================
-    function startLevel(idx) {
-      currentLevelIdx = idx;
-      currentQIdx = 0;
-      levelResults = [];
-      const lvl = LEVELS[idx];
-      applyTheme(lvl.accent, lvl.rgb);
-
-      // Ambil bank soal sesuai level & kesulitan
-      activeQuestions = lvl.questions[selectedDiff].map(q => ({ ...q }));
-      showScreen('play');
-      loadQuestion();
-    }
-
-    function renderVisualWidget(visual) {
-      const container = document.getElementById('visualWidget');
-      container.innerHTML = '';
-      if (!visual) return;
-
-      if (visual.type === 'seq') {
-        visual.items.forEach(item => {
-          const tile = document.createElement('div');
-          tile.className = 'seq-tile' + (item.includes('?') ? ' mystery' : '');
-          tile.textContent = item;
-          container.appendChild(tile);
-        });
-      } else if (visual.type === 'code') {
-        const pre = document.createElement('div');
-        pre.className = 'code-snippet';
-        pre.innerHTML = visual.lines.map(l => `<div>${escapeHtml(l)}</div>`).join('');
-        container.appendChild(pre);
-      } else if (visual.type === 'cipher') {
-        const box = document.createElement('div');
-        box.className = 'cipher-box';
-        box.innerHTML = `
-          <span style="font-size:11px; font-weight:800; color:var(--accent); letter-spacing:1px;">${visual.label}</span>
-          <span class="cipher-word">${visual.text}</span>
-        `;
-        container.appendChild(box);
-      } else if (visual.type === 'ledger') {
-        const card = document.createElement('div');
-        card.className = 'ledger-card';
-        visual.rows.forEach(([k, v]) => {
-          card.innerHTML += `<span style="color:#94a3b8;">${k}</span><strong style="color:#fde047; text-align:right;">${v}</strong>`;
-        });
-        container.appendChild(card);
-      }
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function updatePlayHud() {
-      const lvl = LEVELS[currentLevelIdx];
-      const cfg = DIFFICULTIES[selectedDiff];
-      document.getElementById('hudLevelTitle').textContent = lvl.title;
-      document.getElementById('hudSubtitle').textContent = `Teka-Teki ${currentQIdx + 1} dari ${activeQuestions.length}`;
-      document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, cfg.lives - lives));
-      document.getElementById('hudScore').textContent = score;
-
-      const comboEl = document.getElementById('comboBadge');
-      if (combo >= 2) {
-        comboEl.style.display = 'inline-block';
-        comboEl.textContent = `🔥 COMBO x${combo}`;
-      } else {
-        comboEl.style.display = 'none';
-      }
-
-      // Indikator titik progres soal
-      const prog = document.getElementById('qProgress');
-      prog.innerHTML = '';
-      for (let i = 0; i < activeQuestions.length; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'q-dot';
-        if (i < levelResults.length) dot.classList.add(levelResults[i]);
-        else if (i === currentQIdx) dot.classList.add('current');
-        prog.appendChild(dot);
-      }
-
-      // Tombol power-up
-      document.getElementById('countFifty').textContent = fiftyLeft;
-      document.getElementById('countFreeze').textContent = freezeLeft;
-      document.getElementById('btnFifty').disabled = fiftyLeft <= 0 || questionLocked;
-      document.getElementById('btnFreeze').disabled = freezeLeft <= 0 || questionLocked || freezeRemaining > 0;
-    }
-
-    function loadQuestion() {
-      questionLocked = false;
-      freezeRemaining = 0;
-      const qObj = activeQuestions[currentQIdx];
-      const cfg = DIFFICULTIES[selectedDiff];
-
-      // Waktu sedikit lebih ketat tiap naik lantai agar makin seru
-      timeMax = Math.max(9, cfg.timePerQ - currentLevelIdx);
-      timeLeft = timeMax;
-      lastTickSec = Math.ceil(timeLeft);
-
-      renderVisualWidget(qObj.visual);
-      document.getElementById('questionText').textContent = qObj.q;
-      document.getElementById('feedbackBox').style.display = 'none';
-
-      // Acak urutan pilihan jawaban
-      const shuffled = [...qObj.options].sort(() => Math.random() - 0.5);
-      const grid = document.getElementById('optionsGrid');
-      grid.innerHTML = '';
-      const labels = ['A', 'B', 'C', 'D'];
-
-      shuffled.forEach((optText, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'opt-btn';
-        btn.dataset.val = optText;
-        btn.innerHTML = `<span class="opt-key">${labels[i]}</span><span>${optText}</span>`;
-        btn.addEventListener('click', (e) => handleAnswer(optText, btn, e.clientX, e.clientY));
-        grid.appendChild(btn);
+    document.querySelectorAll('#diffRow .diff-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('#diffRow .diff-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedDiff = opt.dataset.diff;
+        playSfx('orb');
       });
+    });
 
-      updatePlayHud();
-      updateTimerUI();
+    document.getElementById('btnStartAdventure').addEventListener('click', startNewGame);
+    document.getElementById('btnRestartGame').addEventListener('click', () => {
+      document.getElementById('endModal').classList.add('hidden');
+      document.getElementById('menuModal').classList.remove('hidden');
+      mode = 'MENU';
+      stopBgm();
+    });
 
-      timerRunning = true;
-      lastFrameTime = performance.now();
-      requestAnimationFrame(timerLoop);
+    function startNewGame() {
+      initAudio();
+      diff = DIFF_CFG[selectedDiff];
+      player.x = 11.5 * TILE;
+      player.y = 15.5 * TILE;
+      player.dir = 'up';
+      player.stepDist = 0;
+      player.lives = diff.lives;
+      player.badges = new Set();
+      player.orbs = 6;
+      player.coffees = 3;
+      player.wins = 0;
+      player.party = [createMon(selectedStarter, 5)];
+
+      NPCS.forEach(n => n.defeated = false);
+
+      document.getElementById('menuModal').classList.add('hidden');
+      document.getElementById('overworldHud').style.display = 'block';
+      document.getElementById('battleUI').style.display = 'none';
+      mode = 'OVERWORLD';
+
+      updateOverworldHud();
+      playBgm('town');
+      openDialog(
+        'Panduan Kampus',
+        `Selamat datang! Kamu ditemani ${SPECIES[selectedStarter].name}. Jelajahi rumput hijau berkilau untuk melatih & menangkap KampusMon liar, pulihkan tim di Kantin Kopi (kanan), lalu kalahkan 2 Asdos & Boss Prof. Revisius di utara!`
+      );
+    }
+
+    document.getElementById('btnGuide').addEventListener('click', () => {
+      if (mode !== 'OVERWORLD') return;
+      openDialog(
+        'Misi Wisuda',
+        `1. Berjalan di rumput hijau tua untuk bertemu & menangkap KampusMon liar (pakai KTM Orb).\n2. Kalahkan Kak Raka (Kiri) & Kak Nadia (Tengah) untuk 2 Lencana.\n3. Pulihkan HP gratis kapan saja di Barista Kantin (Kanan).\n4. Kalahkan BOSS Prof. Revisius di depan Gedung Rektorat (Utara)!`
+      );
+    });
+
+    // =========================================================================
+    // 7. INPUT KEYBOARD & TOUCH
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (mode === 'OVERWORLD' && (k === 'e' || k === ' ' || k === 'enter')) {
+        e.preventDefault();
+        if (dialogOpen) closeDialog();
+        else tryInteractOverworld();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    document.querySelectorAll('.d-btn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const mapK = { up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright' }[dir];
+      const on = (e) => { e.preventDefault(); keys[mapK] = true; };
+      const off = (e) => { e.preventDefault(); keys[mapK] = false; };
+      btn.addEventListener('touchstart', on); btn.addEventListener('touchend', off);
+      btn.addEventListener('mousedown', on); btn.addEventListener('mouseup', off); btn.addEventListener('mouseleave', off);
+    });
+
+    document.getElementById('mobileActBtn').addEventListener('click', () => {
+      if (mode !== 'OVERWORLD') return;
+      if (dialogOpen) closeDialog();
+      else tryInteractOverworld();
+    });
+    document.getElementById('dialogCloseBtn').addEventListener('click', closeDialog);
+
+    function openDialog(speaker, text, onClose = null) {
+      dialogOpen = true;
+      dialogAction = onClose;
+      document.getElementById('dialogSpeaker').textContent = speaker;
+      document.getElementById('dialogText').innerText = text;
+      document.getElementById('dialogBox').style.display = 'block';
+    }
+
+    function closeDialog() {
+      dialogOpen = false;
+      document.getElementById('dialogBox').style.display = 'none';
+      const cb = dialogAction;
+      dialogAction = null;
+      if (cb) cb();
     }
 
     // =========================================================================
-    // 7. TIMER LOOP & POWER-UPS
+    // 8. LOGIKA OVERWORLD, HUD, & INTERAKSI NPC
     // =========================================================================
-    const CIRCUMFERENCE = 2 * Math.PI * 34;
+    function updateOverworldHud() {
+      document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, player.lives)) + '🖤'.repeat(Math.max(0, diff.lives - player.lives));
+      document.getElementById('hudBadges').textContent = `${player.badges.size} / 3 🏅`;
+      document.getElementById('hudBag').textContent = `${player.orbs} 🔵 | ${player.coffees} ☕`;
 
-    function updateTimerUI() {
-      const circle = document.getElementById('timerCircle');
-      const textEl = document.getElementById('timerText');
-      const wrap = document.getElementById('timerWrap');
+      // Nama Zona berdasarkan koordinat pemain
+      const ty = player.y / TILE, tx = player.x / TILE;
+      let zone = 'Alun-Alun Kampus';
+      if (ty < 4.5) zone = 'Pelataran Gedung Rektorat';
+      else if (tx < 6.5 && ty < 9) zone = 'Area Lab Teknik Informatika';
+      else if (tx > 17 && ty < 9) zone = 'Kantin Kopi & Klinik';
+      else if (ty > 13) zone = 'Taman Rumput Selatan';
+      document.getElementById('hudZone').textContent = zone;
 
-      const ratio = Math.max(0, timeLeft / timeMax);
-      circle.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
-      textEl.textContent = freezeRemaining > 0 ? '❄️' : Math.ceil(timeLeft);
+      // Render strip party (klik untuk ganti urutan depan)
+      const strip = document.getElementById('partyStrip');
+      strip.innerHTML = '';
+      player.party.forEach((mon, idx) => {
+        const div = document.createElement('div');
+        div.className = `party-mini ${idx === 0 ? 'lead' : ''} ${mon.hp <= 0 ? 'fainted' : ''}`;
+        const pct = Math.max(0, (mon.hp / mon.maxHp) * 100);
+        const barColor = pct > 50 ? '#22c55e' : pct > 22 ? '#f59e0b' : '#ef4444';
+        div.innerHTML = `
+          <div class="pm-name"><span>${idx === 0 ? '⭐ ' : ''}${mon.name}</span><span style="color:var(--gold);">Lv${mon.level}</span></div>
+          <div class="mini-hp-bar"><div class="mini-hp-fill" style="width:${pct}%; background:${barColor};"></div></div>
+        `;
+        div.title = 'Klik untuk jadikan pemimpin tim';
+        div.addEventListener('click', () => {
+          if (idx > 0 && mon.hp > 0) {
+            const temp = player.party[0];
+            player.party[0] = mon;
+            player.party[idx] = temp;
+            playSfx('orb');
+            updateOverworldHud();
+          }
+        });
+        strip.appendChild(div);
+      });
+    }
 
-      if (freezeRemaining > 0) {
-        circle.style.stroke = '#38bdf8';
-        wrap.classList.remove('urgent');
-      } else if (timeLeft <= 5) {
-        circle.style.stroke = '#ef4444';
-        wrap.classList.add('urgent');
-      } else if (ratio < 0.45) {
-        circle.style.stroke = '#f59e0b';
-        wrap.classList.remove('urgent');
+    function isSolidTile(gx, gy) {
+      if (gx < 0 || gy < 0 || gx >= MAP_COLS || gy >= MAP_ROWS) return true;
+      const t = worldMap[gy][gx];
+      return t === 3 || t === 4 || t === 5 || t === 6 || t === 7;
+    }
+
+    function canMoveTo(nx, ny) {
+      const r = 14;
+      const pts = [[nx - r, ny - r], [nx + r, ny - r], [nx - r, ny + r], [nx + r, ny + r]];
+      for (const [px, py] of pts) {
+        if (isSolidTile(Math.floor(px / TILE), Math.floor(py / TILE))) return false;
+      }
+      // Jangan tabrak NPC
+      for (const n of NPCS) {
+        if (Math.hypot(nx - n.tx * TILE, ny - n.ty * TILE) < 30) return false;
+      }
+      return true;
+    }
+
+    function getNearNpc() {
+      for (const n of NPCS) {
+        if (Math.hypot(player.x - n.tx * TILE, player.y - n.ty * TILE) < 68) return n;
+      }
+      return null;
+    }
+
+    function tryInteractOverworld() {
+      const npc = getNearNpc();
+      if (!npc) return;
+
+      if (npc.role === 'HEAL') {
+        player.party.forEach(m => m.hp = m.maxHp);
+        if (player.orbs < 2) player.orbs = 3;
+        if (player.coffees < 1) player.coffees = 2;
+        playSfx('heal');
+        updateOverworldHud();
+        openDialog(npc.name, npc.dialog);
+        return;
+      }
+
+      if (npc.defeated) {
+        openDialog(npc.name, 'Kamu sudah mengalahkanku! Terus latih timmu untuk menaklukkan seluruh kampus.');
+        return;
+      }
+
+      if (npc.role === 'BOSS' && player.badges.size < 2) {
+        openDialog(npc.name, `Kamu baru punya ${player.badges.size}/2 Lencana Asdos! Kalahkan Kak Raka (Lab TI di kiri) dan Kak Nadia (Tengah) terlebih dahulu sebelum menantangku.`);
+        return;
+      }
+
+      openDialog(npc.name, npc.dialog, () => {
+        const enemyTeam = npc.team.map(e => createMon(e.id, Math.max(2, e.lvl + diff.enemyLvlMod)));
+        triggerEncounter({ isWild: false, trainer: npc, enemyTeam });
+      });
+    }
+
+    function updateOverworld(dt) {
+      if (dialogOpen) return;
+
+      let vx = 0, vy = 0;
+      if (keys['w'] || keys['arrowup']) { vy -= 1; player.dir = 'up'; }
+      if (keys['s'] || keys['arrowdown']) { vy += 1; player.dir = 'down'; }
+      if (keys['a'] || keys['arrowleft']) { vx -= 1; player.dir = 'left'; }
+      if (keys['d'] || keys['arrowright']) { vx += 1; player.dir = 'right'; }
+
+      if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        const dx = (vx / len) * player.speed * dt;
+        const dy = (vy / len) * player.speed * dt;
+        let moved = 0;
+        if (canMoveTo(player.x + dx, player.y)) { player.x += dx; moved += Math.abs(dx); }
+        if (canMoveTo(player.x, player.y + dy)) { player.y += dy; moved += Math.abs(dy); }
+
+        if (moved > 0) {
+          player.walkAnim += dt * 10;
+          const gx = Math.floor(player.x / TILE);
+          const gy = Math.floor(player.y / TILE);
+          // Cek rumput liar (tile 2) untuk wild encounter!
+          if (worldMap[gy] && worldMap[gy][gx] === 2) {
+            player.stepDist += moved;
+            if (player.stepDist > 125) {
+              player.stepDist = 0;
+              if (Math.random() < 0.45) {
+                spawnWildEncounter(gy);
+                return;
+              }
+            }
+          }
+        }
       } else {
-        circle.style.stroke = LEVELS[currentLevelIdx].accent;
-        wrap.classList.remove('urgent');
+        player.walkAnim = 0;
+      }
+
+      // Prompt interaksi NPC terdekat
+      const near = getNearNpc();
+      const hint = document.getElementById('interactHint');
+      if (near) {
+        hint.textContent = near.role === 'HEAL'
+          ? `[E] Bicara dengan ${near.name} (Pulihkan HP)`
+          : `[E] Tantang ${near.name}`;
+        hint.style.display = 'block';
+      } else {
+        hint.style.display = 'none';
+      }
+      updateOverworldHud();
+    }
+
+    function spawnWildEncounter(gy) {
+      const wildPool = gy < 7
+        ? ['skripsaur', 'bugmite', 'kopighost', 'ledgerpup']
+        : ['bugmite', 'kopighost', 'ledgerpup'];
+      const chosen = wildPool[Math.floor(Math.random() * wildPool.length)];
+      const avgLvl = Math.max(3, Math.round(player.party[0].level - 1 + (gy < 7 ? 2 : 0) + diff.enemyLvlMod));
+      const lvl = Math.max(2, avgLvl + (Math.random() < 0.4 ? 1 : 0));
+      triggerEncounter({ isWild: true, trainer: null, enemyTeam: [createMon(chosen, lvl)] });
+    }
+
+    // =========================================================================
+    // 9. SISTEM BATTLE TURN-BASED ALA POKEMON
+    // =========================================================================
+    function triggerEncounter(config) {
+      mode = 'TRANSITION';
+      playSfx('encounter');
+      const flash = document.getElementById('flashTransition');
+      flash.style.opacity = '0.95';
+      setTimeout(() => { flash.style.opacity = '0'; }, 180);
+      setTimeout(() => { flash.style.opacity = '0.9'; }, 300);
+      setTimeout(() => {
+        flash.style.opacity = '0';
+        startBattle(config);
+      }, 480);
+    }
+
+    function startBattle(config) {
+      // Pastikan monster depan masih hidup
+      let activeIdx = player.party.findIndex(m => m.hp > 0);
+      if (activeIdx === -1) activeIdx = 0;
+
+      player.party.forEach(m => m.atkBoost = 1);
+      config.enemyTeam.forEach(m => m.atkBoost = 1);
+
+      battle = {
+        isWild: config.isWild,
+        trainer: config.trainer,
+        enemyTeam: config.enemyTeam,
+        enemyIdx: 0,
+        playerIdx: activeIdx,
+        subMenu: 'MAIN', // 'MAIN' | 'FIGHT' | 'BAG' | 'PARTY'
+        busy: false,
+        pAnim: { x: 0, flash: 0, scale: 1 },
+        eAnim: { x: 0, flash: 0, scale: 1 },
+        orbAnim: null
+      };
+
+      mode = 'BATTLE';
+      document.getElementById('overworldHud').style.display = 'none';
+      document.getElementById('battleUI').style.display = 'block';
+      playBgm('battle');
+
+      const enemy = getEnemyMon();
+      setBattleMsg(battle.isWild
+        ? `Seekor ${enemy.name} liar muncul dari rumput kampus! Apa tindakanmu?`
+        : `${battle.trainer.name} mengirim ${enemy.name} ke arena!`);
+      syncBattleHud();
+      renderBattleMenu();
+    }
+
+    function getPlayerMon() { return player.party[battle.playerIdx]; }
+    function getEnemyMon() { return battle.enemyTeam[battle.enemyIdx]; }
+
+    function setBattleMsg(txt) {
+      document.getElementById('battleMsg').textContent = txt;
+    }
+
+    function syncBattleHud() {
+      const p = getPlayerMon();
+      const e = getEnemyMon();
+
+      document.getElementById('pName').textContent = p.name;
+      const pType = document.getElementById('pType');
+      pType.textContent = p.type;
+      pType.className = `type-pill type-${p.type}`;
+      document.getElementById('pLvl').textContent = `Lv.${p.level}`;
+      const pPct = Math.max(0, (p.hp / p.maxHp) * 100);
+      const pFill = document.getElementById('pHpFill');
+      pFill.style.width = `${pPct}%`;
+      pFill.style.background = pPct > 50 ? 'linear-gradient(90deg,#16a34a,#4ade80)' : pPct > 22 ? 'linear-gradient(90deg,#d97706,#fbbf24)' : 'linear-gradient(90deg,#b91c1c,#f87171)';
+      document.getElementById('pHpText').textContent = `${p.hp} / ${p.maxHp}`;
+      document.getElementById('pExpFill').style.width = `${Math.min(100, (p.exp / p.expNext) * 100)}%`;
+
+      document.getElementById('eName').textContent = e.name;
+      const eType = document.getElementById('eType');
+      eType.textContent = e.type;
+      eType.className = `type-pill type-${e.type}`;
+      document.getElementById('eLvl').textContent = `Lv.${e.level}`;
+      const ePct = Math.max(0, (e.hp / e.maxHp) * 100);
+      const eFill = document.getElementById('eHpFill');
+      eFill.style.width = `${ePct}%`;
+      eFill.style.background = ePct > 50 ? 'linear-gradient(90deg,#16a34a,#4ade80)' : ePct > 22 ? 'linear-gradient(90deg,#d97706,#fbbf24)' : 'linear-gradient(90deg,#b91c1c,#f87171)';
+      document.getElementById('eHpText').textContent = `${e.hp} / ${e.maxHp}`;
+      document.getElementById('eTag').textContent = battle.isWild ? 'LIAR (BISA DITANGKAP)' : `TIM ${battle.trainer.name.toUpperCase()} (${battle.enemyIdx + 1}/${battle.enemyTeam.length})`;
+    }
+
+    function renderBattleMenu() {
+      const grid = document.getElementById('cmdGrid');
+      grid.innerHTML = '';
+      if (!battle) return;
+
+      const p = getPlayerMon();
+      const e = getEnemyMon();
+
+      if (battle.subMenu === 'MAIN') {
+        const items = [
+          { cls: 'fight', title: '⚔️ SERANG', sub: 'Pilih 4 jurus KampusMon', fn: () => { battle.subMenu = 'FIGHT'; renderBattleMenu(); } },
+          { cls: 'bag', title: '🎒 TAS ITEM', sub: `KTM Orb (${player.orbs}) • Kopi (${player.coffees})`, fn: () => { battle.subMenu = 'BAG'; renderBattleMenu(); } },
+          { cls: 'party', title: '🔄 GANTI TIM', sub: `${player.party.length}/4 KampusMon`, fn: () => { battle.subMenu = 'PARTY'; renderBattleMenu(); } },
+          { cls: 'run', title: '🏃 KABUR', sub: battle.isWild ? 'Kembali ke peta' : 'Tak bisa kabur dari duel', disabled: !battle.isWild, fn: tryRunBattle }
+        ];
+        items.forEach(it => {
+          const btn = document.createElement('button');
+          btn.className = `b-btn ${it.cls}`;
+          btn.disabled = battle.busy || !!it.disabled;
+          btn.innerHTML = `<div class="b-title"><span>${it.title}</span></div><div class="b-sub">${it.sub}</div>`;
+          btn.addEventListener('click', it.fn);
+          grid.appendChild(btn);
+        });
+      } else if (battle.subMenu === 'FIGHT') {
+        p.moves.forEach(mId => {
+          const mv = MOVES[mId];
+          const eff = mv.kind === 'atk' ? getEffectiveness(mv.type, e.type) : 1;
+          let tag = '';
+          if (eff > 1) tag = `<span class="eff-tag eff-super">2x EFEKTIF</span>`;
+          else if (eff < 1) tag = `<span class="eff-tag eff-weak">KURANG</span>`;
+          const btn = document.createElement('button');
+          btn.className = 'b-btn';
+          btn.disabled = battle.busy;
+          btn.innerHTML = `
+            <div class="b-title"><span>${mv.name}</span>${tag || `<span class="type-pill type-${mv.type === 'NORMAL' ? p.type : mv.type}">${mv.type}</span>`}</div>
+            <div class="b-sub">${mv.desc}</div>
+          `;
+          btn.addEventListener('click', () => executePlayerMove(mId));
+          grid.appendChild(btn);
+        });
+        addBackBtn(grid);
+      } else if (battle.subMenu === 'BAG') {
+        const orbBtn = document.createElement('button');
+        orbBtn.className = 'b-btn bag';
+        orbBtn.disabled = battle.busy || !battle.isWild || player.orbs <= 0 || player.party.length >= 4;
+        orbBtn.innerHTML = `
+          <div class="b-title"><span>🔵 Lempar KTM Orb</span><span>x${player.orbs}</span></div>
+          <div class="b-sub">${!battle.isWild ? 'Hanya untuk monster liar' : player.party.length >= 4 ? 'Tim sudah penuh (maks 4)' : 'Tangkap & rekrut ke tim!'}</div>
+        `;
+        orbBtn.addEventListener('click', executeThrowOrb);
+        grid.appendChild(orbBtn);
+
+        const cofBtn = document.createElement('button');
+        cofBtn.className = 'b-btn party';
+        cofBtn.disabled = battle.busy || player.coffees <= 0 || p.hp >= p.maxHp;
+        cofBtn.innerHTML = `
+          <div class="b-title"><span>☕ Minum Es Kopi</span><span>x${player.coffees}</span></div>
+          <div class="b-sub">Pulihkan +50% HP sekarang</div>
+        `;
+        cofBtn.addEventListener('click', executeUseCoffee);
+        grid.appendChild(cofBtn);
+        addBackBtn(grid);
+      } else if (battle.subMenu === 'PARTY') {
+        player.party.forEach((mon, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'b-btn';
+          btn.disabled = battle.busy || mon.hp <= 0 || idx === battle.playerIdx;
+          btn.innerHTML = `
+            <div class="b-title"><span>${mon.name} (Lv.${mon.level})</span><span class="type-pill type-${mon.type}">${mon.type}</span></div>
+            <div class="b-sub">HP: ${mon.hp}/${mon.maxHp} ${idx === battle.playerIdx ? '• AKTIF' : ''}</div>
+          `;
+          btn.addEventListener('click', () => executeSwitchMon(idx));
+          grid.appendChild(btn);
+        });
+        if (p.hp > 0) addBackBtn(grid);
       }
     }
 
-    function timerLoop(now) {
-      if (!timerRunning) return;
-      const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
-      lastFrameTime = now;
+    function addBackBtn(grid) {
+      const back = document.createElement('button');
+      back.className = 'b-btn run';
+      back.style.gridColumn = '1 / -1';
+      back.style.padding = '7px 12px';
+      back.innerHTML = `<div class="b-title" style="justify-content:center;">← Kembali</div>`;
+      back.addEventListener('click', () => { battle.subMenu = 'MAIN'; renderBattleMenu(); });
+      grid.appendChild(back);
+    }
 
-      if (freezeRemaining > 0) {
-        freezeRemaining = Math.max(0, freezeRemaining - dt);
-        if (freezeRemaining === 0) updatePlayHud();
+    function spawnBattleFx(x, y, color, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 210;
+        fxParticles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 3 + Math.random() * 5, color, life: 1 });
+      }
+    }
+
+    function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    async function executePlayerMove(mId) {
+      if (battle.busy) return;
+      battle.busy = true;
+      battle.subMenu = 'MAIN';
+      renderBattleMenu();
+
+      const p = getPlayerMon();
+      const e = getEnemyMon();
+      const mv = MOVES[mId];
+
+      setBattleMsg(`${p.name} menggunakan ${mv.name}!`);
+      battle.pAnim.x = 32;
+      await wait(200);
+      battle.pAnim.x = 0;
+
+      if (mv.kind === 'atk') {
+        const eff = getEffectiveness(mv.type, e.type);
+        const stab = mv.type === p.type ? 1.2 : 1.0;
+        const dmg = Math.max(4, Math.round(((mv.power + p.atk * 0.85) * p.atkBoost * stab * eff) * (0.9 + Math.random() * 0.2)));
+        e.hp = Math.max(0, e.hp - dmg);
+        battle.eAnim.flash = 0.45;
+        playSfx(eff > 1 ? 'super' : 'hit');
+        spawnBattleFx(CW * 0.72, CH * 0.34, mv.color, eff > 1 ? 34 : 20);
+        syncBattleHud();
+
+        let note = eff > 1 ? ' Sangat efektif!' : eff < 1 ? ' Kurang efektif...' : '';
+        setBattleMsg(`${p.name} menyerang dengan ${mv.name} (-${dmg} HP)!${note}`);
+      } else if (mv.kind === 'heal') {
+        const healAmt = Math.round(p.maxHp * 0.36);
+        p.hp = Math.min(p.maxHp, p.hp + healAmt);
+        playSfx('heal');
+        spawnBattleFx(CW * 0.28, CH * 0.54, '#4ade80', 22);
+        syncBattleHud();
+        setBattleMsg(`${p.name} memulihkan +${healAmt} HP!`);
+      } else if (mv.kind === 'buff') {
+        p.atkBoost = Math.min(1.9, p.atkBoost + 0.3);
+        playSfx('levelup');
+        spawnBattleFx(CW * 0.28, CH * 0.54, '#38bdf8', 22);
+        setBattleMsg(`Serangan ${p.name} meningkat tajam!`);
+      }
+
+      await wait(850);
+
+      if (e.hp <= 0) {
+        await handleEnemyFaint();
+        return;
+      }
+      await executeEnemyTurn();
+    }
+
+    async function executeUseCoffee() {
+      if (battle.busy) return;
+      battle.busy = true;
+      battle.subMenu = 'MAIN';
+      player.coffees--;
+      const p = getPlayerMon();
+      const heal = Math.round(p.maxHp * 0.52);
+      p.hp = Math.min(p.maxHp, p.hp + heal);
+      playSfx('heal');
+      spawnBattleFx(CW * 0.28, CH * 0.54, '#fbbf24', 24);
+      syncBattleHud();
+      setBattleMsg(`Kamu memberi Es Kopi ke ${p.name}! HP pulih +${heal}.`);
+      renderBattleMenu();
+      await wait(850);
+      await executeEnemyTurn();
+    }
+
+    async function executeSwitchMon(newIdx) {
+      if (battle.busy) return;
+      const wasFainted = getPlayerMon().hp <= 0;
+      battle.busy = true;
+      battle.playerIdx = newIdx;
+      battle.subMenu = 'MAIN';
+      playSfx('orb');
+      syncBattleHud();
+      setBattleMsg(`Maju, ${getPlayerMon().name}!`);
+      renderBattleMenu();
+      await wait(700);
+      if (wasFainted) {
+        battle.busy = false;
+        renderBattleMenu();
       } else {
-        timeLeft -= dt;
-        const sec = Math.ceil(timeLeft);
-        if (sec <= 5 && sec > 0 && sec !== lastTickSec) {
-          lastTickSec = sec;
-          playSfx('tick');
-        }
-        if (timeLeft <= 0) {
-          timeLeft = 0;
-          updateTimerUI();
-          handleTimeout();
+        await executeEnemyTurn();
+      }
+    }
+
+    async function executeThrowOrb() {
+      if (battle.busy || !battle.isWild) return;
+      battle.busy = true;
+      battle.subMenu = 'MAIN';
+      player.orbs--;
+      renderBattleMenu();
+
+      const e = getEnemyMon();
+      playSfx('orb');
+      setBattleMsg(`Kamu melempar KTM Orb ke arah ${e.name}...`);
+      battle.orbAnim = { progress: 0, wobble: 0 };
+
+      for (let i = 0; i <= 20; i++) {
+        battle.orbAnim.progress = i / 20;
+        await wait(24);
+      }
+      battle.eAnim.scale = 0.01;
+      spawnBattleFx(CW * 0.72, CH * 0.36, '#38bdf8', 24);
+
+      for (let w = 0; w < 3; w++) {
+        battle.orbAnim.wobble = (w % 2 === 0 ? 1 : -1);
+        playSfx('orb');
+        await wait(380);
+      }
+
+      const hpRatio = e.hp / e.maxHp;
+      const catchChance = Math.min(0.95, (1 - hpRatio * 0.65) + diff.catchBonus);
+      if (Math.random() < catchChance) {
+        playSfx('catch');
+        spawnBattleFx(CW * 0.72, CH * 0.36, '#fbbf24', 36);
+        player.party.push(e);
+        setBattleMsg(`🎉 Berhasil! ${e.name} (Lv.${e.level}) resmi bergabung ke timmu!`);
+        await wait(1400);
+        endBattleToOverworld();
+      } else {
+        battle.orbAnim = null;
+        battle.eAnim.scale = 1;
+        setBattleMsg(`Yah! ${e.name} berhasil lolos dari KTM Orb! Lemahkan HP-nya dulu.`);
+        await wait(900);
+        await executeEnemyTurn();
+      }
+    }
+
+    async function tryRunBattle() {
+      if (battle.busy || !battle.isWild) return;
+      battle.busy = true;
+      setBattleMsg('Kamu berhasil melarikan diri dengan aman!');
+      await wait(650);
+      endBattleToOverworld();
+    }
+
+    async function executeEnemyTurn() {
+      const p = getPlayerMon();
+      const e = getEnemyMon();
+      const mId = e.moves[Math.floor(Math.random() * e.moves.length)];
+      const mv = MOVES[mId];
+
+      setBattleMsg(`${e.name} lawan memakai ${mv.name}!`);
+      battle.eAnim.x = -32;
+      await wait(200);
+      battle.eAnim.x = 0;
+
+      if (mv.kind === 'atk') {
+        const eff = getEffectiveness(mv.type, p.type);
+        const dmg = Math.max(3, Math.round(((mv.power + e.atk * 0.78) * e.atkBoost * eff * diff.enemyDmgMult) * (0.88 + Math.random() * 0.2)));
+        p.hp = Math.max(0, p.hp - dmg);
+        battle.pAnim.flash = 0.45;
+        playSfx(eff > 1 ? 'super' : 'hit');
+        spawnBattleFx(CW * 0.28, CH * 0.54, mv.color, 22);
+        syncBattleHud();
+        setBattleMsg(`${e.name} menyerang dengan ${mv.name} (-${dmg} HP)!`);
+      } else if (mv.kind === 'heal') {
+        const healAmt = Math.round(e.maxHp * 0.28);
+        e.hp = Math.min(e.maxHp, e.hp + healAmt);
+        playSfx('heal');
+        syncBattleHud();
+        setBattleMsg(`${e.name} memulihkan +${healAmt} HP!`);
+      } else {
+        e.atkBoost = Math.min(1.6, e.atkBoost + 0.25);
+        setBattleMsg(`${e.name} meningkatkan kekuatannya!`);
+      }
+
+      await wait(850);
+
+      if (p.hp <= 0) {
+        playSfx('faint');
+        setBattleMsg(`${p.name} pingsan!`);
+        await wait(850);
+        const aliveIdx = player.party.findIndex(m => m.hp > 0);
+        if (aliveIdx === -1) {
+          await handlePartyWipe();
+          return;
+        } else {
+          battle.subMenu = 'PARTY';
+          battle.busy = false;
+          setBattleMsg('Pilih KampusMon berikutnya untuk bertarung!');
+          renderBattleMenu();
           return;
         }
       }
 
-      updateTimerUI();
-      requestAnimationFrame(timerLoop);
+      battle.busy = false;
+      setBattleMsg(`Giliranmu! Pilih tindakan untuk ${p.name}.`);
+      renderBattleMenu();
     }
 
-    // Power-Up 50:50
-    document.getElementById('btnFifty').addEventListener('click', () => {
-      if (fiftyLeft <= 0 || questionLocked) return;
-      const correctAns = activeQuestions[currentQIdx].answer;
-      const wrongBtns = [...document.querySelectorAll('.opt-btn')].filter(b => b.dataset.val !== correctAns && !b.classList.contains('eliminated'));
-      if (wrongBtns.length < 2) return;
+    async function handleEnemyFaint() {
+      const p = getPlayerMon();
+      const e = getEnemyMon();
+      playSfx('faint');
+      battle.eAnim.scale = 0.01;
+      const expGain = Math.round(28 + e.level * 12);
+      p.exp += expGain;
+      setBattleMsg(`${e.name} tumbang! ${p.name} mendapat +${expGain} EXP!`);
+      syncBattleHud();
+      await wait(950);
 
-      fiftyLeft--;
-      wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => b.classList.add('eliminated'));
-      playSfx('power');
-      updatePlayHud();
-    });
-
-    // Power-Up Bekukan Waktu
-    document.getElementById('btnFreeze').addEventListener('click', () => {
-      if (freezeLeft <= 0 || questionLocked || freezeRemaining > 0) return;
-      freezeLeft--;
-      freezeRemaining = 8;
-      playSfx('power');
-      updatePlayHud();
-      updateTimerUI();
-    });
-
-    // =========================================================================
-    // 8. EVALUASI JAWABAN, PROGRES LEVEL, & HASIL AKHIR
-    // =========================================================================
-    function handleAnswer(val, btnEl, cx, cy) {
-      if (questionLocked) return;
-      questionLocked = true;
-      timerRunning = false;
-
-      const qObj = activeQuestions[currentQIdx];
-      const isRight = val === qObj.answer;
-      const allBtns = document.querySelectorAll('.opt-btn');
-      allBtns.forEach(b => {
-        b.disabled = true;
-        if (b.dataset.val === qObj.answer) b.classList.add('correct');
-      });
-
-      const fb = document.getElementById('feedbackBox');
-      const fbText = document.getElementById('feedbackText');
-
-      if (isRight) {
-        combo++;
-        maxCombo = Math.max(maxCombo, combo);
-        const speedBonus = Math.round(timeLeft * 8);
-        const gained = Math.round((100 + speedBonus + combo * 25) * DIFFICULTIES[selectedDiff].scoreMult);
-        score += gained;
-        levelResults.push('done');
-        playSfx('correct', combo);
-        spawnBurst(cx || bgW / 2, cy || bgH / 2, '#22c55e', 28);
-
-        fb.className = 'feedback-box ok';
-        fbText.innerHTML = `<strong style="color:#4ade80;">✅ Tepat! (+${gained} poin)</strong><br>${qObj.explain}`;
-      } else {
-        btnEl.classList.add('wrong');
-        combo = 0;
-        lives--;
-        levelResults.push('missed');
-        playSfx('wrong');
-        spawnBurst(cx || bgW / 2, cy || bgH / 2, '#ef4444', 18);
-
-        fb.className = 'feedback-box bad';
-        fbText.innerHTML = `<strong style="color:#f87171;">❌ Kurang tepat! (-1 Nyawa)</strong><br>Jawaban: <strong>${qObj.answer}</strong> — ${qObj.explain}`;
+      // Cek Naik Level!
+      while (p.exp >= p.expNext) {
+        p.exp -= p.expNext;
+        p.level++;
+        p.expNext = p.level * 45;
+        p.maxHp += 7;
+        p.hp = Math.min(p.maxHp, p.hp + 12);
+        p.atk += 2;
+        playSfx('levelup');
+        spawnBattleFx(CW * 0.28, CH * 0.54, '#fbbf24', 32);
+        syncBattleHud();
+        setBattleMsg(`⬆️ NAIK LEVEL! ${p.name} mencapai Lv.${p.level} (HP & Attack meningkat)!`);
+        await wait(1100);
       }
 
-      fb.style.display = 'flex';
-      document.getElementById('btnNextQ').textContent = lives <= 0 ? 'Lihat Hasil →' : (currentQIdx + 1 >= activeQuestions.length ? 'Selesaikan Lantai →' : 'Soal Berikutnya →');
-      updatePlayHud();
-    }
-
-    function handleTimeout() {
-      if (questionLocked) return;
-      questionLocked = true;
-      timerRunning = false;
-
-      const qObj = activeQuestions[currentQIdx];
-      document.querySelectorAll('.opt-btn').forEach(b => {
-        b.disabled = true;
-        if (b.dataset.val === qObj.answer) b.classList.add('correct');
-      });
-
-      combo = 0;
-      lives--;
-      levelResults.push('missed');
-      playSfx('wrong');
-
-      const fb = document.getElementById('feedbackBox');
-      fb.className = 'feedback-box bad';
-      document.getElementById('feedbackText').innerHTML = `<strong style="color:#f87171;">⏰ Waktu Habis! (-1 Nyawa)</strong><br>Jawaban: <strong>${qObj.answer}</strong> — ${qObj.explain}`;
-      fb.style.display = 'flex';
-      document.getElementById('btnNextQ').textContent = lives <= 0 ? 'Lihat Hasil →' : (currentQIdx + 1 >= activeQuestions.length ? 'Selesaikan Lantai →' : 'Soal Berikutnya →');
-      updatePlayHud();
-    }
-
-    function advanceQuestion() {
-      if (lives <= 0) {
-        showResultScreen('gameover');
+      // Cek apakah Trainer masih punya monster berikutnya
+      if (battle.enemyIdx + 1 < battle.enemyTeam.length) {
+        battle.enemyIdx++;
+        battle.eAnim.scale = 1;
+        syncBattleHud();
+        setBattleMsg(`${battle.trainer.name} mengirim ${getEnemyMon().name} ke arena!`);
+        await wait(950);
+        battle.busy = false;
+        renderBattleMenu();
         return;
       }
-      currentQIdx++;
-      if (currentQIdx < activeQuestions.length) {
-        loadQuestion();
+
+      // MENANG PERTARUNGAN!
+      player.wins++;
+      if (!battle.isWild && battle.trainer) {
+        battle.trainer.defeated = true;
+        if (battle.trainer.badgeId) player.badges.add(battle.trainer.badgeId);
+        player.orbs += 2;
+        player.coffees += 1;
+        playSfx('catch');
+        setBattleMsg(`🏆 Kamu mengalahkan ${battle.trainer.name}! Mendapat Lencana & +2 KTM Orb!`);
+        await wait(1400);
+
+        if (battle.trainer.role === 'BOSS') {
+          showEndModal(true);
+          return;
+        }
       } else {
-        // Selesai 1 Level!
-        const correctCount = levelResults.filter(r => r === 'done').length;
-        const stars = Math.max(1, correctCount);
-        levelStars[currentLevelIdx] = Math.max(levelStars[currentLevelIdx], stars);
-
-        if (currentLevelIdx + 1 > unlockedLevel && currentLevelIdx + 1 < LEVELS.length) {
-          unlockedLevel = currentLevelIdx + 1;
-        }
-        if (DIFFICULTIES[selectedDiff].healOnLevelClear && lives < DIFFICULTIES[selectedDiff].lives) {
-          lives++;
-        }
-
-        playSfx('win');
-        spawnBurst(bgW * 0.5, bgH * 0.35, '#fbbf24', 45);
-
-        if (currentLevelIdx === LEVELS.length - 1) {
-          showResultScreen('victory');
-        } else {
-          showResultScreen('levelclear');
+        if (Math.random() < 0.45) {
+          player.orbs++;
+          setBattleMsg('Menang! Kamu menemukan +1 KTM Orb terjatuh di rumput.');
+          await wait(900);
         }
       }
+
+      endBattleToOverworld();
     }
 
-    document.getElementById('btnNextQ').addEventListener('click', advanceQuestion);
-
-    // Shortcut keyboard (1-4 untuk jawaban, Enter untuk lanjut)
-    window.addEventListener('keydown', (e) => {
-      if (!screens.play.classList.contains('active')) return;
-      if (!questionLocked && ['1', '2', '3', '4'].includes(e.key)) {
-        const btns = document.querySelectorAll('.opt-btn');
-        const target = btns[Number(e.key) - 1];
-        if (target && !target.disabled && !target.classList.contains('eliminated')) {
-          const rect = target.getBoundingClientRect();
-          handleAnswer(target.dataset.val, target, rect.left + rect.width / 2, rect.top + rect.height / 2);
-        }
-      } else if (questionLocked && e.key === 'Enter') {
-        advanceQuestion();
+    async function handlePartyWipe() {
+      player.lives--;
+      if (player.lives <= 0) {
+        showEndModal(false);
+        return;
       }
-    });
+      setBattleMsg(`Seluruh timmu pingsan! (-1 Nyawa ❤️). Kamu dievakuasi ke Kantin Kopi...`);
+      await wait(1500);
+      player.party.forEach(m => m.hp = m.maxHp);
+      player.x = 20.5 * TILE;
+      player.y = 8.4 * TILE;
+      endBattleToOverworld();
+    }
 
-    function showResultScreen(mode) {
-      timerRunning = false;
-      const iconEl = document.getElementById('resIcon');
-      const titleEl = document.getElementById('resTitle');
-      const descEl = document.getElementById('resDesc');
-      const statsEl = document.getElementById('resStats');
-      const actionBtn = document.getElementById('resBtnAction');
+    function endBattleToOverworld() {
+      battle = null;
+      mode = 'OVERWORLD';
+      document.getElementById('battleUI').style.display = 'none';
+      document.getElementById('overworldHud').style.display = 'block';
+      updateOverworldHud();
+      playBgm('town');
+    }
 
-      const correctInLvl = levelResults.filter(r => r === 'done').length;
+    function showEndModal(won) {
+      mode = 'END';
+      battle = null;
+      stopBgm();
+      document.getElementById('battleUI').style.display = 'none';
+      document.getElementById('overworldHud').style.display = 'none';
 
-      if (mode === 'levelclear') {
-        iconEl.textContent = '⭐'.repeat(Math.max(1, correctInLvl));
-        titleEl.textContent = `${LEVELS[currentLevelIdx].short} Ditaklukkan!`;
-        titleEl.style.color = '#4ade80';
-        descEl.textContent = `Pintu menuju Lantai ${currentLevelIdx + 2} (${LEVELS[currentLevelIdx + 1].short}) kini terbuka!`;
-        actionBtn.textContent = `Ke Peta Menara (Lanjut Lantai ${currentLevelIdx + 2}) →`;
-        actionBtn.onclick = () => { renderMap(); showScreen('map'); };
-      } else if (mode === 'victory') {
-        iconEl.textContent = '🎓🏆';
-        titleEl.textContent = 'LULUS CUMLAUDE! SEMUA LANTAI SELESAI!';
-        titleEl.style.color = '#fbbf24';
-        descEl.textContent = `Luar biasa! Kamu berhasil menaklukkan seluruh 5 lantai Menara Teka-Teki Kampus pada mode ${DIFFICULTIES[selectedDiff].name}.`;
-        actionBtn.textContent = 'Main Lagi di Kesulitan Lain →';
-        actionBtn.onclick = () => {
-          applyTheme('#38bdf8', '56, 189, 248');
-          showScreen('menu');
-        };
-      } else {
-        iconEl.textContent = '💔';
-        titleEl.textContent = 'Nyawa Habis!';
-        titleEl.style.color = '#f87171';
-        descEl.textContent = `Kamu terhenti di ${LEVELS[currentLevelIdx].title}. Jangan menyerah—coba lagi atau atur strategi bantuanmu!`;
-        actionBtn.textContent = 'Coba Ulang dari Awal ↻';
-        actionBtn.onclick = () => document.getElementById('btnEnterMap').click();
-      }
-
-      statsEl.innerHTML = `
-        <div class="r-box"><span>Total Skor</span><strong>${score}</strong></div>
-        <div class="r-box"><span>Sisa Nyawa</span><strong>${lives} ❤️</strong></div>
-        <div class="r-box"><span>Combo Tertinggi</span><strong>x${maxCombo}</strong></div>
-        <div class="r-box"><span>Mode</span><strong style="font-size:15px;">${DIFFICULTIES[selectedDiff].name}</strong></div>
+      document.getElementById('endEmoji').textContent = won ? '🎓🏆' : '💔';
+      document.getElementById('endTitle').textContent = won ? 'LULUS CUMLAUDE! JUARA KAMPUS!' : 'NYAWA TIM HABIS!';
+      document.getElementById('endDesc').textContent = won
+        ? 'Luar biasa! Kamu berhasil mengalahkan Prof. Revisius di depan Gedung Rektorat dan menaklukkan seluruh kampus bersama tim KampusMon-mu!'
+        : 'Tim KampusMon-mu kehabisan tenaga di tengah perjuangan. Jangan menyerah — coba lagi dan manfaatkan keunggulan tipe!';
+      document.getElementById('endSummary').innerHTML = `
+        Kesulitan: <strong>${diff.name}</strong><br>
+        Lencana Diraih: <strong>${player.badges.size} / 3 🏅</strong><br>
+        Total Kemenangan: <strong>${player.wins} Pertarungan</strong><br>
+        Tim Akhir: <strong>${player.party.map(m => `${m.name} (Lv.${m.level})`).join(', ')}</strong>
       `;
-
-      document.getElementById('resBtnMenu').onclick = () => {
-        applyTheme('#38bdf8', '56, 189, 248');
-        showScreen('menu');
-      };
-
-      showScreen('result');
+      document.getElementById('endModal').classList.remove('hidden');
+      if (won) playSfx('catch');
     }
+
+    // =========================================================================
+    // 10. RENDERER HD OVERWORLD (GEDUNG 3D-LIKE, RUMPUT BERGOYANG, KARAKTER)
+    // =========================================================================
+    function renderOverworld(t) {
+      ctx.fillStyle = '#0f291e';
+      ctx.fillRect(0, 0, CW, CH);
+
+      // Kamera halus mengikuti pemain
+      const worldW = MAP_COLS * TILE;
+      const worldH = MAP_ROWS * TILE;
+      const camX = Math.max(0, Math.min(worldW - CW, player.x - CW / 2));
+      const camY = Math.max(0, Math.min(worldH - CH, player.y - CH / 2));
+
+      ctx.save();
+      ctx.translate(-Math.round(camX), -Math.round(camY));
+
+      // 1. Gambar Ubin Lantai & Alam
+      for (let r = 0; r < MAP_ROWS; r++) {
+        for (let c = 0; c < MAP_COLS; c++) {
+          const x = c * TILE, y = r * TILE;
+          const tile = worldMap[r][c];
+
+          if (tile === 1) {
+            // Jalan Paving Kampus Rapi
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#cbd5e1' : '#c2cddb';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = 'rgba(100,116,139,0.22)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+          } else if (tile === 4) {
+            // Kolam Air Kampus Berkilau
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+            const wave = Math.sin(t * 3 + c + r) * 5;
+            ctx.fillRect(x + 10 + wave, y + 16, 18, 4);
+            ctx.fillRect(x + 22 - wave, y + 34, 14, 3);
+          } else {
+            // Rumput Taman Cerah
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#228b4e' : '#1f8047';
+            ctx.fillRect(x, y, TILE, TILE);
+
+            if (tile === 2) {
+              // Rumput Liar Tinggi (Area Monster!) dengan animasi bergoyang
+              ctx.fillStyle = '#14532d';
+              roundRect(ctx, x + 4, y + 4, TILE - 8, TILE - 8, 8);
+              ctx.fill();
+              const sway = Math.sin(t * 3.5 + c * 0.7 + r) * 3;
+              ctx.strokeStyle = '#4ade80';
+              ctx.lineWidth = 2.6;
+              ctx.lineCap = 'round';
+              for (let bx = 12; bx <= 40; bx += 14) {
+                ctx.beginPath();
+                ctx.moveTo(x + bx, y + 38);
+                ctx.quadraticCurveTo(x + bx + sway, y + 22, x + bx + sway * 1.4, y + 12);
+                ctx.stroke();
+              }
+              // Kilau kunang-kunang halus
+              if ((r * 7 + c * 3) % 5 === 0) {
+                ctx.fillStyle = `rgba(253, 224, 71, ${0.4 + Math.sin(t * 4 + c) * 0.4})`;
+                ctx.beginPath(); ctx.arc(x + 26, y + 20, 2.5, 0, Math.PI * 2); ctx.fill();
+              }
+            } else if (tile === 3) {
+              // Pohon Rindang dengan Bayangan
+              ctx.fillStyle = 'rgba(0,0,0,0.28)';
+              ctx.beginPath(); ctx.ellipse(x + 26, y + 42, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#78350f';
+              ctx.fillRect(x + 21, y + 26, 10, 18);
+              const treeG = ctx.createRadialGradient(x + 20, y + 14, 4, x + 26, y + 20, 24);
+              treeG.addColorStop(0, '#4ade80'); treeG.addColorStop(1, '#14532d');
+              ctx.fillStyle = treeG;
+              ctx.beginPath(); ctx.arc(x + 26, y + 20, 21, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+      }
+
+      // 2. Gambar Gedung Kampus HD (Rektorat, Lab TI, Kantin Kopi)
+      drawBuilding(9 * TILE, 0, 6 * TILE, 2 * TILE, '#1e3a8a', '#93c5fd', '🏛️ GEDUNG REKTORAT', '#ef4444');
+      drawBuilding(1 * TILE, 5 * TILE, 4 * TILE, 2 * TILE, '#0f766e', '#5eead4', '💻 LAB TI', '#38bdf8');
+      drawBuilding(19 * TILE, 5 * TILE, 4 * TILE, 2 * TILE, '#9a3412', '#fdba74', '☕ KANTIN (HEAL)', '#22c55e');
+
+      // 3. Gambar NPC & Pemain (urutkan berdasarkan Y agar tampak 3D)
+      const entities = NPCS.map(n => ({
+        y: n.ty * TILE,
+        draw: () => drawCharacter(n.tx * TILE, n.ty * TILE, n.color, 'down', 0, n.name, n.role === 'HEAL' ? '💚' : (n.defeated ? '✅' : '❗'))
+      }));
+      entities.push({
+        y: player.y,
+        draw: () => drawCharacter(player.x, player.y, '#2563eb', player.dir, player.walkAnim, 'Kamu', null)
+      });
+      entities.sort((a, b) => a.y - b.y);
+      entities.forEach(e => e.draw());
+
+      ctx.restore();
+    }
+
+    function drawBuilding(x, y, w, h, roofCol, trimCol, label, badgeCol) {
+      // Bayangan gedung
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+      roundRect(ctx, x + 6, y + 10, w, h, 12); ctx.fill();
+
+      // Dinding gedung
+      ctx.fillStyle = '#f1f5f9';
+      roundRect(ctx, x, y + 18, w, h - 18, 10); ctx.fill();
+
+      // Atap miring modern
+      const rGrad = ctx.createLinearGradient(x, y, x, y + 54);
+      rGrad.addColorStop(0, trimCol); rGrad.addColorStop(1, roofCol);
+      ctx.fillStyle = rGrad;
+      roundRect(ctx, x - 4, y, w + 8, h * 0.56, 12); ctx.fill();
+
+      // Jendela & Pintu
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, x + w / 2 - 16, y + h - 34, 32, 34, 6); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      for (let wx = x + 18; wx < x + w - 24; wx += 36) {
+        if (Math.abs(wx - (x + w / 2 - 10)) > 26) {
+          roundRect(ctx, wx, y + h - 32, 20, 18, 4); ctx.fill();
+        }
+      }
+
+      // Papan Nama Gedung
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      roundRect(ctx, x + 12, y + 12, w - 24, 24, 8); ctx.fill();
+      ctx.strokeStyle = badgeCol; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x + w / 2, y + 28);
+    }
+
+    function drawCharacter(x, y, coatColor, dir, walkPhase, name, marker) {
+      const step = Math.sin(walkPhase) * 3.5;
+
+      // Bayangan
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+      ctx.beginPath(); ctx.ellipse(x, y + 14, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Kaki bergerak
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(x - 5, y + 11 + step, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 5, y + 11 - step, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Jaket Almamater
+      ctx.fillStyle = coatColor;
+      roundRect(ctx, x - 11, y - 8, 22, 20, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // Kepala
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath(); ctx.arc(x, y - 16, 11.5, 0, Math.PI * 2); ctx.fill();
+      // Rambut
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(x, y - 19, 11.5, Math.PI, 0); ctx.fill();
+
+      // Mata sesuai arah pandang
+      if (dir !== 'up') {
+        const ox = dir === 'left' ? -3 : dir === 'right' ? 3 : 0;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(x - 3.5 + ox, y - 14, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + 3.5 + ox, y - 14, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Penanda NPC (! atau 💚)
+      if (marker) {
+        const bounce = Math.sin(globalTime * 5) * 3;
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(marker, x, y - 34 + bounce);
+      }
+
+      // Label nama halus di bawah karakter
+      if (name && name !== 'Kamu') {
+        ctx.font = '700 10.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        const tw = ctx.measureText(name).width + 12;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        roundRect(ctx, x - tw / 2, y + 18, tw, 17, 6); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(name, x, y + 30);
+      }
+    }
+
+    // =========================================================================
+    // 11. RENDERER HD BATTLE ARENA
+    // =========================================================================
+    function renderBattleArena(t, dt) {
+      // Langit senja kampus futuristik
+      const sky = ctx.createLinearGradient(0, 0, 0, CH * 0.68);
+      sky.addColorStop(0, '#0f172a');
+      sky.addColorStop(0.5, '#1e3a8a');
+      sky.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, CW, CH);
+
+      // Siluet Gedung Universitas di cakrawala
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.52)';
+      ctx.fillRect(CW * 0.08, CH * 0.25, CW * 0.14, CH * 0.35);
+      ctx.fillRect(CW * 0.28, CH * 0.18, CW * 0.2, CH * 0.42);
+      ctx.fillRect(CW * 0.62, CH * 0.22, CW * 0.22, CH * 0.38);
+
+      // Lantai Arena
+      const floor = ctx.createLinearGradient(0, CH * 0.46, 0, CH);
+      floor.addColorStop(0, '#14532d');
+      floor.addColorStop(1, '#052e16');
+      ctx.fillStyle = floor;
+      ctx.fillRect(0, CH * 0.46, CW, CH * 0.54);
+
+      // Platform Musuh (Kanan Atas)
+      const ex = CW * 0.72, ey = CH * 0.38;
+      drawPlatform(ex, ey + 44, 118, 30, '#38bdf8');
+
+      // Platform Pemain (Kiri Bawah)
+      const px = CW * 0.28, py = CH * 0.56;
+      drawPlatform(px, py + 52, 134, 34, '#22c55e');
+
+      if (battle) {
+        // Kurangi efek flash damage
+        if (battle.pAnim.flash > 0) battle.pAnim.flash = Math.max(0, battle.pAnim.flash - dt);
+        if (battle.eAnim.flash > 0) battle.eAnim.flash = Math.max(0, battle.eAnim.flash - dt);
+
+        // Gambar Monster Musuh
+        const eMon = getEnemyMon();
+        if (battle.eAnim.scale > 0.05) {
+          ctx.save();
+          if (battle.eAnim.flash > 0 && Math.floor(battle.eAnim.flash * 26) % 2 === 0) ctx.globalAlpha = 0.25;
+          drawMonster(ctx, eMon.speciesId, ex + battle.eAnim.x, ey, 1.15 * battle.eAnim.scale, false, t);
+          ctx.restore();
+        }
+
+        // Gambar Monster Pemain
+        const pMon = getPlayerMon();
+        if (pMon.hp > 0) {
+          ctx.save();
+          if (battle.pAnim.flash > 0 && Math.floor(battle.pAnim.flash * 26) % 2 === 0) ctx.globalAlpha = 0.25;
+          drawMonster(ctx, pMon.speciesId, px + battle.pAnim.x, py, 1.32 * battle.pAnim.scale, true, t + 1.2);
+          ctx.restore();
+        }
+
+        // Animasi Lempar KTM Orb
+        if (battle.orbAnim) {
+          const pr = battle.orbAnim.progress;
+          const ox = px + (ex - px) * pr;
+          const oy = py + (ey - py) * pr - Math.sin(pr * Math.PI) * 120;
+          ctx.save();
+          ctx.translate(ox, oy);
+          ctx.rotate(battle.orbAnim.wobble * 0.38);
+          ctx.fillStyle = '#0ea5e9';
+          ctx.beginPath(); ctx.arc(0, 0, 16, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI); ctx.fill();
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(16, 0); ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Render Partikel Serangan
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const pt = fxParticles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt * 1.9;
+        if (pt.life <= 0) { fxParticles.splice(i, 1); continue; }
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawPlatform(x, y, rx, ry, ringCol) {
+      const grad = ctx.createRadialGradient(x, y, 10, x, y, rx);
+      grad.addColorStop(0, '#334155');
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = ringCol;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // 12. MAIN GAME LOOP
+    // =========================================================================
+    let lastTs = performance.now();
+    function mainLoop(ts) {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      globalTime += dt;
+
+      if (mode === 'OVERWORLD' || mode === 'TRANSITION') {
+        if (mode === 'OVERWORLD') updateOverworld(dt);
+        renderOverworld(globalTime);
+      } else if (mode === 'BATTLE') {
+        renderBattleArena(globalTime, dt);
+      } else {
+        // Latar menu tetap render peta kampus hidup di belakang modal
+        renderOverworld(globalTime);
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+    requestAnimationFrame(mainLoop);
   </script>
 </body>
 </html>
